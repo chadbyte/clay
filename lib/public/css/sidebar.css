@@ -557,7 +557,21 @@ body:not(.home-active) #icon-strip-hint-mate { display: none; }
   max-width: none;
   white-space: nowrap;
 }
+/* An inline-block title that does not fit after a leading badge is replaced
+   whole by the ellipsis, so cut the title itself, as split group names are. */
+.session-item .session-item-text {
+  display: flex;
+  align-items: center;
+}
+.session-item .session-item-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .session-item.session-title-marquee .session-item-title {
+  flex: none;
+  overflow: visible;
+  text-overflow: clip;
   animation: session-title-marquee var(--session-marquee-duration, 6s) linear infinite;
 }
 @keyframes session-title-marquee {
