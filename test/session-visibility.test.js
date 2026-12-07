@@ -14,7 +14,7 @@ function fixture(t, extra) {
   var root = fs.mkdtempSync(path.join(os.tmpdir(), "clay-visibility-"));
   t.after(function() { fs.rmSync(root, { recursive: true, force: true }); });
   var options = Object.assign({ cwd: root, sessionsBase: path.join(root, "sessions"), cliSessionsDir: path.join(root, "cli"), send: function() {} }, extra);
-  return { manager: function() { return createSessionManager(options); } };
+  return { root: root, manager: function() { return createSessionManager(options); } };
 }
 
 test("new GUI and raw sessions are private, including admin-created sessions", function(t) {
@@ -121,4 +121,23 @@ test("private sessions do not broadcast content or activity to other project mem
   sm.sendToSession(session, { type: "text_delta", text: "secret" });
   sm.sendAndRecord(session, { type: "assistant", text: "secret" });
   assert.deepEqual(received, []);
+});
+
+test("terminal sessions adopted at startup belong to the project owner", function(t) {
+  var f = fixture(t, { adoptOwnerId: "alice" });
+  var cli = path.join(f.root, "cli");
+  fs.mkdirSync(cli, { recursive: true });
+  fs.writeFileSync(path.join(cli, "11111111-2222-4333-8444-555555555555.jsonl"), [
+    { type: "user", timestamp: "2026-11-01T00:00:00.000Z", message: { role: "user", content: "started in a terminal" } },
+    { type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "Done" }] } },
+  ].map(JSON.stringify).join("\n") + "\n");
+  function adopted(sm) { return Array.from(sm.sessions.values()).filter(function(session) { return session.adopted; }); }
+  [f.manager(), f.manager()].forEach(function(sm) {
+    var sessions = adopted(sm);
+    assert.equal(sessions.length, 1);
+    assert.equal(sessions[0].ownerId, "alice");
+    assert.equal(sessions[0].sessionVisibility, "private");
+    assert.equal(permissions.canAccessSession("alice", sessions[0], project), true);
+    assert.equal(permissions.canAccessSession("bob", sessions[0], project), false);
+  });
 });
