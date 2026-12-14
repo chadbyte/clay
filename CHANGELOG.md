@@ -1,3 +1,10 @@
+## [5.7.1-beta.2](https://github.com/chadbyte/clay/compare/v5.7.1-beta.1...v5.7.1-beta.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **chat:** record the sender of shared transcript messages ([#667](https://github.com/chadbyte/clay/issues/667)) ([2c39577](https://github.com/chadbyte/clay/commit/2c3957786541f298fdbdbfb4f19e2b52f04430df))
+
 ## [5.7.1-beta.1](https://github.com/chadbyte/clay/compare/v5.7.0...v5.7.1-beta.1) (2026-12-14)
 
 
