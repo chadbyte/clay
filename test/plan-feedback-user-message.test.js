@@ -34,12 +34,15 @@ test("plan deny_with_feedback records a flagged mid-turn user message and pushes
     getLinuxUserForSession: function () {}, ensureProjectAccessForSession: function () {}, getOsUserInfoForWs: function () {},
     hydrateImageRefs: function () {}, onProcessingChanged: function () {}, broadcastPresence: function () {}, adapter: {},
   });
-  var ws = { readyState: 1, _clayActiveSession: 4 };
+  var ws = { readyState: 1, _clayActiveSession: 4, _clayUser: { id: "bob", username: "Bob" } };
   assert.equal(sessions.handleSessionsMessage(ws, { type: "permission_response", requestId: "plan-1", decision: "deny_with_feedback", feedback: "Use smaller steps" }), true);
+  ws._clayUser = { id: "alice" };
   assert.equal(resolved.behavior, "deny");
   await new Promise(function (resolve) { setTimeout(resolve, 260); });
   var feedback = session.history.filter(function (event) { return event.type === "user_message"; });
   assert.equal(feedback.length, 1);
+  assert.equal(feedback[0].from, "bob");
+  assert.equal(feedback[0].fromName, "Bob");
   assert.equal(feedback[0].text, "Use smaller steps");
   assert.equal(feedback[0].planFeedback, true);
   assert.equal(sent.filter(function (msg) { return msg.type === "user_message"; })[0].planFeedback, true, "live clients receive the same flag");

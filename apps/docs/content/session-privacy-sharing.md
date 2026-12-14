@@ -16,6 +16,8 @@ These controls do not apply to Mate conversations. If the menu is absent, check 
 
 The recipient also needs [project access](/docs/project-sharing). A copied session link does not grant that access. Project ownership transfer does not transfer ownership of private conversations.
 
+In a shared transcript, chat messages, question answers shown as messages, and plan feedback carry the account that submitted them. Entries without a recorded sender display **Unknown sender**. A scheduled run’s opening prompt displays **Scheduled task**.
+
 ## Choose defaults for new sessions
 
 Open the project's header menu, then **Project Settings → Access → New session visibility**. The owner can choose **Private** or **Shared with project members**. The setting governs new ordinary sessions; it does not change existing conversations. Worktrees inherit the default from their parent project.
