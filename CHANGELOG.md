@@ -1,3 +1,17 @@
+## [5.7.1-beta.1](https://github.com/chadbyte/clay/compare/v5.7.0...v5.7.1-beta.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **composer:** preserve paste in other text fields ([#656](https://github.com/chadbyte/clay/issues/656)) ([a541efe](https://github.com/chadbyte/clay/commit/a541efece0a2bc56fee529fcf130e42c8ef54c3e))
+* **sessions:** assign an owner to newly adopted sessions ([#654](https://github.com/chadbyte/clay/issues/654)) ([ebbbd6b](https://github.com/chadbyte/clay/commit/ebbbd6bc41205e48c0d55f528e85186990d5290a))
+* **sidebar:** truncate long shared session titles ([#657](https://github.com/chadbyte/clay/issues/657)) ([62841fd](https://github.com/chadbyte/clay/commit/62841fd70d4000002652553a1fa86584c6a83acc))
+
+
+### Performance Improvements
+
+* **browser:** keep shared browser input responsive ([#653](https://github.com/chadbyte/clay/issues/653)) ([ea076e7](https://github.com/chadbyte/clay/commit/ea076e77af17242404be53c95f8ea06987a01642))
+
 # [5.7.0](https://github.com/chadbyte/clay/compare/v5.6.0...v5.7.0) (2026-11-27)
 
 
