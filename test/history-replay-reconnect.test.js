@@ -155,3 +155,33 @@ test("Chromium restores real reconnect sequences atomically and continues live o
     fixture.server.kill();
   }
 });
+
+test("two viewers see the recorded sender, scheduled origin and unsigned history consistently", async function (t) {
+  var browser = await require("playwright").chromium.launch();
+  t.after(function () { return browser.close(); });
+  var fixture = await startFixtureServer();
+  t.after(function () { fixture.server.kill(); });
+  var history = [
+    { type: "user_message", text: "Recorded answer", from: "bob", fromName: "Bob" },
+    { type: "user_message", text: "Imported prompt" },
+    { type: "user_message", text: "Automatic prompt", scheduledTaskRunId: "run-1" },
+  ];
+  var replay = captureReconnect({ history: history, processing: false });
+  for (var viewer of ["alice", "bob"]) {
+    var page = await browser.newPage();
+    await page.goto(fixture.url);
+    await page.waitForFunction("window.fixtureReady === true");
+    var labels = await page.evaluate(async function (args) {
+      var store = (await import("/modules/store.js")).store;
+      store.set({ myUserId: args.viewer });
+      document.body.dataset.myDisplayName = args.viewer === "bob" ? "Bob" : "Alice";
+      await window.runReconnectFixture(args.replay);
+      var processMessage = (await import("/modules/app-message-router.js")).processMessage;
+      processMessage({ type: "history_prepend", items: [{ type: "user_message", text: "Earlier CLI entry" }], meta: { from: 0, hasMore: false } });
+      processMessage({ type: "user_message", text: "Live feedback", from: "bob", fromName: "Bob", planFeedback: true });
+      return Array.from(document.querySelectorAll("#messages .msg-user .dm-bubble-name"), function (el) { return el.textContent; });
+    }, { viewer: viewer, replay: replay });
+    assert.deepEqual(labels, ["Unknown sender", "Bob", "Unknown sender", "Scheduled task", "Bob"]);
+    await page.close();
+  }
+});
