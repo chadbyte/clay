@@ -1,3 +1,10 @@
+# [5.8.0-beta.4](https://github.com/chadbyte/clay/compare/v5.8.0-beta.3...v5.8.0-beta.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* **sidebar:** keep resize drags and folder hover stable ([#685](https://github.com/chadbyte/clay/issues/685)) ([ece1232](https://github.com/chadbyte/clay/commit/ece12327ce1dd63a6e6c0f507a9f2245e90c7a6e))
+
 # [5.8.0-beta.3](https://github.com/chadbyte/clay/compare/v5.8.0-beta.2...v5.8.0-beta.3) (2026-12-16)
 
 
