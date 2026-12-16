@@ -3,6 +3,8 @@ var assert = require("node:assert/strict");
 var path = require("node:path");
 var pathToFileURL = require("node:url").pathToFileURL;
 
+require("./helpers/dom-observer.cjs").installMutationObserver(test);
+
 function FakeElement(tag) {
   this.tagName = String(tag).toUpperCase();
   this.children = [];
