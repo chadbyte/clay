@@ -34,6 +34,12 @@ function syntheticQuery(options) {
       if (ended) return Promise.resolve({ done: true });
       return new Promise(function (resolve) { waiting = resolve; });
     } }; } };
+  if (process.env.CLAY_FIXTURE_STEER === '1') {
+    handle.getSteerTarget = function () { return ended ? null : 'fixture-turn'; };
+    handle.steerMessage = async function (target, text) {
+      return target === handle.getSteerTarget() && text.indexOf('Queued message 1') >= 0;
+    };
+  }
   syntheticHandles.push(handle);
   return Promise.resolve(handle);
 }
