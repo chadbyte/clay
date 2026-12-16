@@ -28,3 +28,7 @@ The bundled UI fonts [Geist](../lib/public/fonts/geist/LICENSE.txt) (geist 1.7.2
 The bundled interactive-response renderer uses the official A2UI Lit renderer.
 Its pinned dependencies and their license notices are reproduced in
 [a2ui.txt](a2ui.txt), generated alongside `lib/public/a2ui/runtime.js`.
+
+The Files PDF preview serves the pinned Mozilla PDF.js distribution under the
+Apache License 2.0. The installed `pdfjs-dist` package includes its license and
+the notices for its font, character map and decoder assets.
