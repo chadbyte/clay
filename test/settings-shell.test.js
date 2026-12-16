@@ -202,6 +202,8 @@ test('member: gear is available, Server and unpermitted Project scopes are not o
   assert.deepEqual(await tabs(page), ['Personal'], 'default members have neither projectSettings nor administrator rights');
   await shellRoute(page, { scope: 'server', page: 'network' });
   assert.deepEqual(await active(page), { pane: 'user-settings', section: 'us-account' });
+  // The Personal tab can appear before access verification applies the pending route.
+  await page.locator('#settings-shell-status').filter({ hasText: /require an administrator/ }).waitFor();
   assert.match(await page.locator('#settings-shell-status').textContent(), /require an administrator/);
   await shellRoute(page, { scope: 'project', slug: 'sample' });
   assert.match(await page.locator('#settings-shell-status').textContent(), /not available/);
