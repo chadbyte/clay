@@ -24,7 +24,7 @@ function access(overrides) {
 }
 
 function fixture(t, opts) {
-  var cwd = fs.mkdtempSync(path.join(home, "project-"));
+  var cwd = fs.realpathSync(fs.mkdtempSync(path.join(home, "project-")));
   t.after(function () { fs.rmSync(cwd, { recursive: true, force: true }); });
   var cli = path.join(cwd, "native");
   fs.mkdirSync(cli);
@@ -35,9 +35,10 @@ function fixture(t, opts) {
         createInitialSession: false, send: function () {},
       }, opts));
     },
-    writeStartup: function (id) {
+    cwd: cwd,
+    writeStartup: function (id, overrides) {
       fs.writeFileSync(path.join(cli, id + ".jsonl"), [
-        { type: "user", timestamp: "2026-12-01T01:00:00Z", message: { role: "user", content: "Inspect visibility settings" } },
+        Object.assign({ type: "user", cwd: cwd, entrypoint: "cli", sessionId: id, timestamp: "2026-12-01T01:00:00Z", message: { role: "user", content: "Inspect visibility settings" } }, overrides),
         { type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "Done" }] } },
       ].map(JSON.stringify).join("\n") + "\n");
     },
@@ -178,4 +179,36 @@ test("incomplete session loading cannot grant new visibility", function (t) {
   verify(sm, startup, "private");
   assert.equal(sm.adoptDiscovered("codex", [row("codex", "new")], "owner"), 1);
   verify(sm, "new", "private");
+});
+
+test("startup skips foreign and private transcripts and keeps unverified legacy imports private", function (t) {
+  var f = fixture(t, { adoptOwnerId: "owner", getImportAccess: access });
+  var id = "12345678-2222-4333-8444-555555555555";
+  var other = f.cwd.replace("project-", "project_");
+  assert.equal(require("../lib/utils").encodeCwd(other), require("../lib/utils").encodeCwd(f.cwd));
+  [{ cwd: other }, { private: true }, { isSidechain: true }, { entrypoint: "sdk" },
+    { sessionId: "other" }, { source: "clay" }].forEach(function (overrides) {
+    f.writeStartup(id, overrides);
+    assert.equal(f.load().sessions.size, 0);
+  });
+  f.writeStartup(id, { cwd: undefined, entrypoint: undefined });
+  verify(f.load(), id, "private");
+});
+
+test("colliding project folders cannot reload each other's shared imports", function (t) {
+  var f = fixture(t, { adoptOwnerId: "owner", getImportAccess: access });
+  var other = f.cwd.replace("project-", "project_");
+  fs.mkdirSync(other);
+  var id = "12345678-2222-4333-8444-555555555555";
+  f.writeStartup(id);
+  var sm = f.load();
+  verify(sm, id, "shared");
+  sm.adoptDiscovered("codex", [row("codex", "live")], "owner");
+  var sibling = createSessionManager({
+    cwd: other, sessionsBase: path.join(f.cwd, "sessions"), cliSessionsDir: path.join(f.cwd, "native"),
+    createInitialSession: false, send: function () {}, adoptOwnerId: "owner", getImportAccess: access,
+  });
+  assert.equal(sibling.sessionsDir, sm.sessionsDir);
+  assert.equal(sibling.sessions.size, 0);
+  assert.equal(f.load().sessions.size, 2);
 });
