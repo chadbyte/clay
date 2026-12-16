@@ -10,7 +10,9 @@ Files displays content from the active project or worktree. Open **File browser*
 4. Choose **Preview**, **Source**, or **History** in its pane.
 5. Expand or dock the pane when you need more room.
 
-Preview renders supported Markdown, HTML, SVG, and diagram content. Source shows underlying text with line numbers where applicable. Large text files can fall back to plain text for performance. Binary files do not become editable source.
+Preview renders supported Markdown, HTML, SVG, diagrams, and PDFs. Open a PDF up to 5 MB to read it in Files, then use **Previous page** and **Next page** to move through it. Use **Download PDF** if the file exceeds the preview limit, requires a password, or cannot be rendered. Choose **Refresh** to load an updated PDF from the project.
+
+Source shows underlying text with line numbers where applicable. Large text files can fall back to plain text for performance. Binary files do not become editable source.
 
 A linked path in a response can open the corresponding file. Check its full path, especially when several worktrees contain the same filename.
 
