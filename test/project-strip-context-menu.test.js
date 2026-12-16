@@ -122,22 +122,26 @@ test("project strip and header share one full menu while inactive actions keep t
 test("menu policy preserves permissions and worktree removal distinctions", function () {
   var restricted = menuHarness({ projects: [{ slug: "p", name: "P" }], state: { permissions: { projectSettings: false, deleteProject: false }, isMultiUserMode: true } });
   restricted.show(restricted.anchor, "p", "P", null, null, { shareTargetSlug: true });
-  assert.deepEqual(restricted.labels(restricted.document.body.children[1]), ["Set Icon", "Share", "Add Worktree"]);
+  assert.deepEqual(restricted.labels(restricted.document.body.children[1]), ["Set Icon", "My chat permissions", "Share", "Add Worktree"]);
 
-  var external = menuHarness({ projects: [{ slug: "p--external", name: "External" }], state: { permissions: { projectSettings: true, deleteProject: true } } });
+  var external = menuHarness({ projects: [{ slug: "p--external", name: "External", projectOwnerId: "other" }], state: { isMultiUserMode: true, myUserId: "me", permissions: { projectSettings: true, deleteProject: true } } });
   external.show(external.anchor, "p--external", "External", null, null, { shareTargetSlug: true, canRemoveWorktree: false });
   var externalMenu = external.document.body.children[1];
-  assert.deepEqual(external.labels(externalMenu), ["Set Icon", "Project Settings", "Share"]);
-  assert.equal(externalMenu.children.filter(function (child) { return child.className === "project-ctx-separator"; }).length, 1, "external worktree has no empty trailing action group");
+  assert.deepEqual(external.labels(externalMenu), ["Set Icon", "Project Settings", "Share", "Manage Access"]);
+  assert.equal(externalMenu.children.filter(function (child) { return child.className === "project-ctx-separator"; }).length, 1, "a non-owner has no trailing removal group");
+
+  var externalOwner = menuHarness({ projects: [{ slug: "p--external", name: "External", projectOwnerId: "me" }], state: { isMultiUserMode: true, myUserId: "me", permissions: { projectSettings: true, deleteProject: true } } });
+  externalOwner.show(externalOwner.anchor, "p--external", "External", null, null, { shareTargetSlug: true });
+  assert.deepEqual(externalOwner.labels(externalOwner.document.body.children[1]), ["Set Icon", "Project Settings", "Share", "Manage Access", "Exclude worktree (keep files)", "Delete worktree…"]);
 
   var internal = menuHarness({ projects: [{ slug: "p--branch", name: "Branch" }], state: { permissions: { projectSettings: true, deleteProject: true }, connected: true } });
   internal.show(internal.anchor, "p--branch", "Branch", null, null, { shareTargetSlug: true, canRemoveWorktree: true });
-  assert.deepEqual(internal.labels(internal.document.body.children[1]), ["Set Icon", "Project Settings", "Share", "Remove Worktree"]);
+  assert.deepEqual(internal.labels(internal.document.body.children[1]), ["Set Icon", "Project Settings", "Share", "Exclude worktree (keep files)", "Delete worktree…"]);
 
   var owner = menuHarness({ projects: [{ slug: "owned", name: "Owned", projectOwnerId: "me" }], state: { myUserId: "me", isMultiUserMode: true, permissions: { projectSettings: false, deleteProject: false } } });
   owner.show(owner.anchor, "owned", "Owned", null, null, { shareTargetSlug: true });
   var ownerMenu = owner.document.body.children[1];
-  assert.deepEqual(owner.labels(ownerMenu), ["Set Icon", "Share", "Manage Access", "Add Worktree"]);
+  assert.deepEqual(owner.labels(ownerMenu), ["Set Icon", "My chat permissions", "Share", "Manage Access", "Add Worktree"]);
   owner.click(ownerMenu, "Manage Access");
   assert.deepEqual(owner.calls.access, ["owned"]);
 

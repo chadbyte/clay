@@ -706,6 +706,19 @@ body { background: transparent; color: inherit; }
               </div>
             </div>
             <div id="ps-emoji-picker-anchor"></div>
+            <div class="settings-card" id="ps-chat-permissions" hidden>
+              <div class="settings-field">
+                <label class="settings-label" for="ps-chat-mode">Permissions for new chats</label>
+                <p class="settings-hint">Only your new chats in this project are affected. YOLO can run commands and change files without asking.</p>
+                <select class="ps-select" id="ps-chat-mode" disabled>
+                  <option value="inherit">Follow project and server defaults</option>
+                  <option value="default">Ask</option>
+                  <option value="bypassPermissions">YOLO</option>
+                </select>
+                <label class="ps-yolo-ask"><input type="checkbox" checked disabled> Ask whether to use YOLO for future chats when I select it</label>
+                <span role="status" class="settings-hint"></span>
+              </div>
+            </div>
             <div class="ps-project-location"><h3>Project folder</h3><p id="ps-project-path" class="ps-project-path"></p><p class="settings-hint">The working directory for this project.</p></div>
           </section>
           <section class="ps-section" data-section="access"><h2>Access</h2><p class="ps-section-desc" id="ps-access-note"></p><div id="ps-access-management"></div><div class="settings-card">

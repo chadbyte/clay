@@ -80,6 +80,8 @@
     import { setWs } from '../../lib/public/modules/ws-ref.js';
     import { bindPermissionControl, createPermissionControl, handlePermissionModeResult, renderPermissionControl } from '../../lib/public/modules/permission-control.js';
 
+    import { handleChatPermissions } from '../../lib/public/modules/chat-permissions.js';
+    var preference = { mode: "inherit", ask: true };
     var sessions = {
       7: { vendor: "claude", mode: "default", effective: null, capabilities: { auto: true, mcpOverride: false } },
       8: { vendor: "claude", mode: "default", effective: null, capabilities: { auto: true, mcpOverride: false } },
@@ -155,6 +157,7 @@
       var response = responseFor(request, kind);
       handlePermissionModeResult(response);
       if (response.ok) {
+        if (request.chatPreference) preference = Object.assign({}, preference, request.chatPreference);
         sessions[request.sessionId] = { vendor: sessions[request.sessionId].vendor, mode: response.mode, effective: response.effectivePermissionMode,
           capabilities: response.permissionCapabilities };
       }
@@ -165,6 +168,10 @@
       readyState: 1,
       send: function (payload) {
         var request = JSON.parse(payload);
+        if (request.type === "get_chat_permissions") {
+          handleChatPermissions({ slug: request.slug, requestId: request.requestId, ok: true, preference: preference });
+          return;
+        }
         writeLog("Production sender emitted: " + JSON.stringify(request));
         if (responseMode.value === "hold") {
           heldRequest = request;
