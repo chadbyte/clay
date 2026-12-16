@@ -1,3 +1,13 @@
+## [5.7.1-beta.4](https://github.com/chadbyte/clay/compare/v5.7.1-beta.3...v5.7.1-beta.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* **auth:** restrict PIN-less administrator access to loopback ([#668](https://github.com/chadbyte/clay/issues/668)) ([0ad34dd](https://github.com/chadbyte/clay/commit/0ad34dd963e8c812bdcc6d6a89b7c1ef9d9064a0)), closes [#664](https://github.com/chadbyte/clay/issues/664)
+* **permissions:** restrict shared Claude rules to administrators ([#669](https://github.com/chadbyte/clay/issues/669)) ([00f9213](https://github.com/chadbyte/clay/commit/00f9213cf8f00a6b1deacc851a088b99fe0a90e5)), closes [#662](https://github.com/chadbyte/clay/issues/662)
+* **sessions:** clean up imported Claude command titles ([#673](https://github.com/chadbyte/clay/issues/673)) ([e9c693a](https://github.com/chadbyte/clay/commit/e9c693a362545f8bf6c008f41f7dd4b5bd5b108c)), closes [#659](https://github.com/chadbyte/clay/issues/659)
+* **sessions:** read large opening Claude transcript records ([#672](https://github.com/chadbyte/clay/issues/672)) ([440998c](https://github.com/chadbyte/clay/commit/440998c120161d34772c4e827d045a61a2ed90fa)), closes [#660](https://github.com/chadbyte/clay/issues/660)
+
 ## [5.7.1-beta.3](https://github.com/chadbyte/clay/compare/v5.7.1-beta.2...v5.7.1-beta.3) (2026-12-16)
 
 
