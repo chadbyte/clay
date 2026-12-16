@@ -56,6 +56,17 @@ test('upload preserves nested binary files and never overwrites an existing name
   assert.deepEqual(fs.readdirSync(f.cwd).sort(), ['dest', 'empty.txt', 'race']);
 });
 
+test('upload distinguishes regular files from ignored directories and reserved metadata', async function (t) {
+  var f = await fixture(t);
+  assert.equal(await f.put('src/BUILD', 'rules'), 201);
+  assert.equal(fs.readFileSync(path.join(f.cwd, 'src', 'BUILD'), 'utf8'), 'rules');
+  assert.equal(await f.put('dist', 'data'), 201);
+  assert.equal(await f.put('build/out', 'data'), 400);
+  assert.equal(await f.put('out', 'data', 'build'), 400);
+  assert.equal(await f.put('.git', 'data'), 400);
+  assert.equal(await f.put('src/.clay', 'data'), 400);
+});
+
 test('upload refuses invalid destinations, symlinks, missing roots and traversal', async function (t) {
   var f = await fixture(t);
   for (var name of ['../outside', 'a/../../x', '/tmp/x', 'a\\b', '.git/config', '.clay/x', 'a//b', 'a/./x', 'nul\0x']) {

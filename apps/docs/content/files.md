@@ -28,7 +28,7 @@ In **File browser**, use the upload arrow in the header to add files to the proj
 
 Choose files from your device. Folder uploads include the selected folder name and its subfolders. Empty folders are omitted. If your browser does not support folder selection, choose individual files instead.
 
-Each file can be up to 50 MiB. Clay Studio skips existing names and excludes hidden project management folders such as `.git` and `.clay`, dependency and build folders, and symbolic links in the destination. **Stop** ends the batch after the current file. Files already uploaded stay in the project. If the transfer is interrupted, check the destination before trying again.
+Each file can be up to 50 MiB. Clay Studio skips existing names and excludes hidden project management folders such as `.git` and `.clay`, dependency and build folders, and symbolic links in the destination. You can upload a regular file named `BUILD` even though Clay Studio skips build folders. **Stop** ends the batch after the current file. Files already uploaded stay in the project. If the transfer is interrupted, check the destination before trying again.
 
 ## Make an edit
 
