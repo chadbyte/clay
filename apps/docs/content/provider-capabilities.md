@@ -2,6 +2,12 @@
 
 Clay Studio brings different coding agents into one workspace. The provider you choose determines available models, effort controls, native tasks, and some tool behavior. Use the session's offered controls as the guide to what your installed version supports.
 
+## Follow a provider goal
+
+When Claude Code, Codex or Muse reports a goal change, look for **Provider goal** in the conversation. The message shows the objective and reported status. Repeated progress updates with the same objective and status stay quiet. **Provider goal cleared** means the provider removed the goal. It does not confirm that the work succeeded.
+
+These notices leave Clay Studio’s own goal and the message queue unchanged. Other providers can still work on a task without reporting goal changes.
+
 ## Choose an interface
 
 | Interface | When to use it |
