@@ -109,28 +109,41 @@ test('desktop sidebar pointer interactions', { timeout: 45000 }, async function 
     assert.equal(await page.evaluate(function () { return matchMedia('(prefers-reduced-motion: no-preference)').matches; }), true);
     await button.waitFor();
     var rest = await button.evaluate(function (element) { return element.getBoundingClientRect().toJSON(); });
-    var y = Math.round(rest.y + rest.height / 2);
-    var edges = [Math.ceil(rest.x) + 1, Math.floor(rest.x + rest.width) - 2];
-    for (var x of edges) {
-      await page.mouse.move(x, y);
-      var hover = await button.evaluate(async function (element, point) {
-        var folderId = element.dataset.newSessionButton;
-        var deadline = performance.now() + 300;
-        var misses = 0;
-        var hit;
-        do {
-          await new Promise(requestAnimationFrame);
-          var target = document.elementFromPoint(point.x, point.y);
-          hit = target && target.closest('#sidebar-column .session-folder-new-btn');
-          // A server refresh may replace the row while the mouse stays still.
-          if (!hit || hit.dataset.newSessionButton !== folderId) misses++;
-        } while (performance.now() < deadline);
-        var label = hit && hit.querySelector('.session-folder-new-label');
-        return { misses: misses, hovered: !!hit && hit.matches(':hover'),
-          opacity: label && Number(getComputedStyle(label).opacity),
-          textWidth: label && label.getBoundingClientRect().width };
+    var y = rest.y + rest.height / 2;
+    for (var x of [rest.x + 2, rest.right - 2]) {
+      await button.evaluate(function (element, point) {
+        var selector = '#sidebar-column .session-folder-new-btn[data-new-session-button="' +
+          CSS.escape(element.dataset.newSessionButton) + '"]';
+        var leaves = 0;
+        function recordLeave(event) {
+          if (event.target.matches(selector)) leaves++;
+        }
+        document.addEventListener('pointerleave', recordLeave, true);
+        window.folderHoverSample = new Promise(function (resolve) {
+          document.addEventListener('pointermove', async function () {
+            var deadline = performance.now() + 300;
+            var minWidth = Infinity;
+            var misses = 0;
+            var live;
+            do {
+              // The same folder's row may be replaced by a server refresh.
+              live = document.querySelector(selector);
+              if (!live || !live.contains(document.elementFromPoint(point.x, point.y))) misses++;
+              if (live) minWidth = Math.min(minWidth, live.getBoundingClientRect().width);
+              await new Promise(requestAnimationFrame);
+            } while (performance.now() < deadline);
+            document.removeEventListener('pointerleave', recordLeave, true);
+            var label = live && live.querySelector('.session-folder-new-label');
+            resolve({ misses: misses, leaves: leaves, minWidth: minWidth,
+              hovered: !!live && live.matches(':hover'), opacity: label && Number(getComputedStyle(label).opacity),
+              textWidth: label && label.getBoundingClientRect().width });
+          }, { capture: true, once: true });
+        });
       }, { x: x, y: y });
-      assert.equal(hover.misses, 0, 'the button retains the pointer throughout expansion at x=' + x);
+      await page.mouse.move(x, y);
+      var hover = await page.evaluate(function () { return window.folderHoverSample; });
+      assert.deepEqual([hover.misses, hover.leaves, hover.minWidth >= 24], [0, 0, true],
+        'stationary pointer at x=' + x + ' throughout expansion, minimum width ' + hover.minWidth);
       assert.equal(hover.hovered, true);
       assert.equal(hover.opacity, 1);
       assert.ok(hover.textWidth > 0, 'the New session label expands');
