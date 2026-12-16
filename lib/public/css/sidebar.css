@@ -1700,6 +1700,7 @@ body:not(.home-active) #icon-strip-hint-mate { display: none; }
   width: 8px;
   margin-left: -4px;
   cursor: col-resize;
+  touch-action: none;
   z-index: 10;
 }
 
@@ -1734,6 +1735,7 @@ body:not(.home-active) #icon-strip-hint-mate { display: none; }
   width: 8px;
   margin-left: -4px;
   cursor: col-resize;
+  touch-action: none;
   z-index: 10;
 }
 #mate-sidebar-resize-handle::before {
