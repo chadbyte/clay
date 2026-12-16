@@ -177,6 +177,10 @@ reader.on("line", function(line) {
     }
     queuedAcks.set(activeTurn, { commandId: activeTurn, disposition: "started", turnId: activeTurn });
     notify("turn/started", { turnId: activeTurn, commandId: frame.params.commandId });
+    if (mode === "native-goal") {
+      notify("session/goalChanged", { goal: { objective: "Check changes", status: "active", percentComplete: 5 } });
+      notify("session/goalChanged", { goal: null });
+    }
     notify("item/completed", { item: Object.assign(item("user-" + activeTurn, "userMessage", "completed", 1, "run"), { commandId: frame.params.commandId }) });
     var earlyText = (mode === "foreground-render" || mode === "foreground-lifecycle") ? (foregroundStarts === 0 ? "MUSE_FIRST_OK" : "MUSE_SECOND_OK") : "early ";
     // Text before ack verifies the low-level consumer's early frame buffering.
