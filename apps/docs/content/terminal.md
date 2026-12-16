@@ -18,6 +18,8 @@ Commands run on the server, not on your browser device. A phone's Terminal pane 
 
 *The header identifies the owning project. Here pwd confirms the disposable project directory, and ls lists its sample files. The returned prompt is ready for the next command.*
 
+When Clay Studio imports a Claude Code conversation, it looks for saved titles in the opening records and the last 256 KiB of the transcript. A custom title takes priority over a generated title. If neither is found, Clay Studio looks for the first prompt or slash command and its arguments within the first 32 MiB, skipping setup notices. If there is no usable title, look for **Imported CLI session**.
+
 ## Run and stop commands
 
 Type a command and press Enter. Read the output for a result or error. A returned prompt means the foreground command ended; it does not by itself mean success. In a POSIX shell, run `echo $?` immediately afterward to inspect its exit status: zero normally indicates success. A long-running development server remains a running process; closing the pane presentation is not proof that it stopped.
