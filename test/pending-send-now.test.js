@@ -23,7 +23,7 @@ function fixture(vendor) {
   var session = { vendor: vendor, localId: 3, ownerId: actor.id, sessionOriginId: "origin", isProcessing: true,
     _awaitingTurnResult: true, history: [], pendingMentionContexts: [], pendingShellContexts: [] };
   var handle = { pushMessage: function (text) { pushed.push(text); return true; } };
-  if (vendor === "codex") {
+  if (vendor === "codex" || vendor === "muse") {
     handle.getSteerTarget = function () { return "turn-1"; };
     handle.steerMessage = async function (id, text) { pushed.push([id, text]); return true; };
   }
@@ -49,7 +49,7 @@ function fixture(vendor) {
   var live = queue.hydrate(session, actor).sendNow;
   var request = { type: "pending_message_send_now", projectSlug: "project", sessionId: 3, revision: queue.getRevision(),
     id: item.id, target: live && live.id, requestId: "send" };
-  return { notifications: notifications, session: session, queue: queue, actor: actor, ws: ws, handle: handle, results: results, ctx: ctx,
+  return { drain: handler.consumePendingMessage, notifications: notifications, session: session, queue: queue, actor: actor, ws: ws, handle: handle, results: results, ctx: ctx,
     recorded: recorded, pushed: pushed, request: request, fire: function () { handler.handleUserMessage(ws, request); },
     states: function () { return queue.list(session, actor).map(function (row) { return row.state; }); } };
 }
@@ -168,4 +168,58 @@ test("Stop during handoff prevents retry even if acknowledgement arrives later",
   assert.equal(f.results[0].ok, false);
   assert.equal(f.queue.isPaused(f.session), true);
   assert.deepEqual(f.recorded, []);
+});
+
+test("Muse resumes ordinary queue drain when foreground admission overlaps a steer acknowledgement", async function () {
+  var f = fixture("muse"), finish;
+  var foreground = require("../lib/sdk-foreground-admission");
+  f.handle.steerMessage = function (id, text) {
+    f.pushed.push([id, text]);
+    return new Promise(function (resolve) { finish = resolve; });
+  };
+  f.fire();
+  await tick();
+  assert.deepEqual(f.states(), ["pending", "claimed", "pending"]);
+  f.handle.getSteerTarget = function () { return null; };
+  assert.equal(foreground.offer(f.session), true);
+  assert.equal(f.drain(f.session), false, "the admission callback arrives while the steer holds the claim");
+
+  finish(true);
+  await tick();
+  await tick();
+  assert.equal(f.results[0].ok, true);
+  assert.deepEqual(f.pushed, [["turn-1", "correction"], "first"]);
+  assert.deepEqual(f.recorded, ["correction", "first"]);
+  assert.deepEqual(f.states(), ["consumed", "consumed", "pending"]);
+  assert.equal(f.session.isProcessing, true, "the background turn still owns its completion");
+  assert.equal(foreground.available(f.session), false, "ordinary delivery uses the foreground credit once");
+});
+
+test("authorised hydration tracks readiness for a restored pending queue", function () {
+  var f = fixture("codex"), notifications = [];
+  var restored = queueModule.createPendingMessageQueue({
+    slug: "project", filePath: f.queue.filePath,
+    authorize: function (session, actor) { return actor && actor.id === session.ownerId; },
+    broadcast: function (session, msg) { notifications.push(msg); },
+  });
+  var session = { localId: 3, sessionOriginId: "origin", vendor: "codex", ownerId: f.actor.id,
+    isProcessing: false, queryInstance: f.handle };
+
+  var foreign = restored.hydrate(session, { id: "foreign" });
+  assert.deepEqual(foreign.items, []);
+  assert.equal(foreign.sendNow, null);
+  session.isProcessing = true;
+  restored.refreshTarget(session);
+  assert.deepEqual(notifications, []);
+
+  session.isProcessing = false;
+  var loaded = restored.hydrate(session, f.actor);
+  assert.equal(loaded.items.length, 3);
+  assert.equal(loaded.sendNow, null);
+  session.isProcessing = true;
+  restored.refreshTarget(session);
+  assert.equal(notifications.length, 1);
+  assert.equal(notifications[0].revision, loaded.revision);
+  assert.deepEqual(notifications[0].items, loaded.items);
+  assert.equal(typeof notifications[0].sendNow.id, "string");
 });

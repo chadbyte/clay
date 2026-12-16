@@ -22,7 +22,7 @@ The queued image editor supports previewing, replacing, removing, and adding ima
 
 ## Send a correction during a reply
 
-While a reply is running, find your message under **Next up** and select **Send now** (the paper plane beside **Edit**). For example, send “Use the staging database” now and leave “Summarise the changes” in the queue. The other messages keep their order.
+While a reply is running, find your message under **Next up** and select **Send now** (the paper plane beside **Edit**). For example, send “Use the staging database” now and leave “Summarise the changes” in the queue. The other messages keep their order. With Muse Code, the next message can start while background work continues.
 
 Claude Code accepts the message through its running input stream. Codex and Muse Code can accept text for the current turn. The button appears only when the running agent can accept the message and the queue is active. A tool already in progress may finish before the agent reads your correction. Use **Stop** if the work needs to stop.
 
