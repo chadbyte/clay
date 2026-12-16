@@ -175,12 +175,14 @@ body { background: transparent; color: inherit; }
           <div class="fb-titlebar">
             <button id="file-panel-refresh" type="button" title="Refresh file tree"><i data-lucide="refresh-cw"></i></button>
             <span class="fb-titlebar-title">File Browser</span>
+            <button id="file-panel-upload" type="button" aria-label="Upload to project root" title="Upload to project root" aria-haspopup="menu"><i data-lucide="upload"></i></button>
             <button id="file-panel-close" type="button" title="Close file browser"><i data-lucide="x"></i></button>
           </div>
           <div class="fb-search-bar">
             <i data-lucide="search" class="fb-search-icon"></i>
             <input id="fb-search-input" type="text" placeholder="Search files..." autocomplete="off" spellcheck="false" />
           </div>
+          <div id="file-upload-status" role="status" class="hidden"></div>
           <div id="file-tree"></div>
           <div class="fb-kb-hint">
             <kbd>&#8593;&#8595;</kbd><span>nav</span>

@@ -330,6 +330,59 @@
 }
 
 /* --- File tree context menu --- */
+
+.file-folder-upload {
+  margin-left: auto;
+  flex: 0 0 24px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.file-folder-upload .lucide { width: 14px; height: 14px; }
+.file-folder-upload:hover, .file-folder-upload:focus-visible {
+  background: var(--sidebar-hover);
+  color: var(--text);
+}
+@media (hover: hover) {
+  .file-tree-item:not(:hover):not(:focus-within) .file-folder-upload { opacity: 0; }
+}
+.file-upload-destination {
+  max-width: min(230px, 70vw);
+  padding: 4px 10px;
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  direction: rtl;
+  text-align: left;
+}
+#file-upload-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  overflow-wrap: anywhere;
+}
+#file-upload-status.hidden { display: none; }
+#file-upload-status button {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
 .file-tree-context-menu {
   position: fixed;
   z-index: 10040;

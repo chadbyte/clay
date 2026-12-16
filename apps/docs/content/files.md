@@ -22,6 +22,14 @@ A linked path in a response can open the corresponding file. Check its full path
 
 *Source displays the same file as text with line numbers. These tabs change the view; the repository pane is not a general-purpose editor.*
 
+## Upload files or a folder
+
+In **File browser**, use the upload arrow in the header to add files to the project root. To upload into a folder, hover over its row and select the upload arrow, or right-click the folder. Check the destination at the top of the menu before choosing **Upload files** or **Upload folder**.
+
+Choose files from your device. Folder uploads include the selected folder name and its subfolders. Empty folders are omitted. If your browser does not support folder selection, choose individual files instead.
+
+Each file can be up to 50 MiB. Clay Studio skips existing names and excludes hidden project management folders such as `.git` and `.clay`, dependency and build folders, and symbolic links in the destination. You can upload a regular file named `BUILD` even though Clay Studio skips build folders. **Stop** ends the batch after the current file. Files already uploaded stay in the project. If the transfer is interrupted, check the destination before trying again.
+
 ## Make an edit
 
 The repository file pane is a viewer; Source is not a general code editor. To change a repository file, ask the project agent for a bounded edit or use your normal editor on the server's working directory.
