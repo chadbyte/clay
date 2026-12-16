@@ -29,6 +29,8 @@ Follow the startup prompts, then open the printed URL. Complete the administrato
 
 If your only account has no PIN, open Clay Studio directly on the server using the local setup address. In **Personal settings → Account**, choose **Set PIN** before signing in from another device. Automatic access is limited to direct loopback connections. Keep reverse proxies disabled until you have set the PIN, especially if they replace the host name and strip forwarding headers.
 
+If your bind address or certificate cannot serve a local setup link, run `npx clay-server --shutdown` and then `npx clay-server --host 127.0.0.1` on the server. Set your account PIN, shut down again and start with your original `--host` address. Stopping the daemon disconnects everyone.
+
 A second invocation can connect to an already running server. Use the [CLI reference](/docs/cli-flags) when you need unattended startup or an independent installation.
 
 ## Try a first task
