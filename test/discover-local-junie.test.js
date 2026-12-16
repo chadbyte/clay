@@ -70,9 +70,53 @@ test("Junie skips other projects, non-CLI channels, missing events, excluded and
   var known = addSession(box, {});
   var deleted = addSession(box, {});
   flush(box);
-  fs.appendFileSync(path.join(box.sessions, "index.jsonl"), "{not json\n");
   var result = await junie.listSessions({ cwd: box.cwd + "/", home: box.home, env: {}, known: new Set([known]), deleted: new Set([deleted]) });
   assert.deepEqual(result.map(function (s) { return s.id; }), [keep]);
+});
+
+test("Junie decides the project from the latest index row only", async function (t) {
+  var box = sandbox(t);
+  var moved = addSession(box, { taskName: "Moved away" });
+  var movedBack = addSession(box, { projectDir: box.root, taskName: "Came back" });
+  var lostDir = addSession(box, {});
+  var badDir = addSession(box, {});
+  var stays = addSession(box, { taskName: "Old title" });
+  box.index.push({ sessionId: moved, createdAt: 1, updatedAt: 9, projectDir: box.root });
+  box.index.push({ sessionId: movedBack, createdAt: 1, updatedAt: 9100, projectDir: box.cwd, taskName: "Came back" });
+  box.index.push({ sessionId: lostDir, createdAt: 1, updatedAt: 9 });
+  box.index.push({ sessionId: badDir, createdAt: 1, updatedAt: 9, projectDir: 42 });
+  box.index.push({ sessionId: stays, createdAt: 1, updatedAt: 9200, projectDir: box.cwd, taskName: "New title" });
+  flush(box);
+  var result = await junie.listSessions({ cwd: box.cwd, home: box.home, env: {} });
+  assert.deepEqual(result.map(function (s) { return [s.id, s.title]; }), [[stays, "New title"], [movedBack, "Came back"]]);
+});
+
+test("Junie fails closed when the index is truncated by the budget or unreadable", async function (t) {
+  var box = sandbox(t);
+  addSession(box, {});
+  addSession(box, {});
+  flush(box);
+  var file = path.join(box.sessions, "index.jsonl");
+  var size = fs.statSync(file).size;
+  var saved = { bytes: junie.INDEX.bytes, lines: junie.INDEX.lines };
+  t.after(function () { junie.INDEX.bytes = saved.bytes; junie.INDEX.lines = saved.lines; });
+  function count() { return junie.listSessions({ cwd: box.cwd, home: box.home, env: {} }).then(function (r) { return r.length; }); }
+  assert.equal(await count(), 2);
+  junie.INDEX.bytes = size - 1;
+  assert.equal(await count(), 0);
+  junie.INDEX.bytes = size;
+  assert.equal(await count(), 2);
+  junie.INDEX.lines = 1;
+  assert.equal(await count(), 0);
+  junie.INDEX.lines = saved.lines;
+  fs.appendFileSync(file, "{not json\n");
+  assert.equal(await count(), 0);
+  flush(box);
+  fs.appendFileSync(file, JSON.stringify({ projectDir: box.cwd }) + "\n");
+  assert.equal(await count(), 0);
+  flush(box);
+  fs.linkSync(file, path.join(box.root, "index-copy.jsonl"));
+  assert.equal(await count(), 0);
 });
 
 test("Junie honours absolute JUNIE_HOME, the latest index entry, and refuses links", async function (t) {
