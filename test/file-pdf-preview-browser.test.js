@@ -12,8 +12,8 @@ function makePdf() {
   var objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Count 2 /Kids [3 0 R 4 0 R] >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 140] /Contents 5 0 R >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 140 100] /Contents 5 0 R >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 900] /Contents 5 0 R >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 140 900] /Contents 5 0 R >>',
     '<< /Length ' + drawing.length + ' >>\nstream\n' + drawing + '\nendstream',
   ];
   var pdf = '%PDF-1.4\n';
@@ -139,6 +139,7 @@ test('Files previews authenticated PDFs in classic and saved View panes', { time
         // A resize can replace the canvas between frames. Check the current
         // pane, layout and pixels together on every retry.
         if (!canvas || !canvas.isConnected || !body.isConnected || !canvas.width || !canvas.height) return false;
+        if (body.querySelector('.file-pdf-toolbar [aria-live]').textContent !== expected.label) return false;
         var bounds = canvas.getBoundingClientRect();
         if (bounds.width <= 0 || bounds.height <= 0 || getComputedStyle(canvas).visibility !== 'visible') return false;
         if (expected.checkFit && (!body.clientWidth || !body.clientHeight ||
@@ -152,11 +153,53 @@ test('Files previews authenticated PDFs in classic and saved View panes', { time
     }
   }
 
+  async function changePageAtScroll(panel, from, to) {
+    var initial = await panel.locator('.file-viewer-body').evaluate(function (body, expected) {
+      body.scrollTop = 120;
+      var scrollTop = body.scrollTop;
+      var toolbar = body.querySelector('.file-pdf-toolbar');
+      toolbar.querySelectorAll('button')[expected.next ? 1 : 0].click();
+      return {
+        scrollTop: scrollTop,
+        counter: toolbar.querySelector('[aria-live]').textContent,
+        canvas: body.querySelector('canvas').getAttribute('aria-label'),
+      };
+    }, { next: to > from });
+    assert.equal(initial.scrollTop, 120, 'source page is scrolled');
+    assert.equal(initial.counter, 'Page ' + from + ' of 2');
+    assert.equal(initial.counter, initial.canvas, 'counter still describes the visible canvas while the next page renders');
+    await rendered(panel, to);
+    var position = await panel.locator('.file-viewer-body').evaluate(function (body) {
+      return { top: body.scrollTop, range: body.scrollHeight - body.clientHeight };
+    });
+    assert.ok(position.range >= 120, 'the destination is still tall enough to scroll');
+    assert.equal(position.top, 0, 'page navigation resets the viewer to the top');
+  }
+
+  async function resizeAtScroll(panel, width, number) {
+    var body = panel.locator('.file-viewer-body');
+    var id = await panel.getAttribute('id');
+    assert.equal(await body.evaluate(function (element) {
+      element.querySelector('canvas').dataset.beforeResize = 'true';
+      element.scrollTop = 120;
+      return element.scrollTop;
+    }), 120);
+    await page.setViewportSize({ width: width, height: 780 });
+    await page.waitForFunction(function (paneId) {
+      var pane = document.getElementById(paneId);
+      return !!(pane && pane.querySelector('canvas:not([data-before-resize])'));
+    }, id);
+    await rendered(panel, number, true);
+    assert.equal(await body.evaluate(function (element) { return element.scrollTop; }), 120,
+      'resizing and repainting the same page preserves scroll');
+  }
+
   var classic = page.locator('#file-viewer');
   await open('fixture.pdf');
   await rendered(classic, 1);
-  await classic.getByRole('button', { name: 'Next page' }).click();
-  await rendered(classic, 2);
+  await changePageAtScroll(classic, 1, 2);
+  await changePageAtScroll(classic, 2, 1);
+  await resizeAtScroll(classic, 1000, 1);
   await classic.locator('#file-viewer-refresh').click();
   await rendered(classic, 1);
   await open('bad.pdf');
@@ -179,10 +222,10 @@ test('Files previews authenticated PDFs in classic and saved View panes', { time
   await open('fixture.pdf');
   var split = page.locator('.file-instance');
   await rendered(split, 1);
-  await page.setViewportSize({ width: 390, height: 780 });
-  await rendered(split, 1, true);
-  await split.getByRole('button', { name: 'Next page' }).click();
-  await rendered(split, 2);
+  await changePageAtScroll(split, 1, 2);
+  await changePageAtScroll(split, 2, 1);
+  await resizeAtScroll(split, 390, 1);
+  await changePageAtScroll(split, 1, 2);
   await page.setViewportSize({ width: 1800, height: 1000 });
   await split.getByRole('button', { name: 'Source', exact: true }).click();
   await split.getByText('Binary file', { exact: true }).waitFor();
