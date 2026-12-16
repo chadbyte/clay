@@ -719,6 +719,14 @@ body { background: transparent; color: inherit; }
                   <option value="shared">Shared with project members</option>
                 </select>
               </div>
+              <div class="settings-field" id="ps-import-visibility-field" style="display:none">
+                <label class="settings-label" for="ps-import-visibility">Imported session visibility</label>
+                <div class="settings-hint" id="ps-import-visibility-hint">Follow project default can share terminal conversations with project members when first imported, even if they started earlier. Existing Clay sessions stay unchanged.</div>
+                <select class="ps-select" id="ps-import-visibility" aria-describedby="ps-import-visibility-hint">
+                  <option value="private">Private</option>
+                  <option value="inherit">Follow project default</option>
+                </select>
+              </div>
           </div></section>
           <section class="ps-section" data-section="environment">
             <h2>Environment</h2>

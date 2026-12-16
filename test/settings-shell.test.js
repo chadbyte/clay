@@ -202,6 +202,8 @@ test('member: gear is available, Server and unpermitted Project scopes are not o
   assert.deepEqual(await tabs(page), ['Personal'], 'default members have neither projectSettings nor administrator rights');
   await shellRoute(page, { scope: 'server', page: 'network' });
   assert.deepEqual(await active(page), { pane: 'user-settings', section: 'us-account' });
+  // The Personal tab can appear before access verification applies the pending route.
+  await page.locator('#settings-shell-status').filter({ hasText: /require an administrator/ }).waitFor();
   assert.match(await page.locator('#settings-shell-status').textContent(), /require an administrator/);
   await shellRoute(page, { scope: 'project', slug: 'sample' });
   assert.match(await page.locator('#settings-shell-status').textContent(), /not available/);
@@ -293,15 +295,31 @@ test('the session-visibility default is edited for the selected project only, an
   var state = await fixtureState(f);
   assert.deepEqual(state.projectSessionVisibility, { 'public-sample': 'shared' }, 'only the selected project changed');
   assert.equal(sent.length, 1); assert.equal(sent[0].slug, 'public-sample');
+  var imported = page.locator('#ps-import-visibility');
+  assert.equal(await imported.inputValue(), 'private');
+  await imported.selectOption('inherit', { force: true });
+  await page.waitForFunction(function () { return !document.querySelector('#ps-import-visibility').disabled; });
+  assert.deepEqual((await fixtureState(f)).importVisibility, { 'public-sample': 'inherit' });
+  assert.equal(await imported.inputValue(), 'inherit');
+  assert.equal(await page.locator('#ps-session-visibility-default').inputValue(), 'shared');
   // A/B isolation: the open workspace A is unchanged and B's value is not reflected on A.
   await pickProject(page, 'Sample (open workspace)');
   assert.equal(await page.locator('#ps-session-visibility-default').inputValue(), 'private');
   assert.equal((await fixtureState(f)).projectSessionVisibility.sample, undefined);
+  assert.equal(await imported.inputValue(), 'private');
+  await page.reload();
+  await ready(page, 3);
+  await shellRoute(page, { scope: 'project', page: 'access', slug: 'public-sample' });
+  assert.equal(await imported.inputValue(), 'inherit');
+  assert.equal(await page.locator('#ps-session-visibility-default').inputValue(), 'shared');
   // The server independently authorises each named target.
   var admin = await rawSocket(t, f, 'admin', 'sample');
   var ok = await request(admin, { type: 'set_project_session_visibility_default', slug: 'private-admin', visibility: 'shared', requestId: 'a1' }, 'set_project_session_visibility_default_result');
   assert.equal(ok.ok, true); assert.equal(ok.slug, 'private-admin'); assert.equal(ok.requestId, 'a1');
   var member = await rawSocket(t, f, 'member', 'sample');
+  var refused = await request(member, { type: 'set_imported_session_visibility', slug: 'sample', visibility: 'inherit', requestId: 'i1' }, 'set_project_session_visibility_default_result');
+  assert.equal(refused.ok, false);
+  assert.deepEqual((await fixtureState(f)).importVisibility, { 'public-sample': 'inherit' });
   var notOwner = await request(member, { type: 'set_project_session_visibility_default', slug: 'sample', visibility: 'shared', requestId: 'm1' }, 'set_project_session_visibility_default_result');
   assert.equal(notOwner.ok, false); assert.match(notOwner.error, /not permitted/);
   var inaccessible = await request(member, { type: 'set_project_session_visibility_default', slug: 'private-admin', visibility: 'private', requestId: 'm2' }, 'set_project_session_visibility_default_result');

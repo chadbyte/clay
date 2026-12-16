@@ -17,7 +17,10 @@ test("visibility settings edit the selected project, bind replies to its slug an
   var field = element();
   var hint = element();
   var ownerHint = element();
+  var imports = element(), importField = element();
   var elements = {
+    "ps-import-visibility": imports,
+    "ps-import-visibility-field": importField,
     "ps-session-visibility-default": select,
     "ps-session-visibility-default-field": field,
     "ps-session-visibility-default-inherited-hint": hint,
@@ -82,12 +85,29 @@ test("visibility settings edit the selected project, bind replies to its slug an
   settings.populateProjectSessionVisibilitySettings("a--feature", { slug: "a--feature", projectOwnerId: "owner", sessionVisibilityDefault: "private", isWorktree: true });
   assert.equal(select.disabled, true);
   assert.equal(hint.classList.hidden, false);
+  assert.equal(imports.disabled, true);
+  settings.populateProjectSessionVisibilitySettings("a", { slug: "a", projectOwnerId: "owner", importedSessionVisibility: "inherit" });
+  assert.equal(imports.value, "inherit");
+  imports.value = "private";
+  imports.listeners.change();
+  var change = sent[sent.length - 1];
+  assert.equal(change.type, "set_imported_session_visibility");
+  assert.equal(select.disabled, true);
+  settings.handleProjectSessionVisibilityDefault({ ok: false, requestId: change.requestId, slug: "a", error: "Rejected" });
+  assert.equal(imports.value, "inherit");
+  assert.equal(select.disabled, false);
+  storeModule.store.set({ isOsUsers: true });
+  settings.populateProjectSessionVisibilitySettings("a", { slug: "a", projectOwnerId: "owner" });
+  assert.equal(importField.style.display, "none");
+  assert.equal(imports.disabled, true);
+  storeModule.store.set({ isOsUsers: false });
   // Owner-only: a non-owner administrator sees the value read-only with the reason.
   storeModule.store.set({ myUserId: "admin", cachedAllUsers: [{ id: "admin", role: "admin" }], currentSlug: "a" });
   settings.populateProjectSessionVisibilitySettings("a", { slug: "a", projectOwnerId: "owner", sessionVisibilityDefault: "shared" });
   assert.equal(field.style.display, "");
   assert.equal(select.disabled, true);
   assert.equal(ownerHint.classList.hidden, false);
+  assert.equal(imports.disabled, true);
   var count = sent.length;
   select.value = "private";
   select.listeners.change();
