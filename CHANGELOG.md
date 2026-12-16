@@ -1,3 +1,16 @@
+# [5.8.0-beta.1](https://github.com/chadbyte/clay/compare/v5.7.1-beta.4...v5.8.0-beta.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **sdk:** refresh vendor dependencies and Codex model fallback ([#681](https://github.com/chadbyte/clay/issues/681)) ([60f7f07](https://github.com/chadbyte/clay/commit/60f7f07c74c0c5be6d2bc1ea1d938938661a34b2))
+
+
+### Features
+
+* **yoke:** handle provider-specific task, tool and journal events ([#683](https://github.com/chadbyte/clay/issues/683)) ([bc14182](https://github.com/chadbyte/clay/commit/bc14182d524c1ebb946b2cdc9a6dff300166b01e))
+* **yoke:** report shared session capabilities and native goal changes ([#682](https://github.com/chadbyte/clay/issues/682)) ([c4aebd9](https://github.com/chadbyte/clay/commit/c4aebd9f1e9d72881fd8788fc98cafd100963214))
+
 ## [5.7.1-beta.4](https://github.com/chadbyte/clay/compare/v5.7.1-beta.3...v5.7.1-beta.4) (2026-12-16)
 
 
