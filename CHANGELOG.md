@@ -1,3 +1,11 @@
+## [5.7.1-beta.3](https://github.com/chadbyte/clay/compare/v5.7.1-beta.2...v5.7.1-beta.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* **capsules:** honour the daemon host for display frames ([#671](https://github.com/chadbyte/clay/issues/671)) ([371f9f9](https://github.com/chadbyte/clay/commit/371f9f91d017110c90b1d2438fc52938af5c008d)), closes [#661](https://github.com/chadbyte/clay/issues/661)
+* **claude:** require opt-in for global settings installation ([#670](https://github.com/chadbyte/clay/issues/670)) ([c060dcc](https://github.com/chadbyte/clay/commit/c060dccd526a1bc12145056705702f7653fb592b)), closes [#663](https://github.com/chadbyte/clay/issues/663)
+
 ## [5.7.1-beta.2](https://github.com/chadbyte/clay/compare/v5.7.1-beta.1...v5.7.1-beta.2) (2026-12-14)
 
 
