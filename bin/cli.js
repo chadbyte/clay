@@ -600,6 +600,17 @@ function toClayStudioUrl(ip, port, protocol) {
   return protocol + "://" + dashed + ".d.clay.studio:" + port;
 }
 
+function localSetupUrl(config, protocol) {
+  if (!require("../lib/users").getSoloNoPinUser()) return;
+  return config.builtinCert ? toClayStudioUrl("127.0.0.1", config.port, protocol)
+    : protocol + "://127.0.0.1:" + config.port;
+}
+
+function printLocalSetup(config, protocol) {
+  var local = localSetupUrl(config, protocol);
+  if (local) console.log("  Local setup: " + local + " (set an account PIN before remote access)");
+}
+
 function ensureCerts(ip) {
   // --builtin-cert: skip mkcert entirely, go straight to builtin
   if (forceBuiltin) {
@@ -1537,6 +1548,7 @@ async function forkDaemon(mode, keepAwake, extraProjects, addCwd, wantOsUsers) {
     var url = config.builtinCert
       ? toClayStudioUrl(ip, config.port, protocol)
       : protocol + "://" + ip + ":" + config.port;
+    printLocalSetup(config, protocol);
     console.log("  " + sym.done + "  Daemon started (PID " + config.pid + ")");
     console.log("  " + sym.done + "  " + url);
     if (config.builtinCert) console.log("  " + sym.done + "  d.clay.studio provides HTTPS certificates only. Your traffic never leaves your network.");
@@ -1869,6 +1881,7 @@ function showMainMenu(config, ip, setupCode) {
     log("");
 
     function afterQr() {
+      printLocalSetup(config, protocol);
       // Status line
       log("  " + a.dim + "clay" + a.reset + " " + a.dim + "v" + currentVersion + a.reset + a.dim + " — " + url + a.reset);
       if (config.builtinCert) log("  " + a.dim + "d.clay.studio provides HTTPS certificates only. Your traffic never leaves your network." + a.reset);
@@ -1956,7 +1969,7 @@ function showMainMenu(config, ip, setupCode) {
         ],
         keys: [
           { key: "o", onKey: function () {
-            openUrl(url);
+            openUrl(localSetupUrl(config, protocol) || url);
             showMainMenu(config, ip);
           }},
           { key: "s", onKey: function () {
@@ -2563,6 +2576,7 @@ var currentVersion = require("../package.json").version;
       var url = config.builtinCert
         ? toClayStudioUrl(ip, config.port, protocol)
         : protocol + "://" + ip + ":" + config.port;
+      printLocalSetup(config, protocol);
       console.log("  " + sym.done + "  Daemon already running (PID " + config.pid + ")");
       console.log("  " + sym.done + "  " + url);
       if (config.builtinCert) console.log("  " + sym.done + "  d.clay.studio provides HTTPS certificates only. Your traffic never leaves your network.");
