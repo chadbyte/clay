@@ -1,3 +1,4 @@
+var ready = require('./helpers/settings-ready.cjs');
 var test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fork=require('node:child_process').fork,chromium=require('playwright').chromium;
 async function fixture(t,built){
   var child=fork(path.join(__dirname,'fixtures/server-settings-server.js'),['--github'].concat(built?['--built-settings']:[]),{stdio:['ignore','ignore','pipe','ipc']});
@@ -5,7 +6,8 @@ async function fixture(t,built){
   var url=await new Promise(function(resolve,reject){child.once('error',reject);child.once('exit',function(code){reject(new Error('Fixture exited '+code+' '+stderr.slice(-1500)));});child.on('message',function(msg){if(msg.port)resolve('http://127.0.0.1:'+msg.port);});});
   var browser=await chromium.launch({headless:true});t.after(function(){return browser.close();});var page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'});page.setDefaultTimeout(10000);
   var errors=[],messages=[];page.on('pageerror',function(error){errors.push(error.message);});page.on('websocket',function(ws){ws.on('framesent',function(frame){try{messages.push(JSON.parse(frame.payload));}catch(error){}});});t.after(function(){assert.deepEqual(errors,[]);});
-  await page.goto(url+'/__fixture/admin');await page.waitForFunction(async function(){var module=await import('./modules/store.js');return module.store.get('connected')&&module.store.get('myUserId');});
+  if (!built) await require('./fixtures/source-module-runtime.cjs').install(page);
+  await page.goto(url+'/__fixture/admin');await ready(page, built);
   await page.locator('#server-settings-btn').click();await page.locator('#settings-page-nav [data-section=us-integrations]').click();await page.locator('#us-github-add').waitFor();
   async function state(value){return page.request.get(url+'/__fixture/github?'+value);}
   return {page:page,url:url,messages:messages,state:state};
@@ -31,7 +33,7 @@ async function checkSetupLink(page,hover) {
   await f.state('failSave=true');await editor.getByRole('button',{name:'Connect other-fixture',exact:true}).click();await page.locator('#us-github-status').filter({hasText:'storage unavailable'}).waitFor();assert.equal(await editor.isVisible(),true);assert.equal(await page.locator('#us-github-connections [data-connection-id]').count(),0);
   await f.state('failSave=false');await editor.getByRole('button',{name:'Refresh',exact:true}).click();await editor.getByRole('button',{name:'Connect other-fixture',exact:true}).click();await page.locator('#us-github-connections strong').filter({hasText:'other-fixture'}).waitFor();assert.equal(await page.locator('#us-github-add').isVisible(),false);assert.equal(await page.locator('#us-connections-empty').isVisible(),false);
   assert.equal(await page.locator('#us-github-connections button').evaluate(function(el){return el===document.activeElement;}),true);
-  await page.reload();await page.waitForFunction(async function(){return(await import('./modules/store.js')).store.get('connected');});await page.locator('#server-settings-btn').click();await page.locator('#settings-page-nav [data-section=us-integrations]').click();await page.locator('#us-github-connections strong').filter({hasText:'other-fixture'}).waitFor();
+  await page.reload();await ready(page, built);await page.locator('#server-settings-btn').click();await page.locator('#settings-page-nav [data-section=us-integrations]').click();await page.locator('#us-github-connections strong').filter({hasText:'other-fixture'}).waitFor();
   await page.locator('#us-github-connections button').click();await f.state('state=unknown');await editor.getByRole('button',{name:'Refresh',exact:true}).click();await page.locator('#us-github-connections .us-integration-state').filter({hasText:'Verification unknown'}).waitFor();assert.equal(await editor.getByRole('button',{name:/Confirm account/}).count(),0);
   await f.state('state=authenticated&account=default');await editor.getByRole('button',{name:'Refresh',exact:true}).click();await page.locator('#us-github-connections .us-integration-state').filter({hasText:'Account or runtime changed'}).waitFor();assert.match(await editor.innerText(),/Saved account: other-fixture/);
   await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await checkSetupLink(page,false);

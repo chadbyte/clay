@@ -116,14 +116,18 @@ function isolated(t) {
   return { root: root, users: users, load: load, server: server, config: config, state: state };
 }
 
-function request(handler, method, url, body, cookie) {
+function request(handler, method, url, body, cookie, onEnd) {
   var req = new EventEmitter();
   req.method = method;
   req.url = url;
   req.headers = { host: 'localhost:2633', cookie: cookie || '' };
+  if (url === '/auth/pin-transition') {
+    req.headers.origin = 'http://localhost:2633';
+    req.headers['content-type'] = 'application/json';
+  }
   req.socket = { remoteAddress: '127.0.0.1' };
   var result = {};
-  var res = { writeHead: function (code, headers) { result.code = code; result.headers = headers || {}; }, end: function (text) { result.body = JSON.parse(text); } };
+  var res = { writeHead: function (code, headers) { result.code = code; result.headers = headers || {}; }, end: function (text) { result.body = JSON.parse(text); if (onEnd) onEnd(result); } };
   assert.equal(handler.handleRequest(req, res, url), true);
   req.emit('data', JSON.stringify(body));
   req.emit('end');
@@ -168,17 +172,26 @@ test('PIN settings verify both formats and persist the new PIN without invalidat
   });
 });
 
-test('temporary PINs, new accounts and admin recovery use salted hashes', function (t) {
+test('temporary PINs, new accounts and admin recovery use salted hashes', async function (t) {
   var h = isolated(t);
   seed(h, legacy('123456'));
   var created = h.users.createUserByAdmin({ username: 'new-user' });
   assert.match(created.user.pinHash, /^scrypt-v1:/);
   assert.equal(h.users.authenticateUser('new-user', created.tempPin).mustChangePin, true);
   var server = h.server();
-  var cookie = server.createMultiUserSession(created.user.id).cookie;
-  var settings = h.load('server-settings').attachSettings({ users: h.users, CONFIG_DIR: h.root, opts: {}, getMultiUserFromReq: server.getMultiUserFromReq });
-  assert.equal(request(settings, 'PUT', '/api/user/pin', { newPin: '012345' }, cookie).code, 200);
-  assert.equal(h.users.authenticateUser('new-user', '012345').mustChangePin, false);
+  var login = request(server, 'POST', '/auth/login', { username: 'new-user', pin: created.tempPin });
+  assert.equal(login.code, 200);
+  assert.equal(login.body.pinRequired, true);
+  var cookie = login.headers['Set-Cookie'].split(';')[0];
+  assert.equal(server.getMultiUserFromReq({ headers: { cookie: cookie } }), null);
+  var nextPin = created.tempPin === '012345' ? '654321' : '012345';
+  var transition = await new Promise(function (resolve) {
+    request(server, 'POST', '/auth/pin-transition', { pin: nextPin, confirmPin: nextPin }, cookie, resolve);
+  });
+  assert.equal(transition.code, 200);
+  assert.match(h.users.findUserById(created.user.id).pinHash, /^scrypt-v1:/);
+  assert.equal(h.users.authenticateUser('new-user', created.tempPin), null);
+  assert.equal(h.users.authenticateUser('new-user', nextPin).mustChangePin, false);
   server.setRecovery('fixture', 'recovery-secret');
   assert.equal(request(server, 'POST', '/recover/fixture', { step: 'reset', password: 'recovery-secret', pin: '987654' }).code, 200);
   assert.equal(h.users.authenticateUser('owner', '123456'), null);
