@@ -289,6 +289,16 @@
 
 /* Twemoji sizing inherited from global img.emoji in base.css */
 
+.md-content .clay-math { overflow-wrap: normal; word-break: normal; }
+.md-content .clay-math-display {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.2em 0;
+  margin: 0.6em 0;
+}
+.md-content .clay-math-display .katex-display { margin: 0; min-width: max-content; }
+
 .md-content p { margin-bottom: 14px; }
 .md-content p:last-child { margin-bottom: 0; }
 

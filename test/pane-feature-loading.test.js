@@ -83,7 +83,7 @@ test('lazy diagram continuation survives pending-to-committed binding but reject
   source = source.slice(source.indexOf('export function renderMermaidBlocks'), source.indexOf('  blocks.forEach(function (codeEl)', source.indexOf('export function renderMermaidBlocks'))).replace('export ', '') + 'rendered++; }';
   async function check(change, expected) {
     var binding = {}, state = { panePendingBinding: binding, sessionOriginId: 'a', currentSlug: 'p', myUserId: 'owner', projectSplitViewSocketGeneration: 1 }, release;
-    var context = vm.createContext({ rendered: 0, store: { get: function (key) { return state[key]; } }, renderWireframeBlocks: function () {},
+    var context = vm.createContext({ rendered: 0, store: { get: function (key) { return state[key]; } }, renderA2uiBlocks: function () {}, renderWireframeBlocks: function () {},
       ensurePaneFeatureAssets: function () { return new Promise(function (resolve) { release = resolve; }); } });
     vm.runInContext(source, context);
     context.renderMermaidBlocks({ isConnected: true, querySelectorAll: function () { return [{}]; } });
