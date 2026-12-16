@@ -15,6 +15,8 @@ Use **Settings → Personal → AI providers → Coding agents** to inspect inst
 
 The model picker distinguishes **Loading models…**, **Couldn’t load models**, and **No models available**. Use **Retry** to request the catalog again. If selection fails, read the error and check which model remains selected before submitting a large task.
 
+If Codex cannot load its model list, Clay Studio uses a fallback list starting with GPT-6.3 Astra. A model on that list may be unavailable to your account. When Codex supplies a default, Clay Studio uses it for an unconfigured selection.
+
 ## Set your AI defaults
 
 Open **Settings → Personal → AI providers → AI defaults** and select the **Default AI** summary. Choose a provider, model and reasoning effort, then choose **Apply**. This default is used for new Clay interviews and built-in AI assistance; it does not replace project defaults, individual Mate choices or the runtime already committed to a conversation.

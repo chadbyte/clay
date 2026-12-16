@@ -93,16 +93,16 @@ test("YOKE background-task producers emit the normalized level-state contract", 
       subtype: "background_tasks_changed",
       tasks: [
         { task_id: "bash-1", task_type: "local_bash", description: "Wait for build" },
-        { task_id: "agent-1", task_type: "local_agent", description: "Review changes", ambient: true },
+        { task_id: "agent-1", task_type: "local_agent", description: "Review changes", ambient: true, run_id: "run-1", parent_task_id: "parent-1" },
         { task_id: "unknown-1", task_type: "native_monitor", description: "Check status" },
       ],
     },
     // Claude reports the SDK's ambient flag; the adapter normalizes an absent
     // value to false so hosts never have to test for undefined.
     expectedTasks: [
-      { task_id: "bash-1", task_type: "shell", description: "Wait for build", ambient: false },
-      { task_id: "agent-1", task_type: "agent", description: "Review changes", ambient: true },
-      { task_id: "unknown-1", task_type: "other", description: "Check status", ambient: false },
+      { task_id: "bash-1", task_type: "shell", description: "Wait for build", ambient: false, run_id: null, parent_task_id: null },
+      { task_id: "agent-1", task_type: "agent", description: "Review changes", ambient: true, run_id: "run-1", parent_task_id: "parent-1" },
+      { task_id: "unknown-1", task_type: "other", description: "Check status", ambient: false, run_id: null, parent_task_id: null },
     ],
   }, {
     name: "Codex",
