@@ -3,6 +3,9 @@ var assert = require('node:assert/strict');
 var fs = require('node:fs');
 var path = require('node:path');
 var os = require('node:os');
+var testEnvironment = require('./helpers/muse-test-environment.cjs');
+testEnvironment.isolate(test);
+var createClient = testEnvironment.createClient;
 var createMuseAdapter = require('../lib/yoke/adapters/muse').createMuseAdapter;
 var createSDKBridge = require('../lib/sdk-bridge').createSDKBridge;
 var createQueue = require('../lib/project-pending-message-queue').createPendingMessageQueue;
@@ -269,7 +272,6 @@ test('foreground admission cannot cross a replaced query, generation, Stop or pa
 
 [false, true].forEach(function (animate) {
   test('foreground render boundary preserves ordered live and persisted/replayed assistant bubbles; animate=' + animate, { timeout: 7000 }, async function (t) {
-    var createClient = require('./helpers/project-stream-client.cjs').create;
     var client = createClient({ animate: animate });
     var credit = require('../lib/sdk-foreground-admission');
     var injected = false;
@@ -305,7 +307,7 @@ test('foreground admission cannot cross a replaced query, generation, Stop or pa
 });
 
 test('client presentation boundary flushes buffered prose without settling tools, approvals or Stop', function () {
-  var client = require('./helpers/project-stream-client.cjs').create();
+  var client = createClient();
   client.dispatch({ type: 'delta', text: 'buffered answer' });
   var background = [{ task_id: 'pending-background' }];
   var pending = { review: { state: 'pending' } };
@@ -324,7 +326,6 @@ test('client presentation boundary flushes buffered prose without settling tools
 });
 
 test('native queued follow-ups retain truthful activity across three turns, late background results, replay and Stop', { timeout: 7000 }, async function (t) {
-  var createClient = require('./helpers/project-stream-client.cjs').create;
   var client = createClient();
   var credit = require('../lib/sdk-foreground-admission');
   var f = await fixture(t, 'foreground-lifecycle', { client: client });
@@ -380,7 +381,7 @@ test('native queued follow-ups retain truthful activity across three turns, late
 
 ['stop', 'failure'].forEach(function (ending) {
   test('native queued wait clears on ' + ending + ' without a fabricated start or resend', { timeout: 7000 }, async function (t) {
-    var client = require('./helpers/project-stream-client.cjs').create();
+    var client = createClient();
     var credit = require('../lib/sdk-foreground-admission');
     var f = await fixture(t, 'foreground-lifecycle', { client: client });
     await until(function () { return credit.available(f.session); }, 'first foreground');
@@ -404,7 +405,6 @@ test('native queued follow-ups retain truthful activity across three turns, late
 
 ['permission', 'question', 'elicitation'].forEach(function (kind) {
   test('foreground and explicit activity respect pending ' + kind + ' cards live and on replay', { timeout: 7000 }, async function (t) {
-    var createClient = require('./helpers/project-stream-client.cjs').create;
     var client = createClient();
     var f = await fixture(t, 'foreground-lifecycle', { client: client });
     await until(function () { return require('../lib/sdk-foreground-admission').available(f.session); }, 'foreground');

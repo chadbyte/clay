@@ -1,3 +1,4 @@
+var ready = require('./helpers/settings-ready.cjs');
 var test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fork=require('node:child_process').fork,chromium=require('playwright').chromium;
 async function fixture(t,built,installation){
   var child=fork(path.join(__dirname,'fixtures/server-settings-server.js'),['--providers'].concat(built?['--built-settings']:[]).concat(installation?['--install-providers']:[]),{stdio:['ignore','ignore','pipe','ipc']});
@@ -5,7 +6,8 @@ async function fixture(t,built,installation){
   var url=await new Promise(function(resolve,reject){child.once('error',reject);child.once('exit',function(code){reject(new Error('Fixture exited '+code));});child.on('message',function(msg){if(msg.port)resolve('http://127.0.0.1:'+msg.port);});});
   var browser=await chromium.launch({headless:true});t.after(function(){return browser.close();});var page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'});page.setDefaultTimeout(8000);
   var errors=[],requests=[];page.on('pageerror',function(error){errors.push(error.message);});page.on('websocket',function(ws){ws.on('framesent',function(event){try{requests.push(JSON.parse(event.payload));}catch(error){}});});
-  t.after(function(){assert.deepEqual(errors,[]);});await page.goto(url+'/__fixture/admin');await page.waitForFunction(async function(){var module=await import('./modules/store.js');return module.store.get('connected') && module.store.get('myUserId');});await page.locator('#server-settings-btn').click();await page.locator('#settings-scope-tabs [data-scope=server]').waitFor();await page.locator('#settings-page-nav [data-section=us-providers]').click();await page.locator('[data-coding-provider=codex]').waitFor();
+  t.after(function(){assert.deepEqual(errors,[]);});if (!built) await require('./fixtures/source-module-runtime.cjs').install(page);
+  await page.goto(url+'/__fixture/admin');await ready(page, built);await page.locator('#server-settings-btn').click();await page.locator('#settings-scope-tabs [data-scope=server]').waitFor();await page.locator('#settings-page-nav [data-section=us-providers]').click();await page.locator('[data-coding-provider=codex]').waitFor();
   return {page:page,url:url,requests:requests};
 }
 [false,true].forEach(function(built){test('Personal providers '+(built?'packaged':'source')+' page uses registry, continuous navigation, safe sign-in, API recovery and narrow controls',{timeout:60000},async function(t){
@@ -59,7 +61,15 @@ async function fixture(t,built,installation){
   await page.setViewportSize({width:1280,height:800});
   await page.locator('#settings-page-nav [data-section=us-providers] + nav.ab-nav').waitFor();
   assert.equal(await page.locator('#settings-page-nav [data-section=us-providers] + nav.ab-nav').count(),1);
-  await page.evaluate(async function(){var shell=await import('./modules/settings-shell.js');shell.navigateSettings({scope:'personal',page:'us-chat'});});
+  await page.evaluate(function () {
+    var select = document.getElementById('settings-page-select');
+    var option = document.createElement('option');
+    option.value = 'us-chat';
+    select.appendChild(option);
+    select.value = option.value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    option.remove();
+  });
   assert.equal(await page.locator('[data-settings-anchor=api-connections]').getAttribute('aria-current'),'location');
   await page.setViewportSize({width:390,height:844});
   await page.locator('#settings-page-select').selectOption('us-providers');await page.locator('#us-experimental-settings summary').click();assert.equal(await page.locator('#us-capsules-enabled').count(),1);

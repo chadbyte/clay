@@ -3,18 +3,18 @@ var assert = require("node:assert/strict");
 var path = require("node:path");
 var pathToFileURL = require("node:url").pathToFileURL;
 
+require("./helpers/dom-observer.cjs").installMutationObserver(test);
+
 function installBrowserGlobals() {
   var prior = { document: global.document, window: global.window, requestAnimationFrame: global.requestAnimationFrame, marked: global.marked, mermaid: global.mermaid, DOMPurify: global.DOMPurify };
-  global.document = {
+  global.document = Object.assign(new EventTarget(), {
     querySelectorAll: function () { return []; },
     querySelector: function () { return null; },
     getElementById: function () { return null; },
     createElement: function () { return { style: {}, classList: { add: function () {}, remove: function () {}, toggle: function () {} } }; },
-    addEventListener: function () {},
-    removeEventListener: function () {},
     activeElement: null,
     body: { classList: { add: function () {}, remove: function () {}, toggle: function () {} } },
-  };
+  });
   global.window = {
     addEventListener: function () {},
     matchMedia: function () { return { matches: false }; },

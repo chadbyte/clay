@@ -228,3 +228,18 @@ test("model selection rejects stale vendors and unknown models before adapter us
   assert.match(f.sent[0].error, /vendor changed/);
   assert.match(f.sent[1].error, /not available/);
 });
+
+test("model info reads current steering availability without caching a live turn", async function() {
+  var f = fixture({ session: { vendor: "claude", isProcessing: true, queryInstance: {
+    getSteerTarget: function() { return "private-turn-id"; },
+    steerMessage: function() { assert.fail("catalogue reads must not steer"); }
+  } } });
+  await f.attached.loadVendorModels({}, { vendor: "claude" });
+  assert.strictEqual(f.sent[0].capabilities.sessionFeatures.steerCurrentTurn, true);
+  assert.strictEqual(f.sent[0].capabilities.midSessionModelSwitch, true);
+  assert.strictEqual(JSON.stringify(f.sent[0]).includes("private-turn-id"), false);
+  f.session.isProcessing = false;
+  await f.attached.loadVendorModels({}, { vendor: "claude" });
+  assert.strictEqual(f.sent[1].capabilities.sessionFeatures.steerCurrentTurn, false);
+  assert.strictEqual(f.sm.capabilitiesByVendor.claude.sessionFeatures, undefined);
+});
