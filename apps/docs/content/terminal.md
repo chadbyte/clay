@@ -32,6 +32,10 @@ Terminal initially opens as an overlay. Choose Dock to reserve workspace beside 
 
 Open **Settings → Personal → Appearance** for terminal typography. Font size accepts whole numbers from 9 to 32 px and applies to existing and new terminals. Saving a font preference changes presentation, not shell behavior or runtime configuration.
 
+## Find an existing Claude Code conversation
+
+When a project loads, Clay Studio looks for Claude Code conversations started in that project directory. A large first prompt, such as one with a pasted image, can appear in the session list. The first complete user record must fit within the first 32 MiB of the transcript for automatic import. If Clay Studio reaches that limit or encounters an incomplete transcript, it leaves the original file and any existing session in place.
+
 ## Common problems
 
 If a command is unavailable, check installation and the shell's environment. A provider CLI available in one interactive shell may be absent from the daemon's environment.
