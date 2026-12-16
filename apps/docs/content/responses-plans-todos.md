@@ -18,6 +18,12 @@ Tool cards can be collapsed to keep the transcript readable. Expand a command ca
 
 *Opening the command card reveals what ran and its output. Here the sample tests check creating a note and rejecting an empty title.*
 
+## Read equations in a response
+
+Clay Studio displays equations in agent replies. For example, `$E = mc^2$` and `\(E = mc^2\)` appear within a sentence. For a formula on its own line, ask the agent to use `$$...$$` or `\[...\]`. Scroll sideways within a wide equation to see the rest.
+
+While the agent is writing, you may see the original TeX until the closing delimiter arrives. Shell variables such as `$API_KEY` and `${HOME}` leave the following Markdown intact. Use a code span or code block to keep TeX source visible. If a formula stays as text, the notation may be unsupported or your browser may have blocked the KaTeX files from jsDelivr. Reload the conversation after restoring access.
+
 ## Explore options inside an answer
 
 When changing alternatives, priorities or assumptions would usefully change a result or explanation, agents are instructed to favour an interactive exploration in the answer. The choice still depends on the agent and the information available. You do not need to request a special format. For example, a rollout comparison might let you switch between a pilot and an all-at-once release, with the recommendation and tradeoffs changing together. Simple answers still work well as ordinary text.
