@@ -81,7 +81,8 @@ test('policy save failure, solo installs, and missing account credentials do not
   assert.equal((await request(f.server, 'PUT', '/api/account-auth-policy', { method: 'password' }, f.oldCookie)).code, 400);
   h.config.saveConfig({}); fixture.seed(h, null);
   assert.equal((await request(f.server, 'PUT', '/api/account-auth-policy', { method: 'password' }, f.oldCookie)).code, 400);
-  assert.equal(f.server.isRequestAuthed({ headers: {} }), true);
+  assert.equal(f.server.isRequestAuthed({ headers: {} }), false);
+  assert.equal(f.server.isRequestAuthed({ socket: { remoteAddress: '127.0.0.1' }, headers: { host: 'localhost' } }), true);
 });
 
 test('PIN recovery invalidates password sessions and requires a new password', async function (t) {
