@@ -2,8 +2,8 @@ var test = require('node:test'), assert = require('node:assert/strict');
 var cp = require('node:child_process'), path = require('node:path');
 var chromium = require('playwright').chromium;
 
-test('real session composer supports pointer queue reordering', { timeout: 60000 }, async function (t) {
-  var child = cp.fork(path.join(__dirname, 'fixtures/pane-reuse-server.cjs'), [], { env: Object.assign({}, process.env, { CLAY_PANE_BENCH: '', CLAY_FIXTURE_SYNTHETIC_TURN: '1' }), stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
+test('real session composer supports reordering and sending one queued correction into a running reply', { timeout: 60000 }, async function (t) {
+  var child = cp.fork(path.join(__dirname, 'fixtures/pane-reuse-server.cjs'), [], { env: Object.assign({}, process.env, { CLAY_PANE_BENCH: '', CLAY_FIXTURE_SYNTHETIC_TURN: '1', CLAY_FIXTURE_STEER: '1' }), stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
   child.stderr.resume(); child.stdout.resume();
   t.after(function () { child.kill('SIGTERM'); });
   var info = await new Promise(function (resolve, reject) { child.once('message', resolve); child.once('error', reject); });
@@ -48,4 +48,14 @@ test('real session composer supports pointer queue reordering', { timeout: 60000
   await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, { steps: 12 }); await page.mouse.up();
   await frame.waitForFunction(function (id) { return document.querySelector('[data-pending-id]').dataset.pendingId === id; }, ids[0]);
 
+
+  var live = frame.getByRole('button', { name: 'Send queued message now' });
+  assert.equal(await live.count(), 3);
+  await live.nth(1).click();
+  await frame.waitForFunction(function () { return document.querySelectorAll('[data-pending-id]').length === 2; }, null, { timeout: 6000 });
+  assert.deepEqual(await frame.locator('[data-pending-id]').evaluateAll(function (rows) {
+    return rows.map(function (row) { return row.dataset.pendingId; });
+  }), [ids[0], ids[2]]);
+  await frame.locator('#messages').getByText('Queued message 1', { exact: true }).first().waitFor({ timeout: 4000 });
+  assert.ok(await frame.locator('#send-btn.stop').count());
 });
