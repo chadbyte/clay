@@ -1,3 +1,10 @@
+# [5.8.0-beta.2](https://github.com/chadbyte/clay/compare/v5.8.0-beta.1...v5.8.0-beta.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **codex:** release idle threads before worker handoff times out ([#680](https://github.com/chadbyte/clay/issues/680)) ([bffdb41](https://github.com/chadbyte/clay/commit/bffdb41b4322285da8d0482ede1e5a3cff440c74))
+
 # [5.8.0-beta.1](https://github.com/chadbyte/clay/compare/v5.7.1-beta.4...v5.8.0-beta.1) (2026-12-16)
 
 
