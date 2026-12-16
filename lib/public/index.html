@@ -967,7 +967,7 @@ body { background: transparent; color: inherit; }
           <div class="settings-card">
             <div class="settings-card-body">
               <div class="settings-label">Auto-approved commands</div>
-              <div class="settings-hint">Extra patterns Clay should pre-approve in your <code>~/.claude/settings.json</code> so TUI sessions don't prompt for them. One per line. Examples: <code>Bash(npm test:*)</code>, <code>Read</code>, <code>mcp__myserver__*</code>. Clay's safe defaults (read-only tools, common git/ls/grep) are always applied on top and shown below for reference.</div>
+              <div class="settings-hint">The server operator must enable global Claude Code settings first. Saving adds these rules and the managed defaults to <code>~/.claude/settings.json</code> for the runtime account, including outside Clay Studio. Enter one rule per line.</div>
               <textarea id="us-claude-allow-list" rows="6" spellcheck="false" placeholder="Bash(npm test:*)&#10;Bash(make:*)"></textarea>
               <div class="settings-allow-actions">
                 <button type="button" id="us-claude-allow-save" class="settings-action">Save</button>
