@@ -1,3 +1,22 @@
+# [5.8.0-beta.3](https://github.com/chadbyte/clay/compare/v5.8.0-beta.2...v5.8.0-beta.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* **discovery:** resume Claude scans and respect its config directory ([8bd1a3d](https://github.com/chadbyte/clay/commit/8bd1a3dbb393a1d2f5af4582db83b57a4079e899))
+* **yoke:** check the latest Junie session record before import ([61e740c](https://github.com/chadbyte/clay/commit/61e740c56e69edc4b3f73d833baa6f8a5c88f4d4))
+
+
+### Features
+
+* **chat:** render TeX equations in agent replies ([#674](https://github.com/chadbyte/clay/issues/674)) ([ba80fd6](https://github.com/chadbyte/clay/commit/ba80fd648a7599e038de06e7d4a166c00d0ba914))
+* **files:** preview PDF pages in file viewers ([#676](https://github.com/chadbyte/clay/issues/676)) ([2f495c6](https://github.com/chadbyte/clay/commit/2f495c62a6377ef14b254a6c2a656e5ab19dad5e))
+* **files:** upload files and folders from the file browser ([#675](https://github.com/chadbyte/clay/issues/675)) ([bfe824f](https://github.com/chadbyte/clay/commit/bfe824fa320d8f60d4f8ea84ca6b9c9363a5eaed))
+* **queue:** send a queued message into the running reply ([#678](https://github.com/chadbyte/clay/issues/678)) ([6c09f97](https://github.com/chadbyte/clay/commit/6c09f97881cccec034db5b70a66a23a0e7b4524a))
+* **sessions:** let owners choose visibility for terminal imports ([#679](https://github.com/chadbyte/clay/issues/679)) ([8f66b11](https://github.com/chadbyte/clay/commit/8f66b11498642a35751b00b19f8ac48501432847))
+* **yoke:** discover external CLI sessions in open projects ([76d3d47](https://github.com/chadbyte/clay/commit/76d3d470f1654894fc985043f381db5811ed1265))
+* **yoke:** discover external CLI sessions in open projects ([#677](https://github.com/chadbyte/clay/issues/677)) ([dcda114](https://github.com/chadbyte/clay/commit/dcda114d32f6de0004739e9f1a37c3cae1edf38d))
+
 # [5.8.0-beta.2](https://github.com/chadbyte/clay/compare/v5.8.0-beta.1...v5.8.0-beta.2) (2026-12-16)
 
 
