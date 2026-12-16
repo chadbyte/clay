@@ -413,7 +413,7 @@
 /* Per-folder "+ New session": a quiet compact pill on the right of every folder
    header, and the one-line draft row directly beneath it. */
 .session-folder-new-btn {
-  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 0; width: 24px; height: 22px; margin: 0 2px 0 auto; padding: 0; box-sizing: border-box;
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 0; min-width: 24px; height: 22px; margin: 0 2px 0 auto; padding: 0; box-sizing: border-box;
   border: 1px solid transparent; border-radius: 999px; background: rgba(var(--overlay-rgb), 0.05); color: var(--text-dimmer);
   font: inherit; font-size: 10px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer;
   overflow: hidden; transition: gap 180ms cubic-bezier(0.2, 0.7, 0.2, 1), padding 180ms cubic-bezier(0.2, 0.7, 0.2, 1), color 180ms ease, background 180ms ease, border-color 180ms ease;
