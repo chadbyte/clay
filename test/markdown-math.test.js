@@ -37,6 +37,15 @@ test('currency, shell variables, escaped dollars and code stay literal', functio
   assert.equal((parse('$5 and $10 then $x$').match(/class="clay-math"/g) || []).length, 1);
 });
 
+test('unclosed shell references leave subsequent Markdown intact', function () {
+  ['Check ${HOME} and [help](https://example.org)', '$API_KEY then **restart**',
+    '$my_var/path and *more*'].forEach(function (source) {
+    assert.equal(parse(source), marked.parse(source));
+    assert.equal(parse(source, 'source'), marked.parse(source));
+  });
+  assert.match(parse('$x_1 + y_2$'), /class="clay-math"/);
+});
+
 test('partial formulas remain text and never consume a later code span', function () {
   ['\\(x_1', '\\[a_b', '$$\\frac{1}', '$x^', '$x_1 + y_2'].forEach(function (source) {
     assert.equal(parse(source).trim(), '<p>' + source + '</p>');
