@@ -62,6 +62,10 @@ function internalItems(terminal) {
   notify("session/debug", { message: "Raw protocol debug chatter" });
 }
 function output() {
+  if (mode === "journal-error") {
+    notify("session/closed", { reason: "journalError" });
+    return;
+  }
   if (mode === "usage-context") {
     notify("usage/changed", { observedAtMs: 123456, tier: "fixture", window: { resetsAtMs: 200000, usedPercent: 105, windowDurationMins: 300 }, weekly: { resetsAtMs: 400000, usedPercent: 0 } });
     notify("session/contextUsage", { usedTokens: 15, windowTokens: 100, pressure: "normal" });
