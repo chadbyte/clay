@@ -26,7 +26,11 @@ The pane stays open and conversation history is preserved. **Close pane** is a s
 
 ### Codex conversations held by tool recovery
 
-A resumed Codex conversation that uses Clay session tools can show **Tool recovery is waiting for this conversation’s runtime to become safely available**. Your message is kept, not lost, and Stop cancels the wait. If this conversation left its own background terminals running (for example a development server it started earlier), Clay Studio stops those terminals, reports which commands it ended, and then delivers your message; background work belonging to other conversations is never touched. If safety still cannot be verified, for example because another conversation is actively using the shared runtime, the message stays retained with **Tool recovery could not verify that this conversation is safe to resume**. Send it again once the other work finishes.
+When a Split Worker finishes, the Driver may briefly show **Tool recovery is waiting for this conversation’s runtime to become safely available**. Clay Studio waits for Codex to release the previous conversation before passing on the result. Other conversations can keep working. Wait for the Driver to continue automatically, or choose **Stop** to cancel the wait.
+
+The same wait can happen when you send a message to a resumed Codex conversation. If that conversation left background terminals running, Clay Studio stops them and reports which commands it ended. Terminals belonging to other conversations keep running.
+
+If you see **Tool recovery could not verify that this conversation is safe to resume**, Clay Studio kept your message without sending it to Codex. Review the retained messages and send the ones you still need once the conversation is available.
 
 Inspect the transcript and affected files before continuing. Review pending messages, then choose **Resume queue** when they are still appropriate. Send a new message if there is no pending queue to resume.
 
