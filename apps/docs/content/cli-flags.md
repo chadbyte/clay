@@ -22,7 +22,7 @@ Add, remove, and list address the running daemon. Add resolves the supplied dire
 | --- | --- |
 | `-h`, `--help` | Print usage and exit |
 | `-p`, `--port <port>` | Listening port; production default 2633 |
-| `--host <address>`, `--bind <address>` | Bind address; default 0.0.0.0 |
+| `--host <address>`, `--bind <address>` | Bind the workspace, onboarding server and separate Capsule display port to this address. Defaults to `0.0.0.0` |
 | `--no-https` | Disable default HTTPS |
 | `--local-cert` | Use local mkcert certificate and suppress migration notice |
 | `--builtin-cert` | Use built-in certificate even if mkcert is installed |

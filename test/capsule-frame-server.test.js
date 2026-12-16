@@ -43,6 +43,20 @@ function ctxFor(userId) {
   return ctx;
 }
 
+test("the rich display listener binds only to the configured address", async function (t) {
+  var create = http.createServer;
+  var listener;
+  t.mock.method(http, "createServer", function (handler) {
+    listener = create(handler);
+    return listener;
+  });
+  var frameServer = frameServerModule.createCapsuleFrameServer({ host: "127.0.0.1" });
+  openServers.push(frameServer);
+  var frame = await frameServer.issueFrameUrl(ctxFor("bound-user"), "pig");
+  assert.equal(listener.address().address, "127.0.0.1");
+  assert.equal((await request(frame.port, frame.path)).status, 200);
+});
+
 test("the frame URL is one-time, and the shell carries a no-network nonce-only CSP", async function () {
   var ctx = ctxFor("frame-user");
   var frameServer = newFrameServer();
