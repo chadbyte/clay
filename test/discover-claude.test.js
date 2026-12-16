@@ -4,6 +4,14 @@ var fs = require("node:fs");
 var os = require("node:os");
 var path = require("node:path");
 var EventEmitter = require("node:events").EventEmitter;
+var home = fs.mkdtempSync(path.join(os.tmpdir(), "clay-claude-test-home-"));
+process.env.HOME = process.env.USERPROFILE = home;
+process.env.CLAY_HOME = path.join(home, ".clay");
+process.env.CLAY_CONFIG = path.join(process.env.CLAY_HOME, "daemon.json");
+delete process.env.SUDO_USER;
+delete process.env.SUDO_HOME;
+test.after(function () { fs.rmSync(home, { recursive: true, force: true }); });
+
 var discover = require("../lib/yoke/discover-claude");
 
 var stamp = "2026-01-05T12:00:00.000Z";
@@ -159,4 +167,93 @@ test("Claude watcher debounces only transcript changes and disposes on abort", a
   t.mock.timers.tick(150);
   assert.equal(changes, 1);
   assert.equal(closes, 1);
+});
+
+test("Claude continues past known entries and incomplete candidates within each scan's limits", async function (t) {
+  var f = fixture(t), entriesRead = 0, opened = 0, closed = 0;
+  var open = fs.promises.open;
+  var options = Object.assign({}, f.options, { cache: new Map() });
+  for (var i = 1; i <= 2050; i++) {
+    options.known.add(nativeId(i));
+    fs.writeFileSync(f.file(i), "");
+  }
+  for (var i = 2051; i <= 2308; i++) fs.writeFileSync(f.file(i), "{");
+  f.write(2309, [f.user(2309, "New session beyond both limits")]);
+
+  // Provide a deterministic directory order while exercising real transcript reads.
+  t.mock.method(fs.promises, "opendir", async function (dir) {
+    var entries = fs.readdirSync(dir, { withFileTypes: true }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var index = 0;
+    return {
+      read: async function () { if (index < entries.length) entriesRead++; return entries[index++] || null; },
+      close: async function () { closed++; },
+    };
+  });
+  t.mock.method(fs.promises, "open", function () { opened++; return open.apply(this, arguments); });
+  assert.deepEqual(await discover.listSessions(options), []);
+  assert.equal(entriesRead, 2048);
+  assert.equal(opened, 0);
+  options.cache = structuredClone(options.cache);
+
+  assert.deepEqual(await discover.listSessions(options), []);
+  assert.equal(entriesRead, 2048 + 2 + 256);
+  assert.equal(opened, 256);
+  options.cache = structuredClone(options.cache);
+
+  assert.deepEqual((await discover.listSessions(options)).map(function (row) { return row.id; }), [nativeId(2309)]);
+  assert.equal(entriesRead, 2309);
+  assert.equal(closed, 1, "the scan closes its cursor at the end");
+  options.known.add(nativeId(2309));
+  f.write(2051, [f.user(2051, "Previously incomplete")]);
+  assert.deepEqual(await discover.listSessions(options), []);
+  assert.deepEqual((await discover.listSessions(options)).map(function (row) { return row.id; }), [nativeId(2051)]);
+  await discover.listSessions(options);
+});
+
+test("Claude prioritises cached watch filenames after worker thread transport", async function (t) {
+  var Worker = require("node:worker_threads").Worker;
+  var f = fixture(t), options = Object.assign({}, f.options, { cache: new Map() });
+  var notify;
+  var watcher = new EventEmitter();
+  watcher.close = function () {};
+  var ready = new Promise(function (resolve) {
+    t.mock.method(fs, "watch", function (dir, settings, callback) {
+      notify = callback;
+      resolve();
+      return watcher;
+    });
+  });
+  var dispose = discover.watchSessions(options, function () {});
+  t.after(dispose);
+  await ready;
+  f.write(2, [f.user(2, "Watched transcript")]);
+  notify("change", nativeId(2) + ".jsonl");
+  // A fresh worker receives only the cloned cache. Observe which file it
+  // opens first even if directory enumeration would never reach that name.
+  var worker = new Worker(`
+    var threads = require("node:worker_threads"), fs = require("node:fs");
+    var provider = require(threads.workerData.modulePath), open = fs.promises.open;
+    var opened = [];
+    fs.promises.open = function (file) { opened.push(file); return open.apply(this, arguments); };
+    fs.promises.opendir = async function () {
+      var read = 0;
+      return {
+        read: async function () { return read++ < 2048 ? { name: "unrelated", isFile: function () { return true; } } : null; },
+        close: async function () {},
+      };
+    };
+    provider.listSessions(threads.workerData.options).then(function (rows) {
+      threads.parentPort.postMessage({ rows: rows, opened: opened, cache: threads.workerData.options.cache });
+    });
+  `, { eval: true, workerData: { modulePath: require.resolve("../lib/yoke/discover-claude"), options: options } });
+  t.after(function () { return worker.terminate(); });
+  var result = await new Promise(function (resolve, reject) {
+    worker.once("message", resolve);
+    worker.once("error", reject);
+    worker.once("exit", function (code) { reject(new Error("Discovery worker exited: " + code)); });
+  });
+  assert.deepEqual(result.rows.map(function (row) { return row.id; }), [nativeId(2)]);
+  assert.deepEqual(result.opened, [f.file(2)]);
+  assert.ok(result.cache instanceof Map);
+  assert.equal(JSON.stringify(Array.from(result.cache)).includes(nativeId(2)), false, "the consumed hint is removed from the returned cache");
 });

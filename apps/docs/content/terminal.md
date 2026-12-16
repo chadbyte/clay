@@ -53,7 +53,7 @@ If a conversation is missing, check the working directory, including the specifi
 
 ### Claude Code at project startup
 
-When a project loads, Clay Studio looks for Claude Code conversations started in that project directory. A large first prompt, such as one with a pasted image, can appear in the session list. The first complete user record must fit within the first 32 MiB of the transcript for automatic import. If Clay Studio reaches that limit or encounters an incomplete transcript, it leaves the original file and any existing session in place.
+When a project loads, Clay Studio looks for Claude Code conversations started in that project directory. If you use `CLAUDE_CONFIG_DIR`, start Clay Studio with the same setting so it can find your transcripts after a restart. A large first prompt, such as one with a pasted image, can appear in the session list. The first complete user record must fit within the first 32 MiB of the transcript for automatic import. If Clay Studio reaches that limit or encounters an incomplete transcript, it leaves the original file and any existing session in place.
 
 ## Common problems
 

@@ -1,7 +1,7 @@
 var test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm');
 // Actual store, retention, binding and Worker popover paths; inert DOM and no transport.
 function fixture() {
-  var socket = { readyState: 1, send: function () { sent++; } }, sent = 0, all = [], timer = 0, events = [];
+  var socket = { readyState: 1, send: function () { sent++; } }, sent = 0, all = [], timer = 0, events = [], openControls;
   function element(tag) {
     var text = '', node = { tagName: tag, className: '', dataset: {}, style: {}, children: [], attrs: {}, hidden: false,
       listeners: {}, addEventListener: function (name, fn) { this.listeners[name] = fn; }, dispatchEvent: function () {}, CustomEvent: function (type, options) { this.type = type; this.detail = options.detail; },
@@ -25,9 +25,12 @@ function fixture() {
     Object.defineProperty(node, 'isConnected', { get: function () { return node === document.body || !!node.parentNode && node.parentNode.isConnected; } });
     all.push(node); return node;
   }
-  var document = { querySelectorAll: function (selector) { return document.body.querySelectorAll(selector); }, dispatchEvent: function (event) { events.push(event); }, addEventListener: function () {}, createElement: element, activeElement: null,
+  var document = { querySelectorAll: function (selector) { return document.body.querySelectorAll(selector); }, dispatchEvent: function (event) { events.push(event); }, addEventListener: function (type, listener) {
+      if (type === 'clay-split-view-open-worker-controls') openControls = listener;
+    }, createElement: element, activeElement: null,
     getElementById: function (id) { return all.find(function (node) { return node.id === id && node.isConnected; }) || null; },
-    querySelector: function (selector) { return selector.includes('split-pane[data-session-origin=') ? pane : null; } };
+    querySelector: function (selector) { if (!selector.includes('split-pane[data-session-origin=') || !pane.isConnected) return null;
+      return selector.endsWith(' .split-pane-frame') ? pane.querySelector('.split-pane-frame') : pane; } };
   document.body = element('body'); var host = element('div'); document.body.appendChild(host);
   var driver = { id: 1, sessionRole: 'driver', ownerId: 'owner', sessionOriginId: 'driver' };
   var workers = [2,3].map(function (id) { return { id: id, sessionRole: 'worker', ownerId: 'owner', sessionOriginId: 'worker-' + id, parentSessionId: 1, parentAvailable: true, workerGeneration: id }; });
@@ -35,14 +38,15 @@ function fixture() {
   var context = vm.createContext({ document: document, window: { addEventListener: function () {}, innerWidth: 1000, innerHeight: 800 }, Event: function () {}, CustomEvent: function (type, options) { this.type = type; this.detail = options.detail; },
     getWs: function () { return socket; }, getCachedSessions: function () { return sessions; }, CSS: { escape: function (value) { return value; } },
     setTimeout: function () { return ++timer; }, clearTimeout: function () {}, iconHtml: function () { return ''; }, refreshIcons: function () {},
+    syncWorkerMessagePreviews: function () {},
     appendWorkerRemoval: function () {}, reconcileWorkerRemoval: function () {},
     appendWorkerTranscript: function () {}, captureWorkerDisclosures: function () { return {}; }, restoreWorkerDisclosures: function () {}, VENDOR_AVATARS: {}, VENDOR_NAMES: {} });
-  ['store', 'worker-activity-indicator', 'pane-binding', 'split-pane-retention', 'split-group-helpers', 'split-view-worker-scroll', 'split-view-workers'].forEach(function (name) {
+  ['store', 'worker-activity-indicator', 'pane-binding', 'split-pane-retention', 'split-group-helpers', 'split-view-worker-scroll', 'worker-stop-controls', 'split-view-worker-controls', 'split-view-workers'].forEach(function (name) {
     vm.runInContext(fs.readFileSync('lib/public/modules/' + name + '.js', 'utf8').replace(/^import .*;\n/gm, '').replace(/^export \{[^}]+\};?$/gm, '').replace(/^export /gm, ''), context);
   });
   context.createStore({ connected: true, authIdentityLoaded: true, currentSlug: 'p', activeSessionId: 1, activeProjectSlug: 'p', sessionListProjectSlug: 'p', myUserId: 'owner', currentProjectOwnerId: 'owner',
     projectSplitViewSocketGeneration: 1, paneBindingSessions: sessions, projectSplitViewActiveId: 'view', projectSplitViews: [{ id: 'view', sessions: [driver] }],
-    splitGroups: [{ id: 'pair', members: [1,2], pair: { version: 2, driverId: 1, workerIds: [2] } }, { id: 'cached-pair', members: [4,5], pair: { version: 2, driverId: 4, workerIds: [5] } }] });
+    splitGroupsProjectSlug: 'p', splitGroups: [{ id: 'pair', members: [1,2], pair: { version: 2, driverId: 1, workerIds: [2] } }, { id: 'cached-pair', members: [4,5], pair: { version: 2, driverId: 4, workerIds: [5] } }] });
   function makePane(session) {
     var node = element('section'); node.className = 'split-pane'; var header = element('header'); header.className = 'split-pane-header'; node.appendChild(header);
     var frame = element('iframe'); frame.className = 'split-pane-frame'; frame.dataset = { projectSlug: 'p', sessionId: String(session.id), sessionOriginId: session.sessionOriginId };
@@ -53,8 +57,10 @@ function fixture() {
   }
   var pane = makePane(driver), cached = makePane(sessions[3]), policy = context.paneRetention(host);
   policy.remember(pane, { sessionId: 1 }); policy.remember(cached, { sessionId: 4 }); policy.park(cached);
+  context.initSplitViewWorkerControls(function (group) { events.push(group); return true; });
+  var detail = { driverId: 1, driverOriginId: 'driver', groupId: 'pair', ownerId: 'owner', projectSlug: 'p', workerOrigins: ['driver', 'worker-2'] };
   context.renderPaneWorkers(pane, driver);
-  return { context: context, pane: pane, cached: cached, host: host, document: document, policy: policy, events: events, sessions: sessions,
+  return { controls: function () { openControls({ detail: detail }); }, context: context, pane: pane, cached: cached, host: host, document: document, policy: policy, events: events, sessions: sessions,
     socket: function (next) { socket = next; }, sends: function () { return sent; },
     throwing: { readyState: 1, send: function () { sent++; throw new Error('fixture send failed'); } },
     click: function (index) { pane.querySelectorAll('.split-view-worker-chip')[index].listeners.click(); } };
@@ -90,11 +96,11 @@ test('actual disconnect keeps the read-only error, suspends child authority and 
 
 test('revoking and restoring pair metadata preserves active Driver identity while invalidating cache and stale Controls', function () {
   var f = fixture(), pane = f.pane, frame = pane.querySelector('.split-pane-frame'), doc = frame.contentDocument;
-  var controls = pane.querySelector('.split-view-worker-controls'), groups = f.context.store.get('splitGroups');
-  assert.ok(controls);
-  var event = { preventDefault: function () {}, stopPropagation: function () {} };
+  var groups = f.context.store.get('splitGroups');
+  f.controls();
+  assert.equal(f.events.pop().id, 'pair');
   f.context.store.set({ splitGroups: [] });
-  controls.listeners.click(event);
+  f.controls();
   assert.equal(f.events.length, 0, 'captured Controls must refuse the revoked execution group');
   assert.equal(f.cached.isConnected, false, 'hidden Driver with changed group metadata is evicted');
   assert.equal(pane.isConnected, true); assert.equal(frame.contentDocument, doc);
@@ -102,10 +108,10 @@ test('revoking and restoring pair metadata preserves active Driver identity whil
   assert.equal(f.policy.retain(pane), false);
   f.context.store.set({ splitGroups: groups });
   assert.equal(f.pane, pane); assert.equal(pane.querySelector('.split-pane-frame'), frame); assert.equal(frame.contentDocument, doc);
-  var restored = pane.querySelector('.split-view-worker-controls');
-  assert.ok(restored); restored.listeners.click(event);
-  assert.equal(f.events.length, 1); assert.equal(f.events[0].type, 'clay-split-view-open-worker-controls');
-  assert.equal(f.events[0].detail.driverOriginId, 'driver'); assert.equal(f.events[0].detail.groupId, 'pair');
+  assert.equal(!!f.context.livePaneBinding(frame), true);
+  f.controls();
+  assert.equal(f.events.length, 1);
+  assert.equal(f.events[0].id, 'pair');
   assert.equal(f.policy.retain(pane), false, 'metadata restoration does not silently renew warm eligibility');
 });
 
@@ -113,17 +119,17 @@ test('revoking and restoring pair metadata preserves active Driver identity whil
   function (f) { f.sessions[0].sessionRole = 'worker'; }, function (f) { f.sessions[0].hidden = true; },
   function (f) { f.sessions.shift(); }].forEach(function (change, index) {
   test('active conversation security change ' + index + ' still evicts and refuses captured Controls', function () {
-    var f = fixture(), controls = f.pane.querySelector('.split-view-worker-controls'); change(f);
+    var f = fixture(); change(f);
     f.context.store.set({ paneBindingSessions: f.sessions.slice() });
     assert.equal(f.pane.isConnected, false);
-    controls.listeners.click({ preventDefault: function () {}, stopPropagation: function () {} });
+    f.controls();
     assert.equal(f.events.length, 0);
   });
 });
 
 ['hidden', 'owner', 'membership'].forEach(function (boundary) {
   test('pending Worker read and captured Controls refuse ' + boundary + ' transition with retention present', function () {
-    var f = fixture(), controls = f.pane.querySelector('.split-view-worker-controls');
+    var f = fixture();
     f.click(0); var pending = f.context.store.get('splitViewWorkerConversation');
     if (boundary === 'owner') f.context.store.set({ myUserId: 'replacement-owner' });
     else {
@@ -136,7 +142,7 @@ test('revoking and restoring pair metadata preserves active Driver identity whil
       parentSessionOriginId: pending.driverOriginId, workerSessionOriginId: pending.workerOriginId, generation: pending.generation,
       messages: [{ role: 'assistant', text: 'late source reply' }] };
     assert.equal(f.context.handleSplitWorkerConversation(late), false);
-    controls.listeners.click({ preventDefault: function () {}, stopPropagation: function () {} });
+    f.controls();
     assert.equal(f.events.length, 0);
     if (boundary === 'owner') assert.equal(f.pane.isConnected, false);
   });

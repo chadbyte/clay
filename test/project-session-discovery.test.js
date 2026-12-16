@@ -229,3 +229,33 @@ test('old deletions stay hidden and new deletions affect just the original vendo
   assert.deepEqual(Array.from(service.state('claude').deleted), ['legacy-id', 'same-id']);
   assert.deepEqual(Array.from(service.state('codex').deleted), ['legacy-id']);
 });
+
+test('custom Claude transcripts survive live adoption, restart and temporary storage loss', async function (t) {
+  var previous = process.env.CLAUDE_CONFIG_DIR;
+  t.after(function () {
+    if (previous === undefined) delete process.env.CLAUDE_CONFIG_DIR;
+    else process.env.CLAUDE_CONFIG_DIR = previous;
+  });
+  process.env.CLAUDE_CONFIG_DIR = 'custom-config';
+  var f = fixture(t), cwd = f.ctx.cwd;
+  var id = 'ab123456-1234-4567-8901-234567890123';
+  var dir = path.join(root, 'custom-config', 'projects', require('../lib/utils').encodeCwd(cwd));
+  fs.mkdirSync(dir, { recursive: true });
+  var file = path.join(dir, id + '.jsonl');
+  fs.writeFileSync(file, JSON.stringify({ type: 'user', entrypoint: 'cli', sessionId: id, cwd: cwd,
+    timestamp: new Date().toISOString(), message: { role: 'user', content: 'Find my report' } }) + '\n');
+  var rows = await discovery.listSessions('claude', { cwd: cwd, home: root, env: process.env, signal: new AbortController().signal, known: new Set(), deleted: new Set() });
+  assert.equal(f.sm.adoptDiscovered('claude', rows, null), 1);
+  assert.equal(f.load().sessions.size, 1);
+  assert.equal(require('../lib/yoke/claude-jsonl-watcher').jsonlPathFor(root, cwd, id), file);
+  assert.equal(require('../lib/yoke/tui-transcript-index').transcriptFilePath(root, cwd, id), file);
+  var cli = require('../lib/yoke/cli-sessions');
+  assert.equal(cli.readCliSessionHistorySync(root, cwd, id)[0].text, 'Find my report');
+  assert.deepEqual(await cli.readCliSessionHistory(root, cwd, id), cli.readCliSessionHistorySync(root, cwd, id));
+  assert.ok(cli.cliSessionFileMtime(root, cwd, id));
+  assert.equal(require('../lib/yoke/legacy-sessions').directory('/other', cwd), path.join('/other', '.claude', 'projects', path.basename(dir)));
+  fs.renameSync(dir, dir + '-offline');
+  var offline = f.load();
+  assert.equal(offline.sessions.size, 1);
+  assert.equal(offline.discoveryState('claude').deleted.has(id), false);
+});

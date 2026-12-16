@@ -216,7 +216,9 @@ test("session history stores image references while clients receive hydrated URL
 
     manager.sendAndRecord(session, stored, live);
 
-    assert.strictEqual(session.history[0], stored);
+    assert.deepStrictEqual(session.history[0], stored);
+    stored.imageRefs[0].file = "changed-by-caller.png";
+    assert.strictEqual(session.history[0].imageRefs[0].file, "generated.png");
     assert.strictEqual(session.history[0].images, undefined);
     assert.strictEqual(sent[0], live);
     assert.strictEqual(sent[0]._ts, stored._ts);

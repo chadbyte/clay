@@ -202,13 +202,14 @@ test("forks inherit their source visibility instead of reading the project defau
 
 
 test("production local forks inherit each source visibility and reject a revoked source before creation", async function () {
-  var created = [], revoked = false;
+  var created = [], revoked = false, sessions = new Map();
   var actions = require("../lib/project-session-history-actions").attachSessionHistoryActions({
-    sm: { createSessionRaw: function (options) { var session = Object.assign({ localId: created.length + 1 }, options); created.push(session); return session; }, saveSessionFile: function () { return true; }, broadcastSessionList: function () {} },
+    sm: { sessions: sessions, createSessionRaw: function (options) { var session = Object.assign({ localId: created.length + 1 }, options); created.push(session); return session; }, saveSessionFile: function () { return true; }, broadcastSessionList: function () {} },
     sdk: { forkSession: async function () { return { useLocalHistory: true, sessionId: "fixture-fork" }; } },
   });
   for (var mode of ["shared", "private"]) {
-    var original = { ownerId: "owner", vendor: "codex", sessionVisibility: mode, history: [{ type: "user_message", text: "Retained" }], messageUUIDs: [] };
+    var original = { localId: 42, ownerId: "owner", vendor: "codex", sessionVisibility: mode, history: [{ type: "user_message", text: "Retained" }], messageUUIDs: [] };
+    sessions.set(original.localId, original);
     var forked = await actions.fork(original, "fixture-uuid", null, function () { if (revoked) throw new Error("Source access revoked"); });
     assert.equal(forked.sessionVisibility, mode);
     assert.equal(forked.ownerId, "owner");

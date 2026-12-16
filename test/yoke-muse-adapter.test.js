@@ -3,6 +3,7 @@ var assert = require("node:assert/strict");
 var fs = require("node:fs");
 var os = require("node:os");
 var path = require("node:path");
+require("./helpers/muse-test-environment.cjs").isolate(test);
 var muse = require("../lib/yoke/adapters/muse");
 
 async function fixture(t, mode, overrides) {
@@ -565,7 +566,9 @@ test("production fork path copies exactly through the selected native completed 
   var forksBefore = sent(f, 'session/fork').length;
   await assert.rejects(actions.fork(session, 'unknown-boundary', null, function() {}), /safely represent/);
   var marker = session.messageUUIDs.find(function(entry) { return entry.uuid === selectedTurn; });
-  session.history.splice(marker.historyIndex + 1, 0, { type: 'user_message', text: 'Ambiguous interleaved input' });
+  var ambiguous = session.history.slice();
+  ambiguous.splice(marker.historyIndex + 1, 0, { type: 'user_message', text: 'Ambiguous interleaved input' });
+  require('../lib/session-history').replace(session, ambiguous);
   await assert.rejects(actions.fork(session, selectedTurn, null, function() {}), /safely represent/);
   assert.equal(sent(f, 'session/fork').length, forksBefore, 'ambiguous boundaries must refuse before native effects');
   await assert.rejects(f.adapter.forkSession(session.cliSessionId, { upToMessageId: 'unknown-native-turn' }), function (error) {
