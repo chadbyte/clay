@@ -4,6 +4,8 @@ var fs = require("node:fs");
 var path = require("node:path");
 var pathToFileURL = require("node:url").pathToFileURL;
 
+require("./helpers/dom-observer.cjs").installMutationObserver(test);
+
 function FakeElement(tag) {
   this.tagName = tag.toUpperCase();
   this.children = [];

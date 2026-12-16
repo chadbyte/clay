@@ -62,6 +62,10 @@ function internalItems(terminal) {
   notify("session/debug", { message: "Raw protocol debug chatter" });
 }
 function output() {
+  if (mode === "journal-error") {
+    notify("session/closed", { reason: "journalError" });
+    return;
+  }
   if (mode === "usage-context") {
     notify("usage/changed", { observedAtMs: 123456, tier: "fixture", window: { resetsAtMs: 200000, usedPercent: 105, windowDurationMins: 300 }, weekly: { resetsAtMs: 400000, usedPercent: 0 } });
     notify("session/contextUsage", { usedTokens: 15, windowTokens: 100, pressure: "normal" });
@@ -177,6 +181,10 @@ reader.on("line", function(line) {
     }
     queuedAcks.set(activeTurn, { commandId: activeTurn, disposition: "started", turnId: activeTurn });
     notify("turn/started", { turnId: activeTurn, commandId: frame.params.commandId });
+    if (mode === "native-goal") {
+      notify("session/goalChanged", { goal: { objective: "Check changes", status: "active", percentComplete: 5 } });
+      notify("session/goalChanged", { goal: null });
+    }
     notify("item/completed", { item: Object.assign(item("user-" + activeTurn, "userMessage", "completed", 1, "run"), { commandId: frame.params.commandId }) });
     var earlyText = (mode === "foreground-render" || mode === "foreground-lifecycle") ? (foregroundStarts === 0 ? "MUSE_FIRST_OK" : "MUSE_SECOND_OK") : "early ";
     // Text before ack verifies the low-level consumer's early frame buffering.

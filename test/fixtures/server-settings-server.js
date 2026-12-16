@@ -107,10 +107,7 @@ relay.server.removeAllListeners('request');
 relay.server.on('request', function (req, res) {
   if (githubTransport && githubTransport.handle(req,res)) return;
   if (integrationTransports && integrationTransports.handle(req,res)) return;
-  if (process.argv.includes('--built-settings') && /^\/p\/[^/]+\/app\.js(?:\?|$)/.test(req.url)) {
-    var manifest = JSON.parse(fs.readFileSync(path.join(__dirname,'../../lib/public/pane-assets/manifest.json'),'utf8'));
-    res.setHeader('Content-Type','text/javascript');res.end('import "./' + manifest.js + '";');return;
-  }
+  if (settingsBundle && serveSettingsBundle(req, res)) return;
   if (req.url === '/__fixture/verify-mapping') { mappingVerified = true; res.end('ok'); return; }
   if (req.url === '/__fixture/login-browser-failure') {fixtureLoginBrowserFailure=true;res.end('ok');return;}
   if (req.url === '/__fixture/login-success') {fixtureTerminals.forEach(function(terminal){if(!terminal.opts.providerInstall && terminal.opts.onData)terminal.opts.onData('Successfully logged in');});res.end('ok');return;}
@@ -176,8 +173,32 @@ process.on("message", function (message) {
   }
 });
 process.on("SIGTERM", close);
-relay.server.listen(0, "127.0.0.1", function () {
-  var port = relay.server.address().port;
-  if (process.send) process.send({ port: port });
-  else console.log("Settings fixture: http://127.0.0.1:" + port);
-});
+// A clean CI checkout has no prepacked chunks. Build in this fixture's
+// temporary home so parallel source tests never see a different entry point.
+var settingsBundle;
+var publicRoot = path.join(fixtureHome, 'public');
+function serveSettingsBundle(req, res) {
+  var match = /^\/p\/[^/]+\/(app\.js|pane-assets\/[^/?]+\.js)(?:\?|$)/.exec(req.url);
+  if (!match) return false;
+  var name = match[1];
+  if (name !== 'app.js' && !Object.hasOwn(settingsBundle.outputs, name)) return false;
+  res.setHeader('Content-Type', 'text/javascript');
+  if (name === 'app.js') res.end('import "./' + settingsBundle.js + '";');
+  else res.end(fs.readFileSync(path.join(publicRoot, name)));
+  return true;
+}
+async function listen() {
+  if (process.argv.includes('--built-settings')) {
+    var source = path.resolve(__dirname, '../../lib/public');
+    fs.cpSync(source, publicRoot, { recursive: true, filter: function (file) {
+      return file !== path.join(source, 'pane-assets');
+    } });
+    settingsBundle = await require('../../scripts/build-pane-assets').buildPaneAssets(publicRoot);
+  }
+  relay.server.listen(0, "127.0.0.1", function () {
+    var port = relay.server.address().port;
+    if (process.send) process.send({ port: port });
+    else console.log("Settings fixture: http://127.0.0.1:" + port);
+  });
+}
+listen().catch(function (error) { console.error(error); process.exit(1); });
