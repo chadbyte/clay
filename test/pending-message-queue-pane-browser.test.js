@@ -13,7 +13,7 @@ test('real session composer supports reordering and sending one queued correctio
   var url = 'http://127.0.0.1:' + info.port;
   await page.goto(url + '/fixture/login');
   var data = await (await page.request.get(url + '/fixture/state')).json();
-  await page.request.post(url + '/fixture/switch?id=' + data.standaloneId);
+  await page.locator('.session-item[data-session-id="' + data.standaloneId + '"] .session-item-title').first().click();
   var host = page.locator('#split-host .split-pane-frame[data-session-id="' + data.standaloneId + '"]');
   await host.waitFor();
   var frame = await (await host.elementHandle()).contentFrame();
