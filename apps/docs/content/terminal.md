@@ -34,9 +34,24 @@ Terminal initially opens as an overlay. Choose Dock to reserve workspace beside 
 
 Open **Settings → Personal → Appearance** for terminal typography. Font size accepts whole numbers from 9 to 32 px and applies to existing and new terminals. Saving a font preference changes presentation, not shell behavior or runtime configuration.
 
-## Find an existing Claude Code conversation
+## Find conversations started outside Clay Studio
 
-When a project loads, Clay Studio looks for Claude Code conversations started in that project directory. A large first prompt, such as one with a pasted image, can appear in the session list. The first complete user record must fit within the first 32 MiB of the transcript for automatic import. If Clay Studio reaches that limit or encounters an incomplete transcript, it leaves the original file and any existing session in place.
+Open the project where you started the CLI, send a prompt in that directory and look in the session list. Keep the project open while the CLI saves the conversation. Clay Studio checks again when you reconnect. A new conversation appears without switching your current session or attaching to the running terminal.
+
+Live discovery is available in a personal project on a single-account server. If accounts are enabled, the sole administrator must own and open the project. Shared installations, mapped OS accounts and private Mates do not scan the server’s home directory for new conversations while you work.
+
+- **Claude Code** watches the project’s transcript directory and checks periodically if it was unavailable when you connected. **Codex** looks for CLI transcripts from the last 30 days and can also use its running app server.
+- **Antigravity CLI**, **Grok Build**, **Junie CLI**, **Kimi Code**, **Kiro CLI**, **OpenCode** and **Qwen Code** can use recognised local session files or indexes when the corresponding CLI is installed. SQLite indexes require a Node.js runtime with the built-in SQLite module.
+- **GitHub Copilot CLI** needs a connection to Clay Studio that supports listing and resuming or loading sessions. Grok Build, Junie CLI, Kimi Code, Kiro CLI, OpenCode and Qwen Code can also use this connection.
+- **Muse Code** checks the workspace session list after its runtime has been initialised in the project.
+
+Most checks run about every 15 seconds. Muse Code checks about once a minute. A provider may only supply a title or a short preview. The list does not mirror live terminal output. Finish any active turn in the CLI before continuing the conversation in Clay Studio. If your provider cannot resume it, continue in the original CLI.
+
+If a conversation is missing, check the working directory, including the specific worktree. Discovery skips records it cannot match to this project. Incomplete files, older storage formats and large histories can fall outside the scan limits. Removing an imported conversation from Clay Studio leaves its original CLI record alone.
+
+### Claude Code at project startup
+
+When a project loads, Clay Studio looks for Claude Code conversations started in that project directory. If you use `CLAUDE_CONFIG_DIR`, start Clay Studio with the same setting so it can find your transcripts after a restart. A large first prompt, such as one with a pasted image, can appear in the session list. The first complete user record must fit within the first 32 MiB of the transcript for automatic import. If Clay Studio reaches that limit or encounters an incomplete transcript, it leaves the original file and any existing session in place.
 
 ## Common problems
 
