@@ -1,3 +1,10 @@
+# [5.8.0-beta.5](https://github.com/chadbyte/clay/compare/v5.8.0-beta.4...v5.8.0-beta.5) (2026-12-16)
+
+
+### Features
+
+* **permissions:** clarify YOLO selection and save personal chat defaults ([#686](https://github.com/chadbyte/clay/issues/686)) ([cc324d9](https://github.com/chadbyte/clay/commit/cc324d9f5a3b9d84d3a9ef084fe0f15b94389134))
+
 # [5.8.0-beta.4](https://github.com/chadbyte/clay/compare/v5.8.0-beta.3...v5.8.0-beta.4) (2026-12-16)
 
 
