@@ -2,6 +2,12 @@
 
 Clay Studio brings different coding agents into one workspace. The provider you choose determines available models, effort controls, native tasks, and some tool behavior. Use the session's offered controls as the guide to what your installed version supports.
 
+## Follow a provider goal
+
+When Claude Code, Codex or Muse reports a goal change, look for **Provider goal** in the conversation. The message shows the objective and reported status. Repeated progress updates with the same objective and status stay quiet. **Provider goal cleared** means the provider removed the goal. It does not confirm that the work succeeded.
+
+These notices leave Clay Studio’s own goal and the message queue unchanged. Other providers can still work on a task without reporting goal changes.
+
 ## Choose an interface
 
 | Interface | When to use it |
@@ -45,3 +51,11 @@ GitHub Copilot CLI applies reasoning effort when its shared server starts. Clay 
 Antigravity CLI starts in its explicit supervised headless mode. Actions that need native approval can be refused by the CLI without opening a Clay Studio permission card, and the response may still finish successfully. Read the tool output before assuming a requested action happened. This integration does not forward Clay Studio custom tools to Antigravity.
 
 OpenCode, Grok Build and Junie use the shared ACP approval and cancellation path. Their runtime-advertised capabilities determine session support; this does not provide every native CLI feature or a verified equivalent for every provider setting.
+
+## Provider-specific behaviour
+
+Claude Code includes the agent type in background task descriptions when it supplies one. For example, two agents working on the same task can have different labels.
+
+Codex can receive structured data directly from tools when it requests that format. Errors and results that include images keep the existing content format.
+
+If Muse Code stops because it cannot save the session, check recent file changes before resuming. The last action may have run even if the conversation does not show it. Clay Studio does not automatically resend the message.

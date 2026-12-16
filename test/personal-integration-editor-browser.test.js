@@ -13,7 +13,10 @@ async function fixture(t, built) {
   var errors = [], messages = [];page.on('pageerror',function (error) {errors.push(error.message);});
   page.on('websocket',function (ws) {ws.on('framesent',function (frame) {try {messages.push(JSON.parse(frame.payload));} catch (error) {}});});
   t.after(function () {assert.deepEqual(errors,[]);});
-  await page.goto(url+'/__fixture/admin'); await page.locator('#server-settings-btn').click();
+  if (!built) await require('./fixtures/source-module-runtime.cjs').install(page);
+  await page.goto(url+'/__fixture/admin');
+  await require('./helpers/settings-ready.cjs')(page, built);
+  await page.locator('#server-settings-btn').click();
   await page.locator('#settings-page-nav [data-section=us-integrations]').click();await page.locator('#us-github-add').waitFor();
   await page.request.put(url+'/api/linear/connections/fixture-one',{data:{name:'Saved Linear',key:'synthetic-linear-key'}});
   // Reload collection through the normal page lifecycle.

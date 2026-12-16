@@ -1,3 +1,4 @@
+var ready = require('./helpers/settings-ready.cjs');
 // Real settings shell and controls, isolated storage and synthetic transports.
 var test = require('node:test');
 var assert = require('node:assert/strict');
@@ -38,8 +39,9 @@ async function fixture(t, built) {
       if (['default_ai_state', 'default_ai_catalog', 'claude_allow_list', 'set_claude_user_allow_list_result'].indexOf(type) < 0) socket.send(message);
     });
   });
+  if (!built) await require('./fixtures/source-module-runtime.cjs').install(page);
   await page.goto(url + '/__fixture/admin');
-  await page.waitForFunction(async function () { var s = (await import('./modules/store.js')).store; return s.get('connected') && s.get('myUserId'); });
+  await ready(page, built);
   page.built = built;
   await page.locator('#server-settings-btn').click(); await page.locator('#settings-scope-tabs [data-scope=server]').waitFor();
   await route(page, 'us-providers'); await page.locator('[data-coding-provider=codex]').waitFor();
