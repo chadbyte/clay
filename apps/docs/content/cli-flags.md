@@ -52,6 +52,12 @@ Complete the actual administrator setup flow and use the printed address. Headle
 
 Use `CLAY_HOME` to select a data location when intentionally managing an independent installation. Preserve configuration and avoid concurrent writers to the same data store.
 
+## Claude Code global settings
+
+By default, Clay Studio leaves `~/.claude/settings.json` alone. To enable terminal notifications and automatic command approvals, set `CLAY_INSTALL_CLAUDE_SETTINGS=1` in the daemon environment before starting it. This installs a notification hook and managed allow rules for the runtime account, including Claude Code sessions outside Clay Studio. It also enables saving extra rules in **Personal settings → AI providers → Execution & permissions**.
+
+To stop future writes, remove the variable and restart the daemon. Existing entries remain in the file. Review the notification hook and `permissions.allow` there before removing any rules you no longer want.
+
 ## Development-only options
 
 `--dev` uses development state, default port **2635**, debug mode, and skips update checks. `-w` / `--watch` enables the CLI's watch mode. These are Clay Studio application development controls.

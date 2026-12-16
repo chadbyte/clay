@@ -36,6 +36,7 @@ if (!solo) fs.writeFileSync(path.join(fixtureHome, "users.json"), JSON.stringify
   ], invites: [],
 }));
 if (!solo && process.argv.includes('--personal-drafts')) {
+  process.env.CLAY_INSTALL_CLAUDE_SETTINGS = '1';
   var seeded = JSON.parse(fs.readFileSync(path.join(fixtureHome, 'users.json'), 'utf8'));
   seeded.users[0].profile = {name:'Alex Fixture',lang:'en-US',avatarStyle:'imprint',avatarSeed:'settings-fixture'};
   seeded.users[0].terminalFont = {family:'ui-monospace, monospace',size:16};
