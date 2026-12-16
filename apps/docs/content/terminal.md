@@ -38,6 +38,8 @@ Open **Settings → Personal → Appearance** for terminal typography. Font size
 
 Open the project where you started the CLI, send a prompt in that directory and look in the session list. Keep the project open while the CLI saves the conversation. Clay Studio checks again when you reconnect. A new conversation appears without switching your current session or attaching to the running terminal.
 
+Imported conversations are private by default. On account servers without OS user mapping, check [Imported session visibility](/docs/session-privacy-sharing#choose-who-sees-imported-terminal-conversations) before importing sensitive history. The project owner can choose to share newly imported conversations according to the project default.
+
 Live discovery is available in a personal project on a single-account server. If accounts are enabled, the sole administrator must own and open the project. Shared installations, mapped OS accounts and private Mates do not scan the server’s home directory for new conversations while you work.
 
 - **Claude Code** watches the project’s transcript directory and checks periodically if it was unavailable when you connected. **Codex** looks for CLI transcripts from the last 30 days and can also use its running app server.

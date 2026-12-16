@@ -81,6 +81,13 @@ var relay = require("../../lib/server").createServer({
   onSetProjectEnv: function (slug, value) { var values = Object.assign({}, config.projectEnv || {}); values[slug] = value; return saveSetting('projectEnv', values); },
   onSetProjectTitle: function (slug, title) { var values = Object.assign({}, config.projectTitles || {}); values[slug] = title; return saveSetting('projectTitles', values); },
   onSetProjectIcon: function (slug, icon) { var values = Object.assign({}, config.projectIcons || {}); values[slug] = icon; saveSetting('projectIcons', values); return { ok: true }; },
+  onSetImportedSessionVisibility: function (slug, value) {
+    var values = Object.assign({}, config.importVisibility || {});
+    values[slug] = value;
+    saveSetting('importVisibility', values);
+    relay.broadcastAll({ type: 'projects_updated' });
+    return { ok: true, visibility: value };
+  },
   onSetProjectSessionVisibilityDefault: function (slug, value) { var values = Object.assign({}, config.projectSessionVisibility || {}); values[slug] = value; saveSetting('projectSessionVisibility', values); return { ok: true, visibility: value }; },
   onGetSharedEnv: function () { return { envrc: config.sharedEnv }; },
   onSetSharedEnv: function (value) { return saveSetting('sharedEnv', value); },
@@ -96,7 +103,7 @@ var relay = require("../../lib/server").createServer({
     if (treeFixture && slug === 'orphan') return require('../../lib/daemon-project-access').getProjectAccess(config, slug, false);
     if (slug.startsWith('sample--')) return { slug: slug, isWorktree: true, parentSlug: 'sample', visibility: 'private', ownerId: 'admin', allowedUsers: ['member'], parentAllowedUsers: ['member'], worktreeAllowedUsers: [] };
     if (slug === "private-admin") return { slug: slug, visibility: "private", ownerId: "admin", allowedUsers: [] };
-    return Object.assign({ slug: slug, visibility: slug === "public-sample" ? "public" : "private", ownerId: "admin", allowedUsers: ["member"] }, (config.projectAccess || {})[slug]);
+    return Object.assign({ slug: slug, sessionVisibilityDefault: (config.projectSessionVisibility || {})[slug], importedSessionVisibility: (config.importVisibility || {})[slug], visibility: slug === "public-sample" ? "public" : "private", ownerId: "admin", allowedUsers: ["member"] }, (config.projectAccess || {})[slug]);
   },
   onGetAllowedOrigins: function () { return config.allowedOrigins; },
   onSetAllowedOrigins: function (values) { saveAllowedOrigins(config, values, configModule.saveConfig); },

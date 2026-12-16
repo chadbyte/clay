@@ -219,3 +219,40 @@ test("production local forks inherit each source visibility and reject a revoked
     revoked = false;
   }
 });
+
+test("import settings require a permitted owner, exact parent and valid policy", function () {
+  var actor = { id: "owner", canSet: true }, result, changes = [];
+  var project = { ownerId: actor.id };
+  var ctx = {
+    slug: "alpha", usersModule: users(actor), getProjectAccess: function () { return project; },
+    sendTo: function (ws, msg) { result = msg; },
+    opts: { onSetImportedSessionVisibility: function (slug, value) {
+      changes.push([slug, value]);
+      return { ok: true, visibility: value };
+    } },
+  };
+  function change(value) {
+    visibility.handleDefaultChange(ctx, { _clayUser: actor }, {
+      type: "set_imported_session_visibility", slug: "alpha", visibility: value, requestId: "import",
+    });
+    assert.equal(result.requestId, "import");
+    return result.ok;
+  }
+  assert.equal(change("shared"), false);
+  actor.canSet = false;
+  assert.equal(change("inherit"), false);
+  actor.canSet = true;
+  ctx.osUsers = true;
+  assert.equal(change("inherit"), false);
+  ctx.osUsers = false;
+  ctx.isMate = true;
+  assert.equal(change("inherit"), false);
+  ctx.isMate = false;
+  project.isWorktree = true;
+  assert.equal(change("inherit"), false);
+  project.isWorktree = false;
+  assert.equal(change("inherit"), true);
+  assert.deepEqual(changes, [["alpha", "inherit"]]);
+  ctx.opts.onSetImportedSessionVisibility = function () { throw new Error("disk failure"); };
+  assert.equal(change("private"), false);
+});

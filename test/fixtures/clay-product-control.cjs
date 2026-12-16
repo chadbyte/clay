@@ -165,6 +165,10 @@ async function main() {
     var nativeNames = nativeServer.tools.map(function (tool) { return tool.name; }).sort();
     var bridgeNames = (await bridge.listTools()).filter(function (tool) { return tool.server === 'clay-workspace'; }).map(function (tool) { return tool.name; }).sort();
     assert.deepEqual(nativeNames, bridgeNames);
+    var nativeImports = nativeServer.tools.find(function (tool) { return tool.name === 'inspect_project_control'; });
+    assert.ok(nativeImports.inputSchema.action.options.includes('import_visibility'));
+    var freshImports = (await bridge.listTools()).find(function (tool) { return tool.name === 'inspect_project_control'; });
+    assert.ok(freshImports.inputSchema.properties.action.enum.includes('import_visibility'));
     var nativeActions = nativeServer.tools.find(function (tool) { return tool.name === 'control_project_session'; }).inputSchema.action.options;
     ['queue_add', 'queue_edit', 'queue_cancel', 'queue_reorder', 'vendor', 'force_stop'].forEach(function (action) { assert.ok(nativeActions.includes(action)); });
     var nativeControl = nativeServer.tools.find(function (tool) { return tool.name === 'discover_product_controls'; });
@@ -184,6 +188,8 @@ async function main() {
     bridge = source.getMcpBridgeHandler(sourceSession.localId, true, 9);
     var resumedControl = (await bridge.listTools()).find(function (tool) { return tool.name === 'control_project_session'; });
     assert.ok(resumedControl);
+    var resumedImports = (await bridge.listTools()).find(function (tool) { return tool.name === 'inspect_project_control'; });
+    assert.ok(resumedImports.inputSchema.properties.action.enum.includes('import_visibility'));
     ['queue_add', 'queue_edit', 'queue_cancel', 'queue_reorder', 'vendor'].forEach(function (action) { assert.ok(resumedControl.inputSchema.properties.action.enum.includes(action)); });
     sourceSession.taskStopRequested = true; assert.equal((await bridge.listTools()).some(function (tool) { return tool.name === 'control_project_session'; }), false);
     console.log('production control checks passed');

@@ -20,7 +20,7 @@ If no other users are available, create or invite accounts first. A link cannot 
 
 ## Set new-session defaults
 
-Open the project header menu, then **Project Settings → Access → New session visibility**. The owner can choose **Private** or **Shared with project members**.
+Open the project header menu, then **Project Settings → Access → New session visibility**. The owner can choose **Private** or **Shared with project members**. Terminal imports have a separate [visibility setting](/docs/session-privacy-sharing#choose-who-sees-imported-terminal-conversations) and start private by default.
 
 This applies to new ordinary project conversations and Issue **Start work** sessions. Existing sessions, hidden work, and delegated workflows keep their current visibility. Administrators can view the default but cannot change it for another owner.
 
