@@ -12,6 +12,10 @@ Session permissions determine how the coding-agent runtime handles tools. Clay S
 
 Start with **Ask** while learning a project. Choose a more permissive mode when the task's scope and checks are clear. Auto can be unavailable for a provider; read the displayed fallback or “using” status to see the mode in effect.
 
+The filled button in the chat header shows the selected mode. When you switch a project chat to **YOLO**, choose **This chat only** to keep your existing default, or **Use for new chats** to start your future chats in this project with YOLO too. **Cancel** leaves the current mode unchanged. In a shared chat, changing the mode affects everyone in that chat. Your default applies only to chats you create. Other members keep their own defaults.
+
+Select **Don't ask me again** to skip this choice the next time you select YOLO. You can turn the question back on in **Project Settings → General → Permissions for new chats**. There you can also choose **Ask**, **YOLO**, or **Follow project and server defaults**. If you don’t have access to Project Settings, open the project menu and choose **My chat permissions**. On mobile, look under **Settings** in the More menu. Changing the default does not change the open chat, Workers or scheduled tasks.
+
 If the server was started with `--dangerously-skip-permissions`, the picker can be disabled with **YOLO permissions forced by the server setting**. Ask the server operator to change that policy if you need routine prompts.
 
 You may also see **Plan**, **Auto-accept edits**, or **Don't ask** as workflow statuses. These describe the active workflow rather than additional choices in the Ask/Auto/YOLO picker.

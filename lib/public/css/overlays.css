@@ -606,7 +606,7 @@ button.top-bar-pill.pill-accent:hover { background: color-mix(in srgb, var(--acc
   border: 0;
   border-radius: 7px;
   padding: 3px 4px;
-  color: var(--text-secondary);
+  color: var(--text);
   background: transparent;
   font: inherit;
   font-weight: 500;
@@ -614,14 +614,43 @@ button.top-bar-pill.pill-accent:hover { background: color-mix(in srgb, var(--acc
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  transition: color .15s ease, background .15s ease, box-shadow .15s ease, border-color .15s ease;
+  transition: box-shadow .15s ease, border-color .15s ease;
 }
+.session-permission-control .session-permission-segmented button:enabled:not(.active) { color: var(--text); }
 .session-permission-segmented button:hover:not(:disabled) { color: var(--text); background: color-mix(in srgb, var(--bg) 76%, transparent); }
 .session-permission-segmented button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 1; }
-.session-permission-segmented button.active { border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-weight: var(--font-weight-heading, 600); box-shadow: 0 1px 2px rgba(var(--shadow-rgb), .12); }
-:root.light-theme .session-permission-segmented button.active { background: var(--bg); }
+/* Keep the selected segment legible even while another mode is hovered. */
+.session-permission-control .session-permission-segmented button.active[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 650;
+  box-shadow: 0 1px 2px rgba(var(--shadow-rgb), .18);
+}
+.session-permission-control .session-permission-segmented button.active[data-permission-mode="bypassPermissions"] {
+  background: color-mix(in srgb, var(--error) 72%, var(--text));
+  color: var(--bg);
+}
+dialog.yolo-choice {
+  position: fixed;
+  margin: auto;
+  max-width: 430px;
+  box-sizing: border-box;
+  color: var(--text);
+}
+.yolo-choice::backdrop { background: rgba(0, 0, 0, .45); }
+.yolo-choice h2 { font-size: 16px; margin: 0 0 10px; }
+.yolo-choice p { font-size: 13px; line-height: 1.5; margin: 0 0 14px; color: var(--text-secondary); }
+.yolo-choice label, .ps-yolo-ask { display: flex; align-items: center; gap: 7px; font-size: 13px; margin: 10px 0 4px; }
+.yolo-choice input, .ps-yolo-ask input { accent-color: var(--accent); margin: 0; }
+.yolo-choice .settings-hint { font-size: 12px; margin-bottom: 18px; }
+.yolo-choice .confirm-actions { flex-wrap: wrap; gap: 6px; }
+.yolo-choice .confirm-btn { padding: 7px 10px; font-size: 12px; }
+#ps-chat-permissions[hidden] { display: none; }
+#ps-chat-permissions .settings-picker { width: min(280px, 100%); }
 .session-permission-segmented button:disabled { cursor: not-allowed; }
 .session-permission-control:not(.permission-pending) .session-permission-segmented button:disabled { color: var(--text-muted); opacity: .65; }
+.session-permission-control .session-permission-segmented button.active[aria-pressed="true"]:disabled { color: var(--bg); opacity: 1; }
 .session-permission-control.permission-pending .session-permission-segmented button:disabled { cursor: wait; }
 .session-permission-segmented button.pending { color: var(--text); background: color-mix(in srgb, var(--bg) 42%, transparent); }
 .session-permission-segmented button.pending .permission-label { visibility: hidden; }

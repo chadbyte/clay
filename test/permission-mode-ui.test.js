@@ -489,8 +489,8 @@ test("browser fixture mounts production controls and routes mock socket results 
   assert.match(sharedCss, /\.session-permission-control\.permission-pending \.session-permission-status:not\(\.hidden\) \{/);
   assert.match(sharedCss, /\.permission-spinner \{[^}]*visibility: hidden/s);
   assert.match(paneCss, /\.split-pane-header \.session-permission-status/);
-  assert.match(sharedCss, /button\.active \{[^}]*background: var\(--input-bg\)[^}]*color: var\(--text\)[^}]*font-weight: var\(--font-weight-heading/s);
-  assert.match(sharedCss, /:root\.light-theme \.session-permission-segmented button\.active \{[^}]*background: var\(--bg\)/s);
+  assert.match(sharedCss, /button\.active\[aria-pressed="true"\] \{[^}]*background: var\(--text\)[^}]*color: var\(--bg\)[^}]*font-weight: 650/s);
+  assert.match(sharedCss, /button\.active\[data-permission-mode="bypassPermissions"\] \{[^}]*background: color-mix\(in srgb, var\(--error\)[^}]*color: var\(--bg\)/s);
   assert.match(sharedCss, /button \{[^}]*font-weight: 500/s);
   assert.match(sharedCss, /permission-control:not\(\.permission-pending\).*button:disabled \{[^}]*color: var\(--text-muted\)[^}]*opacity: \.65/s);
   assert.match(sharedCss, /button\.pending \.permission-label \{ visibility: hidden; \}/);
