@@ -46,3 +46,17 @@
   .answer-actions > strong { flex-basis: 100%; }
   .answer-content input[type="range"] { vertical-align: middle; }
 }
+
+.answer-content fieldset { min-width: 0; margin: 6px 0; padding: 0; border: 0; }
+.answer-content fieldset label { display: inline-flex; align-items: center; gap: 4px; margin: 4px 10px 4px 0; overflow-wrap: anywhere; }
+.answer-content > .clay-math:not(:has(.katex)),
+.answer-content > .clay-math:has(.katex) + output { display: none; }
+.answer-content > output + small { display: block; color: var(--text-muted); }
+.answer-parallel { margin: 0; padding: 0; container-type: inline-size; }
+.answer-parallel li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 8px 0; }
+.answer-parallel li + li { border-top: 1px solid var(--border); }
+.answer-parallel li p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.answer-parallel li p + p { color: var(--text-muted); }
+@container (max-width: 420px) {
+  .answer-parallel li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}

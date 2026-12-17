@@ -20,4 +20,11 @@ For sheet music use an abc fence with a single tune: X:1, T:title, M:4/4, L:1/4,
 
 Use a smiles fence with one connected SMILES string for a 2D molecule (up to 160 characters, 64 atoms and 16 digits). No reactions, captions or disconnected components.
 
+For a clay-3d mesh use type "mesh" and triangles, an array of up to 1800 flat nine-number XYZ triples across the scene. Keep coordinates within ±1000.
+
+
 Use mermaid for flowcharts and sequence diagrams. Keep diagrams self-contained without links, scripts or external images. Use a clay-sketch fence with one complete Salt diagram for wireframes. Read the bundled clay-sketch reference for the supported layout syntax.
+
+Use properties.layer on GeoJSON features for up to 12 toggleable layers including ungrouped features. Use short names (1 to 64 characters). Timeline date filters retain events overlapping either endpoint.
+
+For parallel text use clay-parallel with up to 100 pairs of passages, at most 4000 characters each. Example {"title":"Greeting","rows":[["Salve","Hello"]]}

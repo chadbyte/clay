@@ -327,3 +327,95 @@ test('source, clipboard, expansion, workbench and session changes preserve the a
   await page.locator('pre[data-answer="unavailable"]').waitFor();
   assert.equal((await page.locator('main code').textContent()).length,100001);
 });
+
+test('extended plots render through the registry and reject unsupported computations', async function (t) {
+  var page = await setup(t);
+  var cases = [
+    { kind: 'function', expression: 'x^2', min: -2, max: 2 },
+    { kind: 'box', values: [['A', 1], ['A', 3], ['A', 4], ['A', 6]] },
+    { kind: 'heatmap', values: [['A', 'B', 4]] },
+    { kind: 'histogram', values: [1, 2, 3, 4] },
+    { kind: 'interval', values: [['X', 2, 5]] },
+    { kind: 'contour', values: [[1, 2], [2, 4]] },
+    { kind: 'vector', values: [[0, 0, 1, 2]] },
+    { kind: 'sankey', values: [['A', 'B', 3], ['A', 'C', 4]] },
+    { kind: 'surface', values: [[1, 2], [2, 4]] },
+    { kind: 'scatter3d', values: [[1, 2, 3], [4, 5, 6]] }
+  ];
+  for (var spec of cases) {
+    await page.evaluate(function (input) { window.renderFence('clay-plot', JSON.stringify(input)); }, Object.assign({ title: 'Data' }, spec));
+    await page.locator('.answer-content svg, pre[data-answer="unavailable"]').first().waitFor();
+    assert.ok(await page.locator('.answer-content svg').count(), spec.kind);
+    assert.doesNotMatch(await page.locator('.answer-content').innerHTML(), /NaN|Infinity/);
+  }
+  for (var bad of [{kind:'histogram',values:[1],url:'https://example.invalid'},
+    {kind:'box',values:[['A',1,2]]}, {kind:'heatmap',values:[['X','Y',2,3]]},
+    {kind:'function',expression:'fetch(x)',min:0,max:1}, {kind:'surface',values:[[0,1],[1]]},
+    {kind:'sankey', values:[['A','B',1],['B','A',1]]}, {kind:'interval',values:[['X',2,1]]}]) {
+    await page.evaluate(function (input) { window.renderFence('clay-plot', JSON.stringify(input)); }, Object.assign({ title: 'Data' }, bad));
+    await page.locator('pre[data-answer="unavailable"]').waitFor();
+  }
+});
+
+test('a choice switches multiple original views and rejects nested groups', async function (t) {
+  var page = await setup(t);
+  var doc = structuredClone(fixture.sample);
+  doc.view = { language:'clay-group', path:'/choice', cases:['pilot','all'].map(function (choice, i) {
+    return { value:choice, spec:{ views:[
+      { language:'clay-plot', spec:{ title:choice, kind:'function', expression:'a*x', parameters:{a:i+1}, min:0, max:3 } },
+      { language:'clay-equation', spec:{  expression:'a*3', variables:{a:i+1} } }
+    ] } };
+  }) };
+  await page.evaluate(function (value) { window.render(value); }, doc);
+  await page.locator('section[aria-label="pilot"] svg').waitFor();
+  assert.equal(await page.locator('.answer-view').count(), 2);
+  await page.frameLocator('iframe').getByText('Everyone', { exact: true }).click();
+  await page.locator('section[aria-label="all"] svg').waitFor();
+  assert.equal(await page.locator('.answer-view').count(), 2);
+  assert.match(await page.locator('.answer-content').last().innerText(), /6/);
+  doc.view.cases[0].spec.views[0].language = 'clay-group';
+  var validate = (await import('../lib/a2ui/contract.mjs')).validateResponse;
+  assert.throws(function () { validate(JSON.stringify(doc)); }, /bound view/);
+});
+
+test('a numeric control recalculates a function and result without permitting arbitrary paths', async function (t) {
+  var page = await setup(t);
+  var doc = structuredClone(fixture.sample);
+  var surface = doc.messages[0].createSurface;
+  surface.dataModel = { a:2 };
+  surface.components = [{ id:'root', component:'Slider', label:'Coefficient', min:-5, max:5, steps:10, value:{ '@path':'/a' } }];
+  var example = require('node:fs').readFileSync('lib/bundled-skills/clay-a2ui/SKILL.md','utf8').match(/^    (\{"path":"\/a".*)$/m)[1];
+  doc.view = JSON.parse(example);
+  await page.evaluate(function (value) { window.render(value); }, doc);
+  await page.locator('.answer-content output').waitFor();
+  assert.match(await page.locator('.answer-content output').innerText(), /18/);
+  await page.frameLocator('iframe').getByRole('slider').first().press('ArrowRight');
+  await page.waitForFunction(function () { return document.querySelector('.answer-content output')?.textContent.endsWith('27'); });
+  assert.equal(await page.locator('.answer-content svg').count(),1);
+  var validate = (await import('../lib/a2ui/contract.mjs')).validateResponse;
+  doc.view.parameter = 'constructor';
+  assert.throws(function () { validate(JSON.stringify(doc)); }, /parameter/);
+});
+
+test('multiple sliders update dependent previews and preserve independent controls', async function (t) {
+  var page = await setup(t);
+  var doc = structuredClone(fixture.sample);
+  var surface = doc.messages[0].createSurface;
+  surface.dataModel = { a:2, b:1 };
+  surface.components = [{ id:'root', component:'Column', children:['a','b'] }].concat(['a','b'].map(function (key) {
+    return { id:key, component:'Slider', label:key, min:-5, max:5, steps:10, value:{ '@path':'/'+key } };
+  }));
+  doc.view = { language:'clay-group', inputs:[{parameter:'a',path:'/a'},{parameter:'b',path:'/b'}],
+    spec:{views:['a','a+b'].map(function (expression) {
+      return {language:'clay-equation', spec:{expression:expression}};
+    })} };
+  await page.evaluate(function (data) { window.render(data); }, doc);
+  await page.locator('.answer-content output').nth(1).waitFor();
+  var first = await page.locator('.answer-content output').first().elementHandle();
+  await page.frameLocator('iframe').getByRole('slider').nth(1).press('ArrowRight');
+  await page.waitForFunction(function () { return document.querySelectorAll('.answer-content output')[1]?.textContent === 'a+b = 4'; });
+  assert.equal(await first.evaluate(function (el) { return el.isConnected; }),true);
+  var validate = (await import('../lib/a2ui/contract.mjs')).validateResponse;
+  doc.view.inputs[1].parameter = 'a';
+  assert.throws(function () { validate(JSON.stringify(doc)); }, /parameter/);
+});

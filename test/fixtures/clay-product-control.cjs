@@ -111,6 +111,8 @@ async function main() {
     assert.equal(grid.constraints.rows, 1000);
     assert.deepEqual(grid.schema.required, ['title','columns','rows']);
     assert.equal(grid.load, undefined);
+    var plots = await call('discover_product_controls', { rendererReference: 'plots' });
+    assert.match(plots.renderers.instructions, /clay-plot/);
     var basic = await call('discover_product_controls', { rendererReference: 'basic' });
     assert.match(basic.renderers.instructions, /clay-grid/);
     var driverSession = target.sm.createSession({ ownerId: 'owner', vendor: 'codex' }); driverSession._sdkQueryGeneration = 1;
@@ -213,6 +215,8 @@ async function main() {
     bridge = source.getMcpBridgeHandler(sourceSession.localId, true, 9);
     var resumedControl = (await bridge.listTools()).find(function (tool) { return tool.name === 'control_project_session'; });
     assert.ok(resumedControl);
+    var resumedPlots = await call('discover_product_controls', { rendererReference: 'plots' });
+    assert.equal(resumedPlots.renderers.instructions, plots.renderers.instructions);
     var resumedReference = await call('discover_product_controls', { rendererReference: 'basic' });
     assert.match(resumedReference.renderers.instructions, /vega-lite/);
     var resumedCatalog = await call('discover_product_controls', { rendererReference:'catalog' });

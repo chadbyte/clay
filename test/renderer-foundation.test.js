@@ -36,7 +36,7 @@ test('canonical discovery and client agree on every descriptor and isolated bind
   var result = await page.evaluate(async function () {
     var first = registry.answerCapabilities();
     first.find(function (e) { return e.id === "clay-grid"; }).schema.required.length = 0;
-    return [registry.answerCapabilities(), ['clay-grid','vega-lite']];
+    return [registry.answerCapabilities(), (await import('/modules/answer-bindings.js')).boundLanguages];
   });
   var catalog = await require('../lib/answer-renderer-reference').reference('catalog');
   assert.deepEqual(result[0], catalog.entries);
