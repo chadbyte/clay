@@ -51,6 +51,7 @@ test('answer registry preserves unknown source and dispatches once after replay'
     'geojson',
     'clay-3d',
     'abc',
+    'smiles',
   ];
   var registered = await page.evaluate(async function (names) {
     var registry = await import('/modules/answer-renderers.js');
@@ -267,4 +268,25 @@ test('ABC counts visible, invisible and multimeasure rests towards the limit', a
     await page.evaluate(function (value) { window.renderFence('abc', 'X:1\nK:C\nC' + value.repeat(400)); }, rest);
     await page.locator('pre[data-answer="unavailable"]').waitFor();
   }
+});
+
+test('SMILES checks ring pairs across branches and permits reuse after closure', async function (t) {
+  var page = await setup(t);
+  for (var text of ['C1CC', 'CC(C1)C', 'C%12CC', 'C11', 'C1C1', 'C12CC12']) {
+    await page.evaluate(function (value) { window.renderFence('smiles', value); }, text);
+    await page.locator('pre[data-answer="unavailable"]').waitFor();
+  }
+  for (var valid of ['C1CC1C1CC1', 'C%12CC%12', 'C1C(CC1)C', '[13CH3]C']) {
+    await page.evaluate(function (value) { window.renderFence('smiles', value); }, valid);
+    await page.getByRole('img', { name: /Molecular structure/ }).waitFor();
+  }
+});
+
+test('smiles renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('smiles', source); }, "CC(=O)Oc1ccccc1C(=O)O");
+  await page.getByRole('img', { name: /Molecular structure/ }).waitFor();
+  assert.ok(await page.locator('main svg line, main svg path').count() > 6);
+  await page.evaluate(function (source) { window.renderFence('smiles', source); }, "CC(=O");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
 });
