@@ -60,3 +60,20 @@
 @container (max-width: 420px) {
   .answer-parallel li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
+
+/* JSXGraph assigns fixed inline colours to labels and navigation. */
+clay-geometry-board :is(.JXGtext, .JXG_navigation, .JXG_navigation_button, .JXGinfobox) {
+  color: inherit !important;
+}
+clay-geometry-board svg text { fill: currentColor !important; }
+clay-geometry-board svg line[stroke="#666666"] { stroke: currentColor; stroke-opacity: .72; }
+clay-geometry-board svg line[stroke="#0072B2"] { stroke: var(--accent, #3788c0); }
+clay-geometry-board input[type="number"] {
+  max-width: 6em;
+  background: var(--bg, transparent);
+  color: inherit;
+  border: 1px solid var(--border, #888);
+  border-radius: 6px;
+  padding: 4px;
+  font: inherit;
+}
