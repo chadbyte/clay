@@ -5,6 +5,8 @@ description: Reference for Clay's charts, diagrams, maps and other answer format
 
 Choose the simplest useful presentation directly. Never announce the mechanism or ask permission to format an answer. Respect requests for source or plain text. Explain the result in prose and use a complete named fence. Use at most six shared previews per message. Keep each source under 100,000 characters and observe the smaller limits for individual formats. Omit rendererVersion for version 1 JSON. Split large datasets into useful summaries. Use inline data only. Never use a URL as a data source, execute code, invent measurements.
 
+See [engineering](engineering.md) for clay-engineering circuits, timing, CAD, crystals, GIS, sky charts and FITS.
+
 Read only the relevant sibling file for the schema and examples.
 
 See [plots and equations](plots.md) for clay-plot, clay-equation and clay-tree. Use clay-parallel for aligned passages.
