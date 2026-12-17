@@ -1,3 +1,10 @@
+# [5.8.0-beta.8](https://github.com/chadbyte/clay/compare/v5.8.0-beta.7...v5.8.0-beta.8) (2026-12-17)
+
+
+### Bug Fixes
+
+* **sidebar:** open the session menu across the full row ([#689](https://github.com/chadbyte/clay/issues/689)) ([1dc792b](https://github.com/chadbyte/clay/commit/1dc792bca8908ba827f25bdcc2311d4aa2e9e094))
+
 # [5.8.0-beta.7](https://github.com/chadbyte/clay/compare/v5.8.0-beta.6...v5.8.0-beta.7) (2026-12-17)
 
 
