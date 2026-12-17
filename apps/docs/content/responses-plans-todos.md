@@ -50,6 +50,8 @@ For a longer comparison, ask for a searchable table. Use **Filter rows** to sear
 
 Ask for a labelled drawing to illustrate a concept. Clay Studio displays simple static SVG shapes and text. Scripts, embedded pages, external images, animations and linked resources are excluded. Ordinary SVG code examples stay readable as code.
 
+An interactive answer can pair a choice with a chart or table. Changing the choice switches between data sets included in the reply. Reopening the conversation restores the initial selection.
+
 ## Plans and todos
 
 Providers can expose plans or todo updates in the conversation. These help explain sequencing and progress. Availability and rendering depend on the runtime.

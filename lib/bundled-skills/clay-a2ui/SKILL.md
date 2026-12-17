@@ -1,6 +1,6 @@
 ---
 name: clay-a2ui
-description: Reference for the Clay interactive answer schema, supported components, local functions and layout options. Basic interactive answers can use the example in the session instructions directly.
+description: Reference for the Clay interactive answer schema, supported components, local functions and chart or table bindings. Basic interactive answers can use the example in the session instructions directly.
 ---
 
 # Interactive exploration in an answer
@@ -17,11 +17,15 @@ Emit one complete `clay-a2ui` fenced JSON object in the assistant answer. No too
 
 ## Contract
 
-The envelope has exactly `title` (up to 120 characters), `summary` (a readable default answer, up to 2,000 characters), and `messages`. Messages contains exactly one official A2UI 1.0 `createSurface` message. Use catalog ID `https://clay.studio/a2ui/exploration/v1`; it is an identifier, never fetched. Supply `surfaceId`, `catalogId`, `dataModel`, `components`. Use a component named `root` as the tree root. IDs use letters, numbers, hyphens or underscores.
+The envelope requires `title` (up to 120 characters), `summary` (a readable default answer, up to 2,000 characters), and `messages`. Messages contains exactly one official A2UI 1.0 `createSurface` message. Use catalog ID `https://clay.studio/a2ui/exploration/v1`; it is an identifier, never fetched. Supply `surfaceId`, `catalogId`, `dataModel`, `components`. Use a component named `root` as the tree root. IDs use letters, numbers, hyphens or underscores.
 
 The response is limited to 100,000 characters, 100 components, 200 entries per array, 16,000 characters per string and 12 levels of component nesting. Components form a tree: each child ID is used once, all children exist, no unreferenced components. Layout children are fixed arrays of IDs; dynamic templates are not supported. Do not supply themes, HTML, scripts, CSS, images, external URLs, events or arbitrary functions.
 
 Use literals or `{"@path":"/absolute/data/path"}` for dynamic values. Data paths use letters, digits, underscores or hyphens per segment. Initialize every input in `dataModel`; ChoicePicker values are arrays, so use `/selection/0` when reading its single selected item. Function calls use `{"@call":"lookup","args":{...}}`. Nested calls and bound arguments are supported; never use JavaScript expressions or string interpolation.
+
+### Optional chart or table
+
+An optional top-level `view` can bind one chart or table below the controls. Use `{"language":"clay-grid","path":"/choice","cases":[{"value":"pilot","spec":{"title":"Pilot","columns":["Teams"],"rows":[[1]]}},{"value":"all","spec":{"title":"All teams","columns":["Teams"],"rows":[[5]]}}]}` alongside title, summary and messages. Use an existing top-level data path bound to a mutually exclusive ChoicePicker (the array path itself), CheckBox or discrete Slider. Supply a distinct exact scalar case for every choice including the default, up to 20 cases. Use one language throughout. For `vega-lite` supply a complete supported chart spec per case. Data must be supplied in the response. No text input binding or code execution.
 
 ### Components
 

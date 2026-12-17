@@ -150,3 +150,22 @@ test('static SVG is rebuilt from shapes only and ordinary svg examples stay as c
     assert.equal(await page.locator('main svg').count(), 0);
   }
 });
+
+test('A2UI controls update a local view and cannot select executable content', async function (t) {
+  var page = await setup(t);
+  var doc = JSON.parse(JSON.stringify(fixture.sample));
+  doc.view = { language: 'clay-grid', path: '/choice', cases: [
+    { value: 'pilot', spec: { title: 'Teams', columns: ['Region'], rows: [['North']] } },
+    { value: 'all', spec: { title: 'Teams', columns: ['Region'], rows: [['North'], ['South']] } }
+  ] };
+  await page.evaluate(function (value) { window.render(value); }, doc);
+  await page.getByRole('cell', { name: 'North' }).waitFor();
+  var requests = [];
+  page.on('request', function (request) { requests.push(request.url()); });
+  await page.frameLocator('iframe').getByText('Everyone', { exact: true }).click();
+  await page.getByRole('cell', { name: 'South' }).waitFor();
+  assert.deepEqual(requests, []);
+  doc.view.language = 'html';
+  var validate = (await import('../lib/a2ui/contract.mjs')).validateResponse;
+  assert.throws(function () { validate(JSON.stringify(doc)); }, /bound view/);
+});
