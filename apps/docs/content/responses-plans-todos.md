@@ -54,17 +54,23 @@ For a longer comparison, ask for a searchable table. Use **Filter rows** to sear
 
 Ask for a labelled drawing to illustrate a concept. Clay Studio displays simple static SVG shapes and text. Scripts, embedded pages, external images, animations and linked resources are excluded. Ordinary SVG code examples stay readable as code.
 
-An interactive answer can pair a choice with a chart or table. Changing the choice switches between data sets included in the reply. Reopening the conversation restores the initial selection.
+Try asking “Show me how changing the coefficients in y = ax² + b affects the curve and the value at a point.” Move a coefficient slider to update the graph and calculation together. Change just the input point and the curve stays in place. An answer can link up to eight sliders or number fields to as many as three previews. If you clear a linked number field or enter a value outside −1,000,000 to 1,000,000, the previews disappear until you enter a valid number. Switch tabs or select a choice to compare examples supplied in the answer.
 
-Ask for a timeline to compare project phases or milestones. Clay sorts events by start date and shows their durations on a shared scale.
+Controls work with data in the reply. Resetting a preview uses the current selection. Reopening the conversation restores the original values.
+
+To compare distributions, ask for a histogram or a box plot. For confidence intervals, supply the lower and upper bounds. You can also explore a heatmap, trace flows in a Sankey diagram, inspect a vector field or compare contour bands with a 3D surface. Open **Flow values** under a Sankey diagram to read each connection and its weight. Use a 3D scatter plot for individual points.
+
+For language work, ask for a sentence tree or put passages and translations side by side. A family tree can show more than one parent per person.
+
+Ask for a timeline to compare project phases or milestones. Clay sorts events by start date and shows their durations on a shared scale. Set **Start date** or **End date** to show events that overlap the range, including both dates. Choose **Reset date filter** to restore all events.
 
 For a dependency diagram, ask for a directed graph in Graphviz DOT syntax, such as `digraph Build { Source -> Tests -> Release; }`. Clay lays out up to 100 nodes and 150 edges with Dagre. Use simple identifiers or quoted names. Attributes, subgraphs and Graphviz layout options are unsupported.
 
 Ask for ASCII art or coloured ANSI output to keep spaces and line breaks intact. Clay displays colours, bold and underlining. Terminal commands and link escape sequences fall back to the source.
 
-GeoJSON replies plot supplied points, routes and polygons without fetching map tiles. Hover over a shape for its name and value. For regional comparisons, give each polygon a numeric `value`. When only some regions have measurements, grey means **No data**. Zero is a measurement and stays blue. The map uses a flat local projection. Split routes at the antimeridian before plotting.
+GeoJSON replies plot supplied points, routes and polygons without fetching map tiles. Use **Map layers** to hide or restore groups. To group your own features, set their `properties.layer` names. You can have up to 12 groups, including ungrouped features. Hover over a shape for its name and value. For regional comparisons, give each polygon a numeric `value`. When only some regions have measurements, grey means **No data**. Zero is a measurement and stays blue. The map uses a flat local projection. Split routes at the antimeridian before plotting.
 
-For a simple 3D arrangement, ask for boxes, spheres or cylinders. Use **Rotate**, **Tilt** and **Zoom** to inspect the scene, then **Reset view** to return to its original angle. The viewer supports up to 24 shapes. It cannot load external models or scripts.
+For a simple 3D arrangement, ask for boxes, spheres, cylinders or triangle meshes. Use **Rotate**, **Tilt** and **Zoom** to inspect the scene, then **Reset view** to return to its original angle. The viewer supports up to 24 shapes and a total of 1,800 mesh triangles. It cannot load external models or scripts.
 
 For a short melody, ask for sheet music in ABC notation. Clay displays one tune with up to 400 notes or rests. Each rest symbol (`z`, `x` or `Z`) counts once towards the limit. Expand the score for easier reading or download the `.abc` source. Playback and custom directives are unavailable.
 
