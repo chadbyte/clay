@@ -48,6 +48,7 @@ test('answer registry preserves unknown source and dispatches once after replay'
     'clay-timeline',
     'dot',
     'ascii-art', 'ansi',
+    'geojson',
   ];
   var registered = await page.evaluate(async function (names) {
     var registry = await import('/modules/answer-renderers.js');
@@ -200,4 +201,32 @@ test('ansi renders supplied data and rejects invalid input', async function (t) 
   assert.equal(await art.locator('span').first().evaluate(function (el) { return el.style.color; }), 'rgb(85, 175, 103)');
   await page.evaluate(function (source) { window.renderFence('ansi', source); }, "\u001b]8;;https://example.org\u0007");
   await page.locator('pre[data-answer="unavailable"]').waitFor();
+});
+
+test('geojson renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('geojson', source); }, "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[174.7,-36.8],[175,-37],[175.4,-36.95]]},\"properties\":{\"name\":\"Route\"}},{\"type\":\"Feature\",\"geometry\":{\"type\":\"Point\",\"coordinates\":[175,-37]},\"properties\":{\"name\":\"Station\"}}]}");
+  await page.getByRole('img', { name: 'GeoJSON map' }).waitFor();
+  assert.equal(await page.locator('main circle title').textContent(), 'Station');
+  assert.equal(await page.locator('main path').count(), 1);
+  await page.evaluate(function (source) { window.renderFence('geojson', source); }, "{\"type\":\"Point\",\"coordinates\":[200,20]}");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
+});
+
+test('missing polygon values are distinct from zero and constant measurements', async function (t) {
+  var page = await setup(t);
+  for (var values of [[0, null, 100], [0, null, 0]]) {
+    await page.evaluate(function (items) {
+      window.renderFence('geojson', JSON.stringify({ type: 'FeatureCollection', features: items.map(function (value, i) {
+        return { type: 'Feature', properties: { value: value }, geometry: { type: 'Polygon',
+          coordinates: [[[i,0],[i+1,0],[i+1,1],[i,1],[i,0]]] } };
+      }) }));
+    }, values);
+    await page.locator('.answer-content small').waitFor();
+    var paths = page.locator('main path');
+    assert.notEqual(await paths.nth(0).getAttribute('fill'), await paths.nth(1).getAttribute('fill'));
+    assert.match(await paths.nth(0).textContent(), /· 0/);
+    assert.match(await paths.nth(1).textContent(), /No data/);
+    assert.match(await page.locator('.answer-content small').textContent(), /No data/);
+  }
 });
