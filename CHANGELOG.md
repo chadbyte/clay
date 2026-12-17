@@ -1,3 +1,58 @@
+# [5.8.0](https://github.com/chadbyte/clay/compare/v5.7.0...v5.8.0) (2026-12-17)
+
+
+### Bug Fixes
+
+* **auth:** restrict PIN-less administrator access to loopback ([#668](https://github.com/chadbyte/clay/issues/668)) ([0ad34dd](https://github.com/chadbyte/clay/commit/0ad34dd963e8c812bdcc6d6a89b7c1ef9d9064a0)), closes [#664](https://github.com/chadbyte/clay/issues/664)
+* **capsules:** honour the daemon host for display frames ([#671](https://github.com/chadbyte/clay/issues/671)) ([371f9f9](https://github.com/chadbyte/clay/commit/371f9f91d017110c90b1d2438fc52938af5c008d)), closes [#661](https://github.com/chadbyte/clay/issues/661)
+* **chat:** record the sender of shared transcript messages ([#667](https://github.com/chadbyte/clay/issues/667)) ([2c39577](https://github.com/chadbyte/clay/commit/2c3957786541f298fdbdbfb4f19e2b52f04430df))
+* **claude:** require opt-in for global settings installation ([#670](https://github.com/chadbyte/clay/issues/670)) ([c060dcc](https://github.com/chadbyte/clay/commit/c060dccd526a1bc12145056705702f7653fb592b)), closes [#663](https://github.com/chadbyte/clay/issues/663)
+* **codex:** release idle threads before worker handoff times out ([#680](https://github.com/chadbyte/clay/issues/680)) ([bffdb41](https://github.com/chadbyte/clay/commit/bffdb41b4322285da8d0482ede1e5a3cff440c74))
+* **composer:** preserve paste in other text fields ([#656](https://github.com/chadbyte/clay/issues/656)) ([a541efe](https://github.com/chadbyte/clay/commit/a541efece0a2bc56fee529fcf130e42c8ef54c3e))
+* **discovery:** resume Claude scans and respect its config directory ([8bd1a3d](https://github.com/chadbyte/clay/commit/8bd1a3dbb393a1d2f5af4582db83b57a4079e899))
+* **permissions:** restrict shared Claude rules to administrators ([#669](https://github.com/chadbyte/clay/issues/669)) ([00f9213](https://github.com/chadbyte/clay/commit/00f9213cf8f00a6b1deacc851a088b99fe0a90e5)), closes [#662](https://github.com/chadbyte/clay/issues/662)
+* **sdk:** refresh vendor dependencies and Codex model fallback ([#681](https://github.com/chadbyte/clay/issues/681)) ([60f7f07](https://github.com/chadbyte/clay/commit/60f7f07c74c0c5be6d2bc1ea1d938938661a34b2))
+* **sessions:** assign an owner to newly adopted sessions ([#654](https://github.com/chadbyte/clay/issues/654)) ([ebbbd6b](https://github.com/chadbyte/clay/commit/ebbbd6bc41205e48c0d55f528e85186990d5290a))
+* **sessions:** clean up imported Claude command titles ([#673](https://github.com/chadbyte/clay/issues/673)) ([e9c693a](https://github.com/chadbyte/clay/commit/e9c693a362545f8bf6c008f41f7dd4b5bd5b108c)), closes [#659](https://github.com/chadbyte/clay/issues/659)
+* **sessions:** keep Stop available across Yoke providers ([#687](https://github.com/chadbyte/clay/issues/687)) ([3ed3657](https://github.com/chadbyte/clay/commit/3ed3657894dc749d83a0221974f49f69d0bf4ea2))
+* **sessions:** read large opening Claude transcript records ([#672](https://github.com/chadbyte/clay/issues/672)) ([440998c](https://github.com/chadbyte/clay/commit/440998c120161d34772c4e827d045a61a2ed90fa)), closes [#660](https://github.com/chadbyte/clay/issues/660)
+* **sidebar:** keep resize drags and folder hover stable ([#685](https://github.com/chadbyte/clay/issues/685)) ([ece1232](https://github.com/chadbyte/clay/commit/ece12327ce1dd63a6e6c0f507a9f2245e90c7a6e))
+* **sidebar:** open the session menu across the full row ([#689](https://github.com/chadbyte/clay/issues/689)) ([1dc792b](https://github.com/chadbyte/clay/commit/1dc792bca8908ba827f25bdcc2311d4aa2e9e094))
+* **sidebar:** truncate long shared session titles ([#657](https://github.com/chadbyte/clay/issues/657)) ([62841fd](https://github.com/chadbyte/clay/commit/62841fd70d4000002652553a1fa86584c6a83acc))
+* **voice:** distinguish key and transcription connection errors ([#688](https://github.com/chadbyte/clay/issues/688)) ([4d16845](https://github.com/chadbyte/clay/commit/4d16845f8ca7c8f985c69a10b7e4f10d3168fad2))
+* **yoke:** check the latest Junie session record before import ([61e740c](https://github.com/chadbyte/clay/commit/61e740c56e69edc4b3f73d833baa6f8a5c88f4d4))
+
+
+### Features
+
+* **chat:** add interactive Three.js shape previews ([5b96b20](https://github.com/chadbyte/clay/commit/5b96b2085a01b2eb2ecc8f79f3fca45b9e32e109))
+* **chat:** add sortable data grids and CSV export ([a57b320](https://github.com/chadbyte/clay/commit/a57b320bc7432e35f1a313a68f8e580df80608e6))
+* **chat:** bind A2UI choices to local charts and tables ([10536f1](https://github.com/chadbyte/clay/commit/10536f17ee0bf75c572b25304346b2a7275f77c8))
+* **chat:** draw small molecules from SMILES notation ([b1ea95b](https://github.com/chadbyte/clay/commit/b1ea95b01a74c25076e46ca2081165b4f78d4bb6))
+* **chat:** engrave short ABC melodies in replies ([d833609](https://github.com/chadbyte/clay/commit/d8336096f679d26662203f3c99fb0be879642ede))
+* **chat:** plot GeoJSON routes and regional values locally ([1ded75d](https://github.com/chadbyte/clay/commit/1ded75db2b929883a8693720de22b1f80803d0df))
+* **chat:** preserve ASCII art and ANSI formatting ([a07a993](https://github.com/chadbyte/clay/commit/a07a993d9513106038712b45f932df0ca3ed835c))
+* **chat:** register answer renderers and guide format selection ([28b3eb4](https://github.com/chadbyte/clay/commit/28b3eb463ab32f9ca951554858025ef051b9fdb7))
+* **chat:** render bounded Vega-Lite charts in answers ([3cc336e](https://github.com/chadbyte/clay/commit/3cc336e516b908f3f12f030ef0a0c8695250f633))
+* **chat:** render directed Graphviz DOT chains with Dagre ([0d80abe](https://github.com/chadbyte/clay/commit/0d80abe136e47fc965e00b6f56cd35081cf95610))
+* **chat:** render static SVG drawings from safe shapes ([a9fe319](https://github.com/chadbyte/clay/commit/a9fe319c0b7609fdb055b8028ae3a3187ced8394))
+* **chat:** render TeX equations in agent replies ([#674](https://github.com/chadbyte/clay/issues/674)) ([ba80fd6](https://github.com/chadbyte/clay/commit/ba80fd648a7599e038de06e7d4a166c00d0ba914))
+* **chat:** show dated milestones and intervals on a timeline ([4272134](https://github.com/chadbyte/clay/commit/427213412f517cbde22ee811737da99bd3f314f8))
+* **files:** preview PDF pages in file viewers ([#676](https://github.com/chadbyte/clay/issues/676)) ([2f495c6](https://github.com/chadbyte/clay/commit/2f495c62a6377ef14b254a6c2a656e5ab19dad5e))
+* **files:** upload files and folders from the file browser ([#675](https://github.com/chadbyte/clay/issues/675)) ([bfe824f](https://github.com/chadbyte/clay/commit/bfe824fa320d8f60d4f8ea84ca6b9c9363a5eaed))
+* **permissions:** clarify YOLO selection and save personal chat defaults ([#686](https://github.com/chadbyte/clay/issues/686)) ([cc324d9](https://github.com/chadbyte/clay/commit/cc324d9f5a3b9d84d3a9ef084fe0f15b94389134))
+* **queue:** send a queued message into the running reply ([#678](https://github.com/chadbyte/clay/issues/678)) ([6c09f97](https://github.com/chadbyte/clay/commit/6c09f97881cccec034db5b70a66a23a0e7b4524a))
+* **sessions:** let owners choose visibility for terminal imports ([#679](https://github.com/chadbyte/clay/issues/679)) ([8f66b11](https://github.com/chadbyte/clay/commit/8f66b11498642a35751b00b19f8ac48501432847))
+* **yoke:** discover external CLI sessions in open projects ([76d3d47](https://github.com/chadbyte/clay/commit/76d3d470f1654894fc985043f381db5811ed1265))
+* **yoke:** discover external CLI sessions in open projects ([#677](https://github.com/chadbyte/clay/issues/677)) ([dcda114](https://github.com/chadbyte/clay/commit/dcda114d32f6de0004739e9f1a37c3cae1edf38d))
+* **yoke:** handle provider-specific task, tool and journal events ([#683](https://github.com/chadbyte/clay/issues/683)) ([bc14182](https://github.com/chadbyte/clay/commit/bc14182d524c1ebb946b2cdc9a6dff300166b01e))
+* **yoke:** report shared session capabilities and native goal changes ([#682](https://github.com/chadbyte/clay/issues/682)) ([c4aebd9](https://github.com/chadbyte/clay/commit/c4aebd9f1e9d72881fd8788fc98cafd100963214))
+
+
+### Performance Improvements
+
+* **browser:** keep shared browser input responsive ([#653](https://github.com/chadbyte/clay/issues/653)) ([ea076e7](https://github.com/chadbyte/clay/commit/ea076e77af17242404be53c95f8ea06987a01642))
+
 # [5.8.0-beta.9](https://github.com/chadbyte/clay/compare/v5.8.0-beta.8...v5.8.0-beta.9) (2026-12-17)
 
 
