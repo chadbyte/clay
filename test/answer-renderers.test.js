@@ -49,6 +49,9 @@ test('answer registry preserves unknown source and dispatches once after replay'
     'dot',
     'ascii-art', 'ansi',
     'geojson',
+    'clay-3d',
+    'abc',
+    'smiles',
   ];
   var registered = await page.evaluate(async function (names) {
     var registry = await import('/modules/answer-renderers.js');
@@ -229,4 +232,61 @@ test('missing polygon values are distinct from zero and constant measurements', 
     assert.match(await paths.nth(1).textContent(), /No data/);
     assert.match(await page.locator('.answer-content small').textContent(), /No data/);
   }
+});
+
+test('three renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('clay-3d', source); }, "{\"title\":\"Spatial layout\",\"objects\":[{\"type\":\"box\",\"size\":[3,0.2,2]},{\"type\":\"cylinder\",\"position\":[-0.8,0.6,0],\"color\":\"#e59a52\"},{\"type\":\"sphere\",\"position\":[0.7,0.6,0],\"color\":\"#40a483\"}]}");
+  var path = page.locator('main svg path').first();
+  await path.waitFor();
+  var before = await path.getAttribute('d');
+  await page.getByRole('slider', { name: 'Rotate' }).press('ArrowRight');
+  assert.notEqual(await path.getAttribute('d'), before);
+  await page.getByText('Reset view').click();
+  assert.equal(await path.getAttribute('d'), before);
+  await page.getByRole('slider', { name: 'Rotate' }).click();
+  assert.equal(await page.locator('.copy-primed').count(), 0);
+  await page.evaluate(function (source) { window.renderFence('clay-3d', source); }, "{\"title\":\"Script\",\"objects\":[{\"type\":\"script\"}]}");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
+});
+
+test('abc renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('abc', source); }, "X:1\nT:Scale study\nM:4/4\nL:1/4\nK:C\nC D E F | G A B c | c B A G | F E D C |]");
+  await page.getByRole('img', { name: 'Scale study' }).waitFor();
+  assert.ok(await page.locator('main svg path').count() > 8);
+  assert.doesNotMatch(await page.locator('main svg').getAttribute('viewBox'), /NaN/);
+  await page.evaluate(function (source) { window.renderFence('abc', source); }, "X:1\n%%begintext\nK:C\nCDEF");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
+});
+
+test('ABC counts visible, invisible and multimeasure rests towards the limit', async function (t) {
+  var page = await setup(t);
+  for (var rest of ['z', 'x', 'Z']) {
+    await page.evaluate(function (value) { window.renderFence('abc', 'X:1\nK:C\n' + value); }, rest);
+    await page.locator('.answer-content svg').waitFor();
+    await page.evaluate(function (value) { window.renderFence('abc', 'X:1\nK:C\nC' + value.repeat(400)); }, rest);
+    await page.locator('pre[data-answer="unavailable"]').waitFor();
+  }
+});
+
+test('SMILES checks ring pairs across branches and permits reuse after closure', async function (t) {
+  var page = await setup(t);
+  for (var text of ['C1CC', 'CC(C1)C', 'C%12CC', 'C11', 'C1C1', 'C12CC12']) {
+    await page.evaluate(function (value) { window.renderFence('smiles', value); }, text);
+    await page.locator('pre[data-answer="unavailable"]').waitFor();
+  }
+  for (var valid of ['C1CC1C1CC1', 'C%12CC%12', 'C1C(CC1)C', '[13CH3]C']) {
+    await page.evaluate(function (value) { window.renderFence('smiles', value); }, valid);
+    await page.getByRole('img', { name: /Molecular structure/ }).waitFor();
+  }
+});
+
+test('smiles renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('smiles', source); }, "CC(=O)Oc1ccccc1C(=O)O");
+  await page.getByRole('img', { name: /Molecular structure/ }).waitFor();
+  assert.ok(await page.locator('main svg line, main svg path').count() > 6);
+  await page.evaluate(function (source) { window.renderFence('smiles', source); }, "CC(=O");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
 });
