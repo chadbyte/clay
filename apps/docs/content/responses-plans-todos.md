@@ -44,6 +44,10 @@ Ask for a chart to compare values or see a trend. Clay Studio supports bar, line
 
 If a preview is unavailable, you can still read the original source. Ask for a simpler chart with inline values and two axes. Remote datasets and custom chart expressions are unsupported.
 
+For a longer comparison, ask for a searchable table. Use **Filter rows** to search visible columns, select a heading to sort, or use **Columns** to hide fields. In ascending order, numbers and numeric text sort together before other values. For example, `"-5"` sorts between `-10` and `-2`.
+
+**Download CSV** includes all matching rows across pages in the current order and only the visible columns. Formula-like text gets a leading apostrophe for spreadsheet safety. Changes reset when you reopen the answer.
+
 ## Plans and todos
 
 Providers can expose plans or todo updates in the conversation. These help explain sequencing and progress. Availability and rendering depend on the runtime.

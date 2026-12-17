@@ -43,6 +43,7 @@ test('answer registry preserves unknown source and dispatches once after replay'
   var formats = [
     'clay-a2ui',
     'vega-lite',
+    'clay-grid',
   ];
   var registered = await page.evaluate(async function (names) {
     var registry = await import('/modules/answer-renderers.js');
@@ -92,4 +93,45 @@ test('charts render signed inline values once and refuse remote or executable sp
     await page.evaluate(function (input) { window.renderFence('vega-lite', JSON.stringify(input.spec), input.kind); }, { spec: chart(), kind: kind });
     assert.equal(await page.locator('pre[data-answer]').count(), 0);
   }
+});
+
+test('grid filters, sorts numerically and exports visible data without active formulas', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function () {
+    window.renderFence('clay-grid', JSON.stringify({ title: 'Items', columns: ['Label', 'Cost'],
+      rows: [['=SUM(1,2)', 12], ['<b>Safe</b>', 2], ['Other', -2]] }));
+  });
+  await page.getByRole('button', { name: 'Cost' }).click();
+  assert.deepEqual(await page.locator('tbody td:nth-child(2)').allTextContents(), ['-2', '2', '12']);
+  assert.equal(await page.locator('td b').count(), 0);
+  await page.getByRole('searchbox').fill('sum');
+  await page.getByText('Columns', { exact: true }).click();
+  await page.getByLabel('Cost', { exact: true }).uncheck();
+  assert.equal(await page.locator('tbody td').count(), 1);
+  var download = page.waitForEvent('download');
+  await page.getByText('Download CSV').click();
+  var csv = require('node:fs').readFileSync(await (await download).path(), 'utf8');
+  assert.equal(csv, '"Label"\r\n"\'=SUM(1,2)"');
+});
+
+test('grid controls leave message copy idle and numeric strings sort with numbers', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function () {
+    navigator.clipboard.writeText = async function () { window.copied = true; };
+    window.renderFence('clay-grid', JSON.stringify({ title: 'Amounts', columns: ['Amount'],
+      rows: [[-10], [-2], ['-5'], ['n/a'], ['1.25'], [1], ['2e1']] }));
+  });
+  await page.getByRole('searchbox').click();
+  await page.getByText('Columns', { exact: true }).click();
+  await page.getByText('Response source', { exact: true }).click();
+  assert.equal(await page.locator('.copy-primed, .copy-done').count(), 0);
+  assert.equal(await page.evaluate(function () { return !!window.copied; }), false);
+  var heading = page.getByRole('button', { name: /Amount/ });
+  var sorted = ['-10', '-5', '-2', '1', '1.25', '2e1', 'n/a'];
+  await heading.click();
+  assert.deepEqual(await page.locator('tbody td').allTextContents(), sorted);
+  await heading.click();
+  assert.deepEqual(await page.locator('tbody td').allTextContents(), sorted.reverse());
+  await page.locator('.msg-assistant').evaluate(function (row) { row.click(); });
+  assert.equal(await page.locator('.copy-primed').count(), 1);
 });
