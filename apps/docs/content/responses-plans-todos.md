@@ -50,6 +50,22 @@ For a longer comparison, ask for a searchable table. Use **Filter rows** to sear
 
 Ask for a labelled drawing to illustrate a concept. Clay Studio displays simple static SVG shapes and text. Scripts, embedded pages, external images, animations and linked resources are excluded. Ordinary SVG code examples stay readable as code.
 
+An interactive answer can pair a choice with a chart or table. Changing the choice switches between data sets included in the reply. Reopening the conversation restores the initial selection.
+
+Ask for a timeline to compare project phases or milestones. Clay sorts events by start date and shows their durations on a shared scale.
+
+For a dependency diagram, ask for a directed graph in Graphviz DOT syntax, such as `digraph Build { Source -> Tests -> Release; }`. Clay lays out up to 100 nodes and 150 edges with Dagre. Use simple identifiers or quoted names. Attributes, subgraphs and Graphviz layout options are unsupported.
+
+Ask for ASCII art or coloured ANSI output to keep spaces and line breaks intact. Clay displays colours, bold and underlining. Terminal commands and link escape sequences fall back to the source.
+
+GeoJSON replies plot supplied points, routes and polygons without fetching map tiles. Hover over a shape for its name and value. For regional comparisons, give each polygon a numeric `value`. When only some regions have measurements, grey means **No data**. Zero is a measurement and stays blue. The map uses a flat local projection. Split routes at the antimeridian before plotting.
+
+For a simple 3D arrangement, ask for boxes, spheres or cylinders. Use **Rotate**, **Tilt** and **Zoom** to inspect the scene, then **Reset view** to return to its original angle. The viewer supports up to 24 shapes. It cannot load external models or scripts.
+
+For a short melody, ask for sheet music in ABC notation. Clay displays one tune with up to 400 notes or rests. Each rest symbol (`z`, `x` or `Z`) counts once towards the limit. Expand the score for easier reading or download the `.abc` source. Playback and custom directives are unavailable.
+
+For a small molecule, ask for a 2D sketch from one SMILES string. Clay previews a single connected structure. If a ring label is missing its partner, Clay shows the source instead. Check that each ring closes, as in `C1CC1`. The preview does not verify chemical validity.
+
 ## Plans and todos
 
 Providers can expose plans or todo updates in the conversation. These help explain sequencing and progress. Availability and rendering depend on the runtime.

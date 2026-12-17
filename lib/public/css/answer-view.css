@@ -26,3 +26,8 @@
 .answer-content label { margin-right: 10px; }
 .answer-actions input { flex: 1; min-width: 90px; }
 .answer-actions span { margin-right: auto; }
+.answer-content ol.answer-timeline { list-style: none; margin: 0; padding: 0 5px; }
+.answer-timeline li { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; margin-bottom: 14px; overflow-wrap: anywhere; }
+.answer-timeline small { margin-left: auto; font-variant-numeric: tabular-nums; }
+.answer-timeline li div { flex: 0 0 100%; position: relative; background: var(--border); height: 6px; border-radius: 3px; }
+.answer-timeline span { display: block; position: absolute; height: 100%; min-width: 6px; background: var(--accent, currentColor); border-radius: 3px; }
