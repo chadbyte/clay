@@ -20,6 +20,14 @@ Sending while an agent is busy can add a pending message rather than starting an
 
 The queued image editor supports previewing, replacing, removing, and adding images. Wait for image reads to finish before saving.
 
+## Send a correction during a reply
+
+While a reply is running, find your message under **Next up** and select **Send now** (the paper plane beside **Edit**). For example, send “Use the staging database” now and leave “Summarise the changes” in the queue. The other messages keep their order. With Muse Code, the next message can start while background work continues.
+
+Claude Code accepts the message through its running input stream. Codex and Muse Code can accept text for the current turn. The button appears only when the running agent can accept the message and the queue is active. A tool already in progress may finish before the agent reads your correction. Use **Stop** if the work needs to stop.
+
+If the agent refuses the message, check **Next up**. It can still go out in the normal order. If Clay Studio cannot confirm delivery, check the conversation before sending again. Clay Studio will not automatically retry an uncertain send.
+
 ## Reorder or remove
 
 Use a pending item's drag handle to reorder it. The handle also supports arrow-key reordering. Ordering changes which pending request is offered first; it cannot rewrite a turn already executing.

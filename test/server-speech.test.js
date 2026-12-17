@@ -44,3 +44,47 @@ test('speech HTTP authenticates, rejects cross-origin writes and isolates person
     });
   } finally { await new Promise(function (resolve) { server.close(resolve); }); fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+test('recorded transcription distinguishes invalid keys, connection failures and interrupted responses', async function () {
+  var root = fs.mkdtempSync(path.join(os.tmpdir(), 'clay-speech-network-'));
+  var api = attachSpeech({ CONFIG_DIR: root, users: { isMultiUser: function () { return false; } },
+    isRequestAuthed: function () { return true; } });
+  var server = http.createServer(function (req, res) { if (!api.handleRequest(req, res, req.url)) { res.writeHead(404); res.end(); } });
+  var originalFetch = global.fetch;
+  await new Promise(function (resolve) { server.listen(0, '127.0.0.1', resolve); });
+  var base = 'http://127.0.0.1:' + server.address().port;
+  try {
+    async function save(key) {
+      var saved = await originalFetch(base + '/api/speech/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: 'openai', key: key, selected: 'openai-transcribe' }) });
+      assert.equal(saved.status, 200);
+    }
+    async function check(status, message) {
+      var wav = Buffer.alloc(44); wav.write('RIFF', 0); wav.write('WAVE', 8);
+      var response = await originalFetch(base + '/api/speech/transcribe', { method: 'POST',
+        headers: { 'x-speech-model': 'openai-transcribe', 'x-speech-language': 'ko-KR' }, body: wav });
+      var result = await response.json();
+      assert.equal(response.status, status);
+      assert.match(result.error, message);
+      assert.doesNotMatch(result.error, /private-fixture|internal host information/);
+    }
+    var attempts = 0;
+    global.fetch = async function () { attempts++; throw new Error('private-fixture-key internal host information'); };
+    await save('private-fixture…');
+    await check(400, /API key contains invalid characters/);
+    assert.equal(attempts, 0);
+    await save('private-fixture-key');
+    await check(502, /could not connect to the transcription provider from the server/);
+    assert.equal(attempts, 1);
+    global.fetch = async function () {
+      return new Response(new ReadableStream({
+        pull: function (controller) { controller.error(new TypeError('internal host information')); }
+      }));
+    };
+    await check(502, /could not read the full response/);
+  } finally {
+    global.fetch = originalFetch; api.destroy();
+    await new Promise(function (resolve) { server.close(resolve); });
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

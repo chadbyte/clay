@@ -44,6 +44,17 @@ test('Claude recovery through production UI, WS, session replay and Stop', { ski
       await page.locator('#fixture-confirm').click();
       await page.waitForFunction(async function() { return !(await window.recoveryFixture.state()).stopping; });
     }
+    await t.test('live dots keep Stop actionable after processing flags are lost', async function() {
+      await fresh();
+      await page.evaluate(function() {
+        window.recoveryFixture.store.set({ processing: false, sessionIsProcessing: false });
+      });
+      await page.locator('#messages .activity-inline .mate-thinking-dots').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('#send-btn.stop').count(), 0);
+      await page.locator('#generation-stop').click();
+      await page.waitForFunction(async function() { return !(await window.recoveryFixture.state()).processing; });
+      await page.locator('#generation-stop').waitFor({ state: 'hidden' });
+    });
     await t.test('accepted silent request visibly stops, retries once, then clears spinner terminally', async function() {
       await fresh();
       await advance();

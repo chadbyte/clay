@@ -34,6 +34,12 @@ function syntheticQuery(options) {
       if (ended) return Promise.resolve({ done: true });
       return new Promise(function (resolve) { waiting = resolve; });
     } }; } };
+  if (process.env.CLAY_FIXTURE_STEER === '1') {
+    handle.getSteerTarget = function () { return ended ? null : 'fixture-turn'; };
+    handle.steerMessage = async function (target, text) {
+      return target === handle.getSteerTarget() && text.indexOf('Queued message 1') >= 0;
+    };
+  }
   syntheticHandles.push(handle);
   return Promise.resolve(handle);
 }
@@ -78,8 +84,10 @@ require('../../lib/updater').fetchLatestVersion = function () { return Promise.r
 require('../../lib/claude-hook-installer').installNotificationHook = function () { return { installed: [], errors: [] }; };
 require('../../lib/claude-hook-installer').installAllowList = function () { return { installed: [], errors: [] }; };
 var users = require('../../lib/users');
-users.saveUsers({ multiUser: true, users: [{ id: 'owner', username: 'pane-owner', role: 'admin', pinHash: 'fixture-only' },
-  { id: 'replacement-owner', username: 'replacement-owner', role: 'member', pinHash: 'fixture-only' }], invites: [] });
+var fixtureAccounts = [{ id: 'owner', username: 'pane-owner', role: 'admin', pinHash: 'fixture-only' },
+  { id: 'replacement-owner', username: 'replacement-owner', role: 'member', pinHash: 'fixture-only' }];
+if (process.env.CLAY_PANE_DISCOVERY === '1') fixtureAccounts.pop();
+users.saveUsers({ multiUser: true, users: fixtureAccounts, invites: [] });
 fs.writeFileSync(path.join(process.env.CLAY_HOME, 'auth-tokens.json'), JSON.stringify({ 'pane-fixture-token': 'owner', 'pane-replacement-token': 'replacement-owner' }));
 var access = { slug: 'reuse', ownerId: 'owner', visibility: 'private', allowedUsers: [] };
 var browserService, browserModule = require('../../lib/project-shared-browser'), attachBrowser = browserModule.attachSharedBrowser;

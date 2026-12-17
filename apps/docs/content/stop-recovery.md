@@ -14,19 +14,27 @@ Closing Browser, Files, or a split pane changes presentation and is not the same
 
 ## Recover a stuck session
 
-If a session stops making progress and new messages only join its queue, check **Force stop session** in that session pane's header. The control stays visible even when the composer has no Stop button. If the vendor cannot confirm force termination, it is disabled with **Force termination is not yet supported for this vendor**. Use ordinary **Stop** for interruption when its control is available.
+If new messages only join the queue, use the power button in the connected session’s header. It works even when the composer shows **Send**. Check the action in the confirmation dialog.
 
-Force stop is available only when the session and every Worker it owns have a supported runtime. An unsupported Worker disables the Driver's all-work action too; no session is partially stopped by that refused action. Starting runtimes and runtimes without a force-termination operation are also unavailable, with an explanation on the control.
+- **Disconnect and stop** pauses the session and Worker queues, requests cancellation and disconnects their current queries from Clay Studio. You can use it even if ordinary Stop has stalled. Claude Code, Codex, Muse Code, Kiro CLI, OpenCode, Kimi, Grok, Copilot, Qwen and Junie support this option. For Codex, cancellation targets the current turn and leaves the shared server running.
+- **Force stop all work** asks each dedicated runtime to terminate and reports whether it exited. Antigravity supports this operation. If your Workers use a mix of both options, choose **Disconnect and stop**. Clay Studio still requests termination for dedicated runtimes that support it.
+- **Stop session** requests interruption and pauses the session queue when a query is starting or the stronger actions are unavailable. It also requests interruption of linked Workers.
 
-When available, a confirmation dialog asks whether to stop the session and all of its Workers. Choose **Cancel** to leave work running, or **Force stop all work** to proceed. Clay Studio pauses their queues, retires their connections and asks each runtime to terminate. It reports whether each runtime's exit was confirmed. A failure or timeout remains unconfirmed; inspect the outcome before continuing.
+Choose **Cancel** to leave work running. If a new turn starts or the Worker list changes while the dialog is open, Clay Studio refuses the old confirmation. Check the current task and open the power button again.
 
-Currently Antigravity supports force termination of its dedicated session process. Claude Code, Codex, Muse Code, Kiro CLI and the generic ACP integrations do not yet support this operation. A confirmed runtime exit does not establish that detached commands, child processes or external requests have stopped.
+After stopping, check the transcript for each outcome. If Codex rejects cancellation, the transcript reports the refusal even when Clay Studio has disconnected the query. A timeout leaves the outcome unknown. A disconnected query can still be running at the provider. Even a confirmed runtime exit leaves detached commands and external requests unconfirmed. Check their results before repeating any action.
+
+If Clay Studio cannot save the queue pause, it still requests cancellation and blocks delivery in memory. Check storage before restarting. If the server cannot write any files, the pause may be lost on restart. Review the pending messages before choosing **Resume queue**.
 
 The pane stays open and conversation history is preserved. **Close pane** is a separate presentation action and does not stop execution. A delivery interrupted before acknowledgement is retained as failed rather than automatically replayed.
 
 ### Codex conversations held by tool recovery
 
-A resumed Codex conversation that uses Clay session tools can show **Tool recovery is waiting for this conversation’s runtime to become safely available**. Your message is kept, not lost, and Stop cancels the wait. If this conversation left its own background terminals running (for example a development server it started earlier), Clay Studio stops those terminals, reports which commands it ended, and then delivers your message; background work belonging to other conversations is never touched. If safety still cannot be verified, for example because another conversation is actively using the shared runtime, the message stays retained with **Tool recovery could not verify that this conversation is safe to resume**. Send it again once the other work finishes.
+When a Split Worker finishes, the Driver may briefly show **Tool recovery is waiting for this conversation’s runtime to become safely available**. Clay Studio waits for Codex to release the previous conversation before passing on the result. Other conversations can keep working. Wait for the Driver to continue automatically, or choose **Stop** to cancel the wait.
+
+The same wait can happen when you send a message to a resumed Codex conversation. If that conversation left background terminals running, Clay Studio stops them and reports which commands it ended. Terminals belonging to other conversations keep running.
+
+If you see **Tool recovery could not verify that this conversation is safe to resume**, Clay Studio kept your message without sending it to Codex. Review the retained messages and send the ones you still need once the conversation is available.
 
 Inspect the transcript and affected files before continuing. Review pending messages, then choose **Resume queue** when they are still appropriate. Send a new message if there is no pending queue to resume.
 

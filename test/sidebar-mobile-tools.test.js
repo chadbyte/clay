@@ -3,6 +3,8 @@ var assert = require("node:assert/strict");
 var path = require("node:path");
 var pathToFileURL = require("node:url").pathToFileURL;
 
+require("./helpers/dom-observer.cjs").installMutationObserver(test);
+
 function Element(tag) {
   this.tagName = tag.toUpperCase();
   this.children = [];
@@ -26,16 +28,16 @@ test("mobile tools render Debates only for Mate workspaces and preserve Mate com
   var priorMarked = global.marked;
   var priorPurify = global.DOMPurify;
   var priorMermaid = global.mermaid;
-  global.document = {
+  var priorFrame = global.requestAnimationFrame;
+  global.document = Object.assign(new EventTarget(), {
     body: body,
     createElement: function (tag) { return new Element(tag); },
     getElementById: function () { return null; },
     querySelector: function () { return null; },
     querySelectorAll: function () { return []; },
-    addEventListener: function () {},
-    removeEventListener: function () {},
-  };
+  });
   global.window = { addEventListener: function () {}, matchMedia: function () { return { matches: false }; } };
+  global.requestAnimationFrame = function (callback) { callback(); return 1; };
   global.marked = { use: function () {}, parse: function (value) { return value; } };
   global.DOMPurify = { sanitize: function (value) { return value; } };
   global.mermaid = { initialize: function () {} };
@@ -77,5 +79,6 @@ test("mobile tools render Debates only for Mate workspaces and preserve Mate com
     global.marked = priorMarked;
     global.DOMPurify = priorPurify;
     global.mermaid = priorMermaid;
+    global.requestAnimationFrame = priorFrame;
   }
 });

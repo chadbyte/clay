@@ -15,7 +15,7 @@ On touch devices, Enter inserts a newline; use the Send button. **Shift+Enter** 
 
 For example: “Fix the empty-state message in the search panel. Change only the existing component and styles. Run the relevant check and show the diff. Do not commit.”
 
-Give corrections as concrete instructions. If work is already running, another message can enter the [queue](/docs/drafts-and-queue); submission does not necessarily interrupt the current tool action.
+If a correction enters the [queue](/docs/drafts-and-queue), choose **Send now** beside it when available. The agent may finish its current tool action before reading the correction.
 
 ## Read the controls
 

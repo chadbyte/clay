@@ -117,3 +117,58 @@ test('SDK incompatible-probe failure durably retains initial and buffered input 
   await tick();
   assert.equal(resumed.calls.filter(function(call) { return call.method === 'turn/start'; }).length, 1, 'retained batch is not replayed');
 });
+
+test('Worker completion waits for delayed Codex unload without stopping an active sibling', async function(t) {
+  var unsubscribed = false;
+  var unloaded = false;
+  var kit = require('./helpers/codex-recovery-delivery.cjs').fixture(t, function(server, method, params) {
+    if (method === 'thread/read') {
+      return Promise.resolve({ thread: { id: params.threadId, status: { type: 'idle' } } });
+    }
+    if (method === 'thread/unsubscribe') {
+      assert.equal(params.threadId, 'saved-thread');
+      if (unsubscribed) return Promise.resolve({ status: 'notSubscribed' });
+      unsubscribed = true;
+      // Codex keeps the thread loaded after accepting unsubscribe. Scale
+      // provider seconds to milliseconds so the test can model its 60s default.
+      var delay = server.options.config.thread_unload_delay_secs;
+      var timer = setTimeout(function() {
+        server.loaded = server.loaded.filter(function(id) { return id !== 'saved-thread'; });
+        unloaded = true;
+      }, (delay === undefined ? 60 : delay) * 20);
+      t.after(function() { clearTimeout(timer); });
+      return Promise.resolve({ status: 'unsubscribed' });
+    }
+  }, { recoveryAdmissionTimeoutMs: 300 });
+  var sibling = await kit.fresh();
+  sibling.pushMessage('Keep working');
+  await tick();
+  var shared = kit.servers[0];
+  shared.loaded.push('saved-thread');
+  kit.complete();
+  await until(function() { return unsubscribed; });
+  assert.equal(kit.servers.length, 1);
+  await until(function() { return kit.record().deliveryState === 'accepted' || kit.record().deliveryAttemptCount > 1; });
+  assert.equal(kit.record().deliveryAttemptCount, 1);
+  assert.equal(unloaded, true);
+  assert.deepEqual(shared.loaded, ['thread-1']);
+  assert.equal(shared.stopped, 0);
+  assert.equal(shared.calls.some(function(call) { return call.method === 'turn/interrupt'; }), false);
+  assert.equal(kit.driver.history.filter(function(entry) { return entry.partnerResult; }).length, 1);
+  var resumed = kit.servers[1];
+  await until(function() { return resumed.calls.some(function(call) { return call.method === 'turn/start'; }); });
+  var starts = resumed.calls.filter(function(call) { return call.method === 'turn/start'; });
+  assert.equal(starts.length, 1);
+  assert.equal(starts[0].params.threadId, 'saved-thread');
+  assert.match(starts[0].params.input[0].text, /Verified Worker evidence/);
+  resumed.complete('saved-thread');
+});
+
+test('shared unload default respects explicit adapter settings and excludes isolated recovery', async function(t) {
+  var kit = helpers.fixture(t);
+  await kit.adapter.init({ adapterOptions: { CODEX: { config: { thread_unload_delay_secs: 0 } } } });
+  assert.equal(kit.servers[0].options.config.thread_unload_delay_secs, 0);
+  var recovered = await kit.recover();
+  assert.equal(kit.servers[1].options.config.thread_unload_delay_secs, undefined);
+  recovered.close();
+});

@@ -41,6 +41,12 @@ Allow microphone access when the browser asks. Speak, stop, then review the text
 
 If recording cannot start, check HTTPS, browser microphone permissions, input device, and the selected transcription model. Finish or discard recording before transferring a conversation between presentations.
 
+If transcription fails after recording, use the message to decide what to check.
+
+- **Invalid characters in the API key**. Open **Settings → Personal → AI providers → API connections**, choose **Manage** and paste the full key again. A shortened key copied from a masked display can contain an ellipsis.
+- **Cannot connect to the provider**. Check internet access from the machine running the Clay Studio server. Its connection can differ from your browser’s.
+- **Could not read the full response**. The provider responded, but Clay Studio could not read the result. Try again. If this keeps happening, check the provider’s service status.
+
 ## Use slash commands
 
 Type **/** to see the commands supplied for the current session. Use Up/Down to choose an entry and Tab or Enter to select it. Escape closes the menu. The offered commands can change with provider, skills, and runtime state.

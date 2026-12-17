@@ -57,9 +57,11 @@ test("MCP AskUserQuestion answer continues canonically without a duplicate Home 
   var f = fixture();
   var input = { questions: [{ question: "Outcome?", options: [{ label: "Decision" }, { label: "Trade-offs" }] }] };
   var session = { localId: 2, history: [{ type: "tool_executing", id: "ask-mcp", name: "AskUserQuestion", input: input }], pendingAskUser: { "ask-mcp": { mode: "mcp", input: input } }, isProcessing: true };
-  assert.equal(f.sessions.respondToAskUser(session, { toolId: "ask-mcp", answers: { 0: "Decision" } }), true);
+  assert.equal(f.sessions.respondToAskUser(session, { toolId: "ask-mcp", answers: { 0: "Decision" }, from: "alice" }, { _clayUser: { id: "bob", displayName: "Bob" } }), true);
   var injected = session.history.filter(function (event) { return event.type === "user_message"; });
   assert.equal(injected.length, 1);
+  assert.equal(injected[0].from, "bob");
+  assert.equal(injected[0].fromName, "Bob");
   assert.equal(injected[0].askUserAnswer, true);
   var home = historyToHomeChat(session.history, true);
   assert.equal(home.length, 1);

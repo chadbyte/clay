@@ -202,13 +202,14 @@ test("forks inherit their source visibility instead of reading the project defau
 
 
 test("production local forks inherit each source visibility and reject a revoked source before creation", async function () {
-  var created = [], revoked = false;
+  var created = [], revoked = false, sessions = new Map();
   var actions = require("../lib/project-session-history-actions").attachSessionHistoryActions({
-    sm: { createSessionRaw: function (options) { var session = Object.assign({ localId: created.length + 1 }, options); created.push(session); return session; }, saveSessionFile: function () { return true; }, broadcastSessionList: function () {} },
+    sm: { sessions: sessions, createSessionRaw: function (options) { var session = Object.assign({ localId: created.length + 1 }, options); created.push(session); return session; }, saveSessionFile: function () { return true; }, broadcastSessionList: function () {} },
     sdk: { forkSession: async function () { return { useLocalHistory: true, sessionId: "fixture-fork" }; } },
   });
   for (var mode of ["shared", "private"]) {
-    var original = { ownerId: "owner", vendor: "codex", sessionVisibility: mode, history: [{ type: "user_message", text: "Retained" }], messageUUIDs: [] };
+    var original = { localId: 42, ownerId: "owner", vendor: "codex", sessionVisibility: mode, history: [{ type: "user_message", text: "Retained" }], messageUUIDs: [] };
+    sessions.set(original.localId, original);
     var forked = await actions.fork(original, "fixture-uuid", null, function () { if (revoked) throw new Error("Source access revoked"); });
     assert.equal(forked.sessionVisibility, mode);
     assert.equal(forked.ownerId, "owner");
@@ -218,4 +219,41 @@ test("production local forks inherit each source visibility and reject a revoked
     assert.equal(created.length, mode === "shared" ? 1 : 2);
     revoked = false;
   }
+});
+
+test("import settings require a permitted owner, exact parent and valid policy", function () {
+  var actor = { id: "owner", canSet: true }, result, changes = [];
+  var project = { ownerId: actor.id };
+  var ctx = {
+    slug: "alpha", usersModule: users(actor), getProjectAccess: function () { return project; },
+    sendTo: function (ws, msg) { result = msg; },
+    opts: { onSetImportedSessionVisibility: function (slug, value) {
+      changes.push([slug, value]);
+      return { ok: true, visibility: value };
+    } },
+  };
+  function change(value) {
+    visibility.handleDefaultChange(ctx, { _clayUser: actor }, {
+      type: "set_imported_session_visibility", slug: "alpha", visibility: value, requestId: "import",
+    });
+    assert.equal(result.requestId, "import");
+    return result.ok;
+  }
+  assert.equal(change("shared"), false);
+  actor.canSet = false;
+  assert.equal(change("inherit"), false);
+  actor.canSet = true;
+  ctx.osUsers = true;
+  assert.equal(change("inherit"), false);
+  ctx.osUsers = false;
+  ctx.isMate = true;
+  assert.equal(change("inherit"), false);
+  ctx.isMate = false;
+  project.isWorktree = true;
+  assert.equal(change("inherit"), false);
+  project.isWorktree = false;
+  assert.equal(change("inherit"), true);
+  assert.deepEqual(changes, [["alpha", "inherit"]]);
+  ctx.opts.onSetImportedSessionVisibility = function () { throw new Error("disk failure"); };
+  assert.equal(change("private"), false);
 });

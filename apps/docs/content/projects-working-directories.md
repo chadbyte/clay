@@ -20,6 +20,8 @@ For example: “Work in the current project directory and change only the docume
 
 Open **Project Settings** from the project header menu, or choose the **Project** scope in Settings. The sidebar lists your available projects together. Select a row to view its **General**, **Access**, and **Environment** sections on one page. Selecting a settings target keeps your current workspace open.
 
+In **General**, use **Permissions for new chats** to choose your own default for this project. Turn on the question about future chats to see the [YOLO choice](/docs/permissions) again after selecting **Don't ask me again**. If Project Settings is unavailable, choose **My chat permissions** from the project menu.
+
 Worktrees stay hidden until you use **Expand [project] worktrees** beside their parent. They appear one level below it. Selecting a worktree opens that exact directory's settings; collapsing the group leaves your selection intact. Search helps find projects and worktrees in longer lists; matching children still require expansion.
 
 The Access section shows inherited parent access for a worktree and offers **Manage parent access**. Parent access covers all existing and future worktrees. An administrator who lacks private project access sees administrative metadata and any available ownership recovery controls, without the project's folder or environment values.

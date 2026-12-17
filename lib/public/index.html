@@ -175,12 +175,14 @@ body { background: transparent; color: inherit; }
           <div class="fb-titlebar">
             <button id="file-panel-refresh" type="button" title="Refresh file tree"><i data-lucide="refresh-cw"></i></button>
             <span class="fb-titlebar-title">File Browser</span>
+            <button id="file-panel-upload" type="button" aria-label="Upload to project root" title="Upload to project root" aria-haspopup="menu"><i data-lucide="upload"></i></button>
             <button id="file-panel-close" type="button" title="Close file browser"><i data-lucide="x"></i></button>
           </div>
           <div class="fb-search-bar">
             <i data-lucide="search" class="fb-search-icon"></i>
             <input id="fb-search-input" type="text" placeholder="Search files..." autocomplete="off" spellcheck="false" />
           </div>
+          <div id="file-upload-status" role="status" class="hidden"></div>
           <div id="file-tree"></div>
           <div class="fb-kb-hint">
             <kbd>&#8593;&#8595;</kbd><span>nav</span>
@@ -704,6 +706,19 @@ body { background: transparent; color: inherit; }
               </div>
             </div>
             <div id="ps-emoji-picker-anchor"></div>
+            <div class="settings-card" id="ps-chat-permissions" hidden>
+              <div class="settings-field">
+                <label class="settings-label" for="ps-chat-mode">Permissions for new chats</label>
+                <p class="settings-hint">Only your new chats in this project are affected. YOLO can run commands and change files without asking.</p>
+                <select class="ps-select" id="ps-chat-mode" disabled>
+                  <option value="inherit">Follow project and server defaults</option>
+                  <option value="default">Ask</option>
+                  <option value="bypassPermissions">YOLO</option>
+                </select>
+                <label class="ps-yolo-ask"><input type="checkbox" checked disabled> Ask whether to use YOLO for future chats when I select it</label>
+                <span role="status" class="settings-hint"></span>
+              </div>
+            </div>
             <div class="ps-project-location"><h3>Project folder</h3><p id="ps-project-path" class="ps-project-path"></p><p class="settings-hint">The working directory for this project.</p></div>
           </section>
           <section class="ps-section" data-section="access"><h2>Access</h2><p class="ps-section-desc" id="ps-access-note"></p><div id="ps-access-management"></div><div class="settings-card">
@@ -715,6 +730,14 @@ body { background: transparent; color: inherit; }
                 <select class="ps-select" id="ps-session-visibility-default">
                   <option value="private">Private</option>
                   <option value="shared">Shared with project members</option>
+                </select>
+              </div>
+              <div class="settings-field" id="ps-import-visibility-field" style="display:none">
+                <label class="settings-label" for="ps-import-visibility">Imported session visibility</label>
+                <div class="settings-hint" id="ps-import-visibility-hint">Follow project default can share terminal conversations with project members when first imported, even if they started earlier. Existing Clay sessions stay unchanged.</div>
+                <select class="ps-select" id="ps-import-visibility" aria-describedby="ps-import-visibility-hint">
+                  <option value="private">Private</option>
+                  <option value="inherit">Follow project default</option>
                 </select>
               </div>
           </div></section>
@@ -967,7 +990,7 @@ body { background: transparent; color: inherit; }
           <div class="settings-card">
             <div class="settings-card-body">
               <div class="settings-label">Auto-approved commands</div>
-              <div class="settings-hint">Extra patterns Clay should pre-approve in your <code>~/.claude/settings.json</code> so TUI sessions don't prompt for them. One per line. Examples: <code>Bash(npm test:*)</code>, <code>Read</code>, <code>mcp__myserver__*</code>. Clay's safe defaults (read-only tools, common git/ls/grep) are always applied on top and shown below for reference.</div>
+              <div class="settings-hint">The server operator must enable global Claude Code settings first. Saving adds these rules and the managed defaults to <code>~/.claude/settings.json</code> for the runtime account, including outside Clay Studio. Enter one rule per line.</div>
               <textarea id="us-claude-allow-list" rows="6" spellcheck="false" placeholder="Bash(npm test:*)&#10;Bash(make:*)"></textarea>
               <div class="settings-allow-actions">
                 <button type="button" id="us-claude-allow-save" class="settings-action">Save</button>

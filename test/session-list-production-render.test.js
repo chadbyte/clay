@@ -29,6 +29,23 @@ test('production desktop and mobile session render survives presence, Mate creat
   assert.deepEqual(pageErrors, []);
 
   var desktopRow = page.locator('#session-list .session-item').first();
+  async function checkLinkedRowMenu(row) {
+    var slot = row.locator('.session-work-links-slot');
+    var bounds = await slot.boundingBox();
+    var badge = slot.locator('.session-github-link').first();
+    var link = await badge.boundingBox();
+    var menu = page.locator('.session-ctx-menu');
+    assert.ok(bounds.x + bounds.width - 3 > link.x + link.width, 'fixture needs space beside the badge');
+    await page.mouse.click(bounds.x + bounds.width - 3, bounds.y + bounds.height / 2, { button: 'right' });
+    assert.equal(await menu.isVisible(), true, 'right-click beside a work link opens the session menu');
+    await page.keyboard.press('Escape');
+    assert.equal(await menu.count(), 0);
+    await badge.click({ button: 'right' });
+    assert.equal(await menu.isVisible(), true, 'right-click on a work link opens the session menu');
+    await page.keyboard.press('Escape');
+  }
+  await checkLinkedRowMenu(desktopRow);
+  await checkLinkedRowMenu(page.locator('#mobile-host .mobile-session-item[data-session-id="701"]'));
   var geometry = await desktopRow.evaluate(function (row) {
     var title = row.querySelector('.session-item-text');
     var trailing = row.querySelector('.session-row-trailing');
@@ -213,4 +230,23 @@ test('production desktop and mobile session render survives presence, Mate creat
   await page.evaluate(function () { window.__renderWorkerScenario(false, 703); });
   assert.equal(await page.locator('#session-list .session-item[data-session-id="704"]').evaluate(function (row) { return row.classList.contains('active'); }), false, 'parent stayed active after all Workers became idle');
   assert.equal(await page.locator('#session-list .session-item[data-session-id="704"] .session-processing').count(), 0, 'stale Worker processing remained on parent');
+
+  await page.evaluate(async function () {
+    var sidebar = await import('/modules/sidebar-sessions.js');
+    var links = [1, 2].map(function (number) {
+      return { url: 'https://github.com/example/demo/pull/' + number, repository: 'example/demo', kind: 'pr', number: number, state: 'open' };
+    });
+    sidebar.renderSessionList([{ id: 707, title: 'Linked changes', vendor: 'codex', sessionRole: 'driver', lastActivity: Date.now(), githubLinks: links }]);
+  });
+  var linkedRow = page.locator('#session-list .session-item[data-session-id="707"]');
+  var more = linkedRow.locator('.github-work-more');
+  await more.click();
+  assert.equal(await page.locator('#github-work-popover:popover-open').count(), 1);
+  await more.click({ button: 'right' });
+  assert.equal(await page.locator('#github-work-popover').count(), 0);
+  assert.equal(await more.getAttribute('aria-expanded'), 'false');
+  await page.locator('.session-ctx-menu').getByRole('menuitem', { name: 'Rename' }).click();
+  assert.equal(await linkedRow.locator('.session-rename-input').inputValue(), 'Linked changes');
+  await page.keyboard.press('Escape');
+  assert.deepEqual(pageErrors, []);
 });

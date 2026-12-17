@@ -16,9 +16,22 @@ These controls do not apply to Mate conversations. If the menu is absent, check 
 
 The recipient also needs [project access](/docs/project-sharing). A copied session link does not grant that access. Project ownership transfer does not transfer ownership of private conversations.
 
+In a shared transcript, chat messages, question answers shown as messages, and plan feedback carry the account that submitted them. Entries without a recorded sender display **Unknown sender**. A scheduled run’s opening prompt displays **Scheduled task**.
+
 ## Choose defaults for new sessions
 
 Open the project's header menu, then **Project Settings → Access → New session visibility**. The owner can choose **Private** or **Shared with project members**. The setting governs new ordinary sessions; it does not change existing conversations. Worktrees inherit the default from their parent project.
+
+## Choose who sees imported terminal conversations
+
+In **Project Settings → Access**, the project owner can set **Imported session visibility** on account servers without OS user mapping. Worktrees inherit the parent project's choice.
+
+- **Private** keeps newly imported conversations private, even when new Clay sessions are shared. This is the default.
+- **Follow project default** uses **New session visibility** when Clay first imports a conversation. If that setting is **Shared with project members**, members can read imported history, including messages written before you enabled this option.
+
+When Clay Studio starts, it skips Claude transcripts marked private or belonging to another project. Older transcripts without enough information to confirm their origin stay private.
+
+The setting applies across [supported terminal providers](/docs/terminal). It does not enable discovery, change existing Clay conversations or share a conversation without a confirmed project owner. To share just one conversation, keep **Private** and use **Make Shared** on that session.
 
 ## Bring private work into a shared task
 

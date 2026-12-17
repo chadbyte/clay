@@ -600,6 +600,15 @@ function toClayStudioUrl(ip, port, protocol) {
   return protocol + "://" + dashed + ".d.clay.studio:" + port;
 }
 
+function needsLocalSetup() {
+  return !!require("../lib/users").getSoloNoPinUser();
+}
+
+function printServerAddress(config, url) {
+  if (needsLocalSetup()) console.log("  " + require("../lib/cli-local-setup").setupMessage(config));
+  else console.log("  " + sym.done + "  " + url);
+}
+
 function ensureCerts(ip) {
   // --builtin-cert: skip mkcert entirely, go straight to builtin
   if (forceBuiltin) {
@@ -1538,7 +1547,7 @@ async function forkDaemon(mode, keepAwake, extraProjects, addCwd, wantOsUsers) {
       ? toClayStudioUrl(ip, config.port, protocol)
       : protocol + "://" + ip + ":" + config.port;
     console.log("  " + sym.done + "  Daemon started (PID " + config.pid + ")");
-    console.log("  " + sym.done + "  " + url);
+    printServerAddress(config, url);
     if (config.builtinCert) console.log("  " + sym.done + "  d.clay.studio provides HTTPS certificates only. Your traffic never leaves your network.");
     if (config.mkcertDetected) console.log("  " + sym.warn + "  Clay now ships with a builtin HTTPS certificate. To use it, pass --builtin-cert or uninstall mkcert.");
     if (_pendingSetupCode) {
@@ -1868,9 +1877,11 @@ function showMainMenu(config, ip, setupCode) {
     printLogo();
     log("");
 
+    var setup = needsLocalSetup() ? require("../lib/cli-local-setup") : null;
     function afterQr() {
+      if (setup) log("  " + setup.setupMessage(config));
       // Status line
-      log("  " + a.dim + "clay" + a.reset + " " + a.dim + "v" + currentVersion + a.reset + a.dim + " — " + url + a.reset);
+      log("  " + a.dim + "clay" + a.reset + " " + a.dim + "v" + currentVersion + a.reset + (setup ? "" : a.dim + " — " + url + a.reset));
       if (config.builtinCert) log("  " + a.dim + "d.clay.studio provides HTTPS certificates only. Your traffic never leaves your network." + a.reset);
       var parts = [];
       parts.push(a.bold + projs.length + a.reset + a.dim + (projs.length === 1 ? " project" : " projects"));
@@ -1880,7 +1891,7 @@ function showMainMenu(config, ip, setupCode) {
       }
       log("  " + a.dim + parts.join(a.reset + a.dim + " · ") + a.reset);
       log("  " + a.dim + "~/.clay → " + path.join(REAL_HOME, ".clay") + a.reset);
-      log("  Press " + a.bold + "o" + a.reset + " to open in browser");
+      if (!setup || setup.setupAddress(config)) log("  Press " + a.bold + "o" + a.reset + " to open in browser");
       log("");
 
       if (config.mkcertDetected) {
@@ -1893,7 +1904,9 @@ function showMainMenu(config, ip, setupCode) {
       showMenuItems();
     }
 
-    if (ip !== "localhost") {
+    if (setup) {
+      afterQr();
+    } else if (ip !== "localhost") {
       qrcode.generate(url, { small: !isBasicTerm }, function (code) {
         var lines = code.split("\n").map(function (l) { return "  " + l; }).join("\n");
         console.log(lines);
@@ -1956,7 +1969,8 @@ function showMainMenu(config, ip, setupCode) {
         ],
         keys: [
           { key: "o", onKey: function () {
-            openUrl(url);
+            var destination = needsLocalSetup() ? require("../lib/cli-local-setup").setupAddress(config) : url;
+            if (destination) openUrl(destination);
             showMainMenu(config, ip);
           }},
           { key: "s", onKey: function () {
@@ -2564,7 +2578,7 @@ var currentVersion = require("../package.json").version;
         ? toClayStudioUrl(ip, config.port, protocol)
         : protocol + "://" + ip + ":" + config.port;
       console.log("  " + sym.done + "  Daemon already running (PID " + config.pid + ")");
-      console.log("  " + sym.done + "  " + url);
+      printServerAddress(config, url);
       if (config.builtinCert) console.log("  " + sym.done + "  d.clay.studio provides HTTPS certificates only. Your traffic never leaves your network.");
       process.exit(0);
       return;
@@ -2669,7 +2683,7 @@ var currentVersion = require("../package.json").version;
       }
 
       if (savedConfig && savedConfig.port) port = savedConfig.port;
-      if (savedConfig && savedConfig.host) host = savedConfig.host;
+      if (!host && savedConfig && savedConfig.host) host = savedConfig.host;
       if (savedConfig && savedConfig.dangerouslySkipPermissions) dangerouslySkipPermissions = true;
 
       if (autoYes) {

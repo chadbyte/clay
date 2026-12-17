@@ -577,3 +577,20 @@ test('force retirement finishes a hung delivery claim without replaying it and p
     assert.equal(f.queue.consumeOne(f.session, function () { throw new Error('must not replay'); }), null);
   } finally { fs.rmSync(f.dir, { recursive: true, force: true }); }
 });
+
+test("failed pause persistence blocks drain across reload until explicit resume", function () {
+  var f = fixture(), actor = { id: "user-a" };
+  var options = { filePath: f.queue.filePath, slug: "project-a" };
+  f.queue.admit(f.session, { text: "hold this" }, actor);
+  var queue = createPendingMessageQueue(Object.assign({}, options, { persist: function () { throw new Error("disk full"); } }));
+  f.session.isProcessing = false;
+  assert.equal(queue.pause(f.session, actor), false);
+  assert.equal(queue.pause(f.session, actor), false);
+  assert.equal(queue.consumeOne(f.session, assert.fail), null);
+  assert.equal(queue.resume(f.session, actor, queue.getRevision(), f.session.localId).ok, false);
+  var restored = createPendingMessageQueue(options);
+  assert.equal(restored.isPaused(f.session), true);
+  assert.equal(restored.consumeOne(f.session, assert.fail), null);
+  assert.equal(restored.resume(f.session, actor, restored.getRevision(), f.session.localId).ok, true);
+  assert.equal(createPendingMessageQueue(options).isPaused(f.session), false);
+});

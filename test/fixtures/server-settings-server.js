@@ -36,6 +36,7 @@ if (!solo) fs.writeFileSync(path.join(fixtureHome, "users.json"), JSON.stringify
   ], invites: [],
 }));
 if (!solo && process.argv.includes('--personal-drafts')) {
+  process.env.CLAY_INSTALL_CLAUDE_SETTINGS = '1';
   var seeded = JSON.parse(fs.readFileSync(path.join(fixtureHome, 'users.json'), 'utf8'));
   seeded.users[0].profile = {name:'Alex Fixture',lang:'en-US',avatarStyle:'imprint',avatarSeed:'settings-fixture'};
   seeded.users[0].terminalFont = {family:'ui-monospace, monospace',size:16};
@@ -80,6 +81,13 @@ var relay = require("../../lib/server").createServer({
   onSetProjectEnv: function (slug, value) { var values = Object.assign({}, config.projectEnv || {}); values[slug] = value; return saveSetting('projectEnv', values); },
   onSetProjectTitle: function (slug, title) { var values = Object.assign({}, config.projectTitles || {}); values[slug] = title; return saveSetting('projectTitles', values); },
   onSetProjectIcon: function (slug, icon) { var values = Object.assign({}, config.projectIcons || {}); values[slug] = icon; saveSetting('projectIcons', values); return { ok: true }; },
+  onSetImportedSessionVisibility: function (slug, value) {
+    var values = Object.assign({}, config.importVisibility || {});
+    values[slug] = value;
+    saveSetting('importVisibility', values);
+    relay.broadcastAll({ type: 'projects_updated' });
+    return { ok: true, visibility: value };
+  },
   onSetProjectSessionVisibilityDefault: function (slug, value) { var values = Object.assign({}, config.projectSessionVisibility || {}); values[slug] = value; saveSetting('projectSessionVisibility', values); return { ok: true, visibility: value }; },
   onGetSharedEnv: function () { return { envrc: config.sharedEnv }; },
   onSetSharedEnv: function (value) { return saveSetting('sharedEnv', value); },
@@ -95,7 +103,7 @@ var relay = require("../../lib/server").createServer({
     if (treeFixture && slug === 'orphan') return require('../../lib/daemon-project-access').getProjectAccess(config, slug, false);
     if (slug.startsWith('sample--')) return { slug: slug, isWorktree: true, parentSlug: 'sample', visibility: 'private', ownerId: 'admin', allowedUsers: ['member'], parentAllowedUsers: ['member'], worktreeAllowedUsers: [] };
     if (slug === "private-admin") return { slug: slug, visibility: "private", ownerId: "admin", allowedUsers: [] };
-    return Object.assign({ slug: slug, visibility: slug === "public-sample" ? "public" : "private", ownerId: "admin", allowedUsers: ["member"] }, (config.projectAccess || {})[slug]);
+    return Object.assign({ slug: slug, sessionVisibilityDefault: (config.projectSessionVisibility || {})[slug], importedSessionVisibility: (config.importVisibility || {})[slug], visibility: slug === "public-sample" ? "public" : "private", ownerId: "admin", allowedUsers: ["member"] }, (config.projectAccess || {})[slug]);
   },
   onGetAllowedOrigins: function () { return config.allowedOrigins; },
   onSetAllowedOrigins: function (values) { saveAllowedOrigins(config, values, configModule.saveConfig); },
@@ -106,10 +114,7 @@ relay.server.removeAllListeners('request');
 relay.server.on('request', function (req, res) {
   if (githubTransport && githubTransport.handle(req,res)) return;
   if (integrationTransports && integrationTransports.handle(req,res)) return;
-  if (process.argv.includes('--built-settings') && /^\/p\/[^/]+\/app\.js(?:\?|$)/.test(req.url)) {
-    var manifest = JSON.parse(fs.readFileSync(path.join(__dirname,'../../lib/public/pane-assets/manifest.json'),'utf8'));
-    res.setHeader('Content-Type','text/javascript');res.end('import "./' + manifest.js + '";');return;
-  }
+  if (settingsBundle && serveSettingsBundle(req, res)) return;
   if (req.url === '/__fixture/verify-mapping') { mappingVerified = true; res.end('ok'); return; }
   if (req.url === '/__fixture/login-browser-failure') {fixtureLoginBrowserFailure=true;res.end('ok');return;}
   if (req.url === '/__fixture/login-success') {fixtureTerminals.forEach(function(terminal){if(!terminal.opts.providerInstall && terminal.opts.onData)terminal.opts.onData('Successfully logged in');});res.end('ok');return;}
@@ -175,8 +180,32 @@ process.on("message", function (message) {
   }
 });
 process.on("SIGTERM", close);
-relay.server.listen(0, "127.0.0.1", function () {
-  var port = relay.server.address().port;
-  if (process.send) process.send({ port: port });
-  else console.log("Settings fixture: http://127.0.0.1:" + port);
-});
+// A clean CI checkout has no prepacked chunks. Build in this fixture's
+// temporary home so parallel source tests never see a different entry point.
+var settingsBundle;
+var publicRoot = path.join(fixtureHome, 'public');
+function serveSettingsBundle(req, res) {
+  var match = /^\/p\/[^/]+\/(app\.js|pane-assets\/[^/?]+\.js)(?:\?|$)/.exec(req.url);
+  if (!match) return false;
+  var name = match[1];
+  if (name !== 'app.js' && !Object.hasOwn(settingsBundle.outputs, name)) return false;
+  res.setHeader('Content-Type', 'text/javascript');
+  if (name === 'app.js') res.end('import "./' + settingsBundle.js + '";');
+  else res.end(fs.readFileSync(path.join(publicRoot, name)));
+  return true;
+}
+async function listen() {
+  if (process.argv.includes('--built-settings')) {
+    var source = path.resolve(__dirname, '../../lib/public');
+    fs.cpSync(source, publicRoot, { recursive: true, filter: function (file) {
+      return file !== path.join(source, 'pane-assets');
+    } });
+    settingsBundle = await require('../../scripts/build-pane-assets').buildPaneAssets(publicRoot);
+  }
+  relay.server.listen(0, "127.0.0.1", function () {
+    var port = relay.server.address().port;
+    if (process.send) process.send({ port: port });
+    else console.log("Settings fixture: http://127.0.0.1:" + port);
+  });
+}
+listen().catch(function (error) { console.error(error); process.exit(1); });

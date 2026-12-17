@@ -29,27 +29,32 @@ test('earlier history remains usable across pending activation and same-document
     return pending;
   });
   assert.equal(blocked, false, 'a blocked activation must not latch pagination as loading');
-  await frame.evaluate(async function () {
+  var requestId = await frame.evaluate(async function () {
     var store = (await import('/p/reuse/modules/store.js')).store;
     window.historyOriginalDocument = document;
     store.set({ loadingMore: true });
-    window.frameElement.clayPane.activate(store.get('activeSessionId'), true);
+    if (!window.frameElement.clayPane.activate(store.get('activeSessionId'), true)) throw new Error('Reactivation refused');
+    return store.get('panePendingBinding').requestId;
   });
-  await frame.waitForFunction(async function () {
-    var store = (await import('/p/reuse/modules/store.js')).store;
-    return store.get('paneReady') && !store.get('panePendingBinding');
-  });
-  assert.equal(await frame.evaluate(async function () { return (await import('/p/reuse/modules/store.js')).store.get('loadingMore'); }), false);
+  // Poll synchronously. A Promise from an async predicate is itself truthy.
+  var storeHandle = await frame.evaluateHandle(async function () { return (await import('/p/reuse/modules/store.js')).store; });
+  await frame.waitForFunction(function (input) {
+    var store = input.store;
+    return store.get('paneReady') && !store.get('panePendingBinding') &&
+      store.get('paneCommittedBinding')?.requestId === input.requestId && !store.get('replayingHistory') &&
+      store.get('historyFrom') > 0 && document.querySelector('#messages .history-sentinel') !== null;
+  }, { store: storeHandle, requestId: requestId });
+  assert.equal(await storeHandle.evaluate(function (store) { return store.get('loadingMore'); }), false);
   for (var pageIndex = 0; pageIndex < 8; pageIndex++) {
-    var from = await frame.evaluate(async function () { return (await import('/p/reuse/modules/store.js')).store.get('historyFrom'); });
+    var from = await storeHandle.evaluate(function (store) { return store.get('historyFrom'); });
     if (!from) break;
     await frame.locator('#messages').evaluate(function (messages) { messages.scrollTop = 0; });
-    await frame.waitForFunction(async function (before) {
-      var store = (await import('/p/reuse/modules/store.js')).store;
-      return store.get('historyFrom') < before && !store.get('loadingMore');
-    }, from);
+    await frame.waitForFunction(function (input) {
+      return input.store.get('historyFrom') < input.before && !input.store.get('loadingMore');
+    }, { store: storeHandle, before: from });
   }
-  await frame.waitForFunction(function () { return document.getElementById('messages').textContent.indexOf('entry 0.') >= 0; });
+  await storeHandle.dispose();
+  assert.match(await frame.locator('#messages').textContent(), /entry 0\./);
   assert.equal(await frame.locator('.history-sentinel').count(), 0, 'all earlier pages can load through the actual sentinel');
   assert.equal(await frame.evaluate(function () { return document === window.historyOriginalDocument; }), true);
   assert.match(await frame.locator('#messages').textContent(), /EXACT_TRANSCRIPT_/);

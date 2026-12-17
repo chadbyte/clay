@@ -22,7 +22,7 @@ Add, remove, and list address the running daemon. Add resolves the supplied dire
 | --- | --- |
 | `-h`, `--help` | Print usage and exit |
 | `-p`, `--port <port>` | Listening port; production default 2633 |
-| `--host <address>`, `--bind <address>` | Bind address; default 0.0.0.0 |
+| `--host <address>`, `--bind <address>` | Bind the workspace, onboarding server and separate Capsule display port to this address. Defaults to `0.0.0.0` |
 | `--no-https` | Disable default HTTPS |
 | `--local-cert` | Use local mkcert certificate and suppress migration notice |
 | `--builtin-cert` | Use built-in certificate even if mkcert is installed |
@@ -51,6 +51,12 @@ npx clay-server --headless --multi-user -p 2633
 Complete the actual administrator setup flow and use the printed address. Headless does not mean anonymous access or that providers have been authenticated.
 
 Use `CLAY_HOME` to select a data location when intentionally managing an independent installation. Preserve configuration and avoid concurrent writers to the same data store.
+
+## Claude Code global settings
+
+By default, Clay Studio leaves `~/.claude/settings.json` alone. To enable terminal notifications and automatic command approvals, set `CLAY_INSTALL_CLAUDE_SETTINGS=1` in the daemon environment before starting it. This installs a notification hook and managed allow rules for the runtime account, including Claude Code sessions outside Clay Studio. It also enables saving extra rules in **Personal settings → AI providers → Execution & permissions**.
+
+To stop future writes, remove the variable and restart the daemon. Existing entries remain in the file. Review the notification hook and `permissions.allow` there before removing any rules you no longer want.
 
 ## Development-only options
 

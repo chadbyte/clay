@@ -78,18 +78,18 @@ test('response JSON retains punctuation through the production Markdown normaliz
   var fs = require('fs');
   var vm = require('vm');
   var source = fs.readFileSync(require.resolve('../lib/public/modules/markdown.js'),'utf8');
-  var start = source.indexOf('function normalizeAdjacentEmphasis');
+  var start = source.indexOf('function repairUnparsedEmphasis');
   var end = source.indexOf('export function enhanceClaySessionLinks',start);
   var context = {marked:{parse:function(text){return text;}},DOMPurify:{sanitize:function(text){return text;}}};
   vm.runInNewContext(source.slice(start,end).replace('export function renderMarkdown','function renderMarkdown')+';this.render=renderMarkdown;',context);
-  var json = JSON.stringify({title:'“Compare”',summary:'Don’t change these “quotes”',messages:[]});
+  var json = JSON.stringify({title:'“Compare”',summary:'Don’t change these “quotes” or $x$',messages:[]});
   assert.equal(context.render('```clay-a2ui\n'+json+'\n```'),'```clay-a2ui\n'+json+'\n```');
 });
 test('exploration guidance is available through the shared prompt and bundled skill discovery', function () {
   var fs = require('fs');
   var source = fs.readFileSync(require.resolve('../lib/project'),'utf8');
-  assert.match(source,/var a2uiPrompt = require\("\.\/a2ui-prompt"\)/);
-  assert.match(source,/a2uiPrompt\.prompt/);
+  assert.match(source,/var answerRendererPrompt = require\("\.\/answer-renderer-prompt"\)/);
+  assert.match(source,/answerRendererPrompt\.prompt/);
   var skill = require('../lib/yoke/skill-discovery').discoverSkills(process.cwd(), {homeDir:'/nonexistent-a2ui-test-home'}).find(function(s){return s.name==='clay-a2ui';});
   assert.ok(skill);
   assert.equal(skill.source,'clay-builtin');

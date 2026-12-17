@@ -144,3 +144,32 @@ test('ElevenLabs manual commit and Deepgram final segments produce complete text
     assert.equal(final, 'hello world');
   });
 });
+
+test('recorded transcription preserves cancellation before and after response headers', async function () {
+  for (var stage of ['request', 'body']) {
+    var controller = new AbortController();
+    function cancel() { controller.abort(); throw controller.signal.reason; }
+    await assert.rejects(transcribe(catalog.findModel('groq-turbo'), 'fixture', Buffer.alloc(1), 'en-US', controller.signal,
+      async function () {
+        if (stage === 'request') cancel();
+        return { ok: true, json: cancel };
+      }), function (error) { return error === controller.signal.reason; });
+  }
+});
+
+test('Soniox cleans up the job and recording when the transcript is unreadable', async function () {
+  var removed = [];
+  await assert.rejects(transcribe(catalog.findModel('soniox-file'), 'fixture', Buffer.alloc(1), 'en-US', new AbortController().signal,
+    async function (url, options) {
+      if (options.method === 'DELETE') { removed.push(new URL(url).pathname); return; }
+      if (url.endsWith('/transcript')) return new Response('{"text":"private-fixture');
+      if (options.method === 'POST') return Response.json({ id: url.endsWith('/files') ? 'file1' : 'job1' });
+      return Response.json({ status: 'completed' });
+    }), function (error) {
+      assert.equal(error.status, 502);
+      assert.match(error.message, /could not read the full response/);
+      assert.doesNotMatch(error.message, /private-fixture/);
+      return true;
+    });
+  assert.deepEqual(removed.sort(), ['/v1/files/file1', '/v1/transcriptions/job1']);
+});

@@ -10,7 +10,9 @@ Files displays content from the active project or worktree. Open **File browser*
 4. Choose **Preview**, **Source**, or **History** in its pane.
 5. Expand or dock the pane when you need more room.
 
-Preview renders supported Markdown, HTML, SVG, and diagram content. Source shows underlying text with line numbers where applicable. Large text files can fall back to plain text for performance. Binary files do not become editable source.
+Preview renders supported Markdown, HTML, SVG, diagrams, and PDFs. Open a PDF up to 5 MB to read it in Files, then use **Previous page** and **Next page** to move through it. Each page opens at the top, and the counter updates when the page is ready. Use **Download PDF** if the file exceeds the preview limit, requires a password, or cannot be rendered. Choose **Refresh** to load an updated PDF from the project.
+
+Source shows underlying text with line numbers where applicable. Large text files can fall back to plain text for performance. Binary files do not become editable source.
 
 A linked path in a response can open the corresponding file. Check its full path, especially when several worktrees contain the same filename.
 
@@ -21,6 +23,14 @@ A linked path in a response can open the corresponding file. Check its full path
 [![The same README in Source mode with Markdown syntax and line numbers.](/images/manual/files-source.webp)](/images/manual/files-source.webp)
 
 *Source displays the same file as text with line numbers. These tabs change the view; the repository pane is not a general-purpose editor.*
+
+## Upload files or a folder
+
+In **File browser**, use the upload arrow in the header to add files to the project root. To upload into a folder, hover over its row and select the upload arrow, or right-click the folder. Check the destination at the top of the menu before choosing **Upload files** or **Upload folder**.
+
+Choose files from your device. Folder uploads include the selected folder name and its subfolders. Empty folders are omitted. If your browser does not support folder selection, choose individual files instead.
+
+Each file can be up to 50 MiB. Clay Studio skips existing names and excludes hidden project management folders such as `.git` and `.clay`, dependency and build folders, and symbolic links in the destination. You can upload a regular file named `BUILD` even though Clay Studio skips build folders. **Stop** ends the batch after the current file. Files already uploaded stay in the project. If the transfer is interrupted, check the destination before trying again.
 
 ## Make an edit
 

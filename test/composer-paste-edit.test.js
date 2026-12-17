@@ -24,6 +24,10 @@ test("editing a paste does not trigger the global long-paste capture", function 
   assert.match(inputSource, /target\.closest\("[^"]*#paste-modal[^"]*"\)/);
 });
 
+test("a paste into another text field is not captured by the composer", function () {
+  assert.match(inputSource, /target !== ctx\.inputEl && target\.closest && \(target\.isContentEditable \|\| target\.closest\("textarea, input"\)\)\) return;/);
+});
+
 test("paste dialog keeps history read-only and exposes explicit composer save controls", function () {
   assert.match(modalSource, /var editing = typeof onSave === "function"/);
   assert.match(modalSource, /editing \? "Edit pasted content" : "Pasted content"/);

@@ -58,7 +58,7 @@ test('human force stop refuses stale origins, foreign access and stale Worker ge
   var attached = require('../lib/project-sessions').attachSessions({ sm: f.sm, sdk: { forceStopSession: function () { count++; } }, clients: new Set(), opts: {},
     usersModule: { isMultiUser: function () { return true; }, canAccessSession: function (id) { return id === 'owner'; } },
     getSessionForWs: function () { return f.session; }, getProjectAccess: function () { return {}; } });
-  var message = { type: 'force_stop', sessionId: 2, sessionOriginId: 'target', workerGeneration: 2, parentSessionOriginId: 'driver' };
+  var message = { type: 'force_stop', stopRevision: require('../lib/session-force-stop-support').revision([f.session]), sessionId: 2, sessionOriginId: 'target', workerGeneration: 2, parentSessionOriginId: 'driver' };
   attached.handleSessionsMessage({ _clayUser: { id: 'foreign' } }, message);
   attached.handleSessionsMessage({ _clayUser: { id: 'owner' } }, Object.assign({}, message, { sessionOriginId: 'old' }));
   attached.handleSessionsMessage({ _clayUser: { id: 'owner' } }, Object.assign({}, message, { workerGeneration: 1 }));
@@ -138,7 +138,7 @@ test('unsupported direct SDK and authenticated human force requests cannot bypas
   var errors = []; f.sm.sendToSession = function (session, message) { errors.push(message); };
   var attached = require('../lib/project-sessions').attachSessions({ sm: f.sm, sdk: sdk, clients: new Set(), opts: {},
     usersModule: { isMultiUser: function () { return false; } }, getSessionForWs: function () { return f.session; } });
-  attached.handleSessionsMessage({}, { type: 'force_stop', sessionId: 2, sessionOriginId: 'target' });
+  attached.handleSessionsMessage({}, { type: 'force_stop', stopRevision: require('../lib/session-force-stop-support').revision([f.session]), sessionId: 2, sessionOriginId: 'target' });
   await new Promise(function (resolve) { setImmediate(resolve); });
   assert.match(errors[0].text, /not yet supported/); assert.deepEqual(f.calls, []);
 });
@@ -158,4 +158,121 @@ test('a foreign viewer with read access cannot force terminate an owned session'
     usersModule: { isMultiUser: function () { return true; }, canAccessSession: function () { return true; } } });
   await assert.rejects(service.forceStop(f.session, { id: 'viewer' }), /accessible/);
   assert.equal(f.session._forceStopRevision, undefined); assert.deepEqual(f.calls, []);
+});
+
+test('mixed power action isolates a stalled Codex turn and pauses idle Worker generations', async function () {
+  var f = fixture(), worker = addOwnedWorker(f, 4, 2), previous = addOwnedWorker(f, 5, 1, true);
+  Object.assign(previous, { queryInstance: null, isProcessing: false, _awaitingTurnResult: false });
+  var handler, release, requests = [], controller = new AbortController();
+  var server = { started: true, addHandler: function (fn) { handler = fn; return {}; }, removeHandler: function () {},
+    send: function (method, params) {
+      if (method === 'thread/start') return Promise.resolve({ thread: { id: 'thread' } });
+      if (method === 'turn/start') {
+        handler({ method: 'turn/started', params: { threadId: 'thread', turn: { id: 'turn' } } });
+        return Promise.resolve({ turn: { id: 'turn' } });
+      }
+      if (method === 'turn/interrupt') {
+        requests.push(params);
+        return new Promise(function (resolve) { release = resolve; });
+      }
+      return Promise.resolve({});
+    } };
+  worker.vendor = 'codex';
+  var query = require('../lib/yoke/adapters/codex').contractTestKit.createQueryHandle(server,
+    { cwd: process.cwd(), skipSkills: true, abortController: controller });
+  worker.queryInstance = query;
+  query.pushMessage('test');
+  await new Promise(function (resolve) { setImmediate(resolve); });
+  assert.equal(require('../lib/session-force-stop-support').describe(f.sm, f.session).scope, 'query-connection');
+  var sdk = { forceStopSession: force({ sm: f.sm, provider: function (session) { return session.vendor; },
+    record: function (target, event) { f.events.push(event); }, changed: function () {} }) };
+  var pending = actions({ sm: f.sm, sdk: sdk }).forceStop(f.session);
+  assert.equal(worker.queryInstance, null);
+  assert.equal(worker.isProcessing, false);
+  assert.equal(previous._pendingMessageDrainPaused, true);
+  assert.equal(query.pushMessage('late'), false);
+  assert.equal(controller.signal.aborted, true);
+  await new Promise(function (resolve) { setImmediate(resolve); });
+  assert.deepEqual(requests, [{ threadId: 'thread', turnId: 'turn' }]);
+  release();
+  var result = await pending;
+  assert.equal(result.status, 'completed');
+  assert.equal(result.providerStop, 'unconfirmed');
+  assert.equal(result.sessions[0].providerStop, 'terminated');
+  assert.equal(result.sessions[1].providerStop, 'unconfirmed');
+  assert.equal(result.sessions[2].providerStop, 'no_live_query');
+  assert.equal(f.sibling.isProcessing, true);
+});
+
+test('queue pause failure never prevents cancellation or reports a durable pause', async function () {
+  var f = fixture();
+  f.sm.sendAndRecord = function (target, event) { f.events.push(event); };
+  var service = actions({ sm: f.sm, onPendingQueuePause: function () { return false; },
+    sdk: { forceStopSession: force({ sm: f.sm, provider: function () { return 'antigravity'; },
+      record: f.sm.sendAndRecord, changed: function () {} }) } });
+  var result = await service.forceStop(f.session);
+  assert.equal(f.session.queryInstance, null);
+  assert.equal(result.providerStop, 'terminated');
+  assert.equal(result.status, 'failed');
+  assert.equal(result.queuePaused, false);
+  assert.equal(result.outcome, 'partial');
+  assert.ok(f.events.some(function (event) { return /queue pause/i.test(event.text); }));
+  assert.ok(!f.events.some(function (event) { return /Queued messages are paused/.test(event.text); }));
+  var controller = new AbortController();
+  f.session.isProcessing = true;
+  f.session.abortController = controller;
+  assert.equal(service.stop(f.session).queuePaused, false);
+  assert.equal(controller.signal.aborted, true);
+});
+
+test('Codex cancellation failure survives iterator closure and stays distinct from a timeout', async function () {
+  for (var rpc of [true, false]) {
+    var f = fixture(), requests = 0;
+    var server = { started: true, addHandler: function () { return {}; }, removeHandler: function () {},
+      send: async function (method) {
+        if (method === 'thread/start') return { thread: { id: 'thread' } };
+        if (method === 'turn/start') return { turn: { id: 'turn' } };
+        if (method === 'turn/interrupt') {
+          requests++;
+          throw Object.assign(new Error(rpc ? 'sensitive rejection' : 'Request timeout'), { rpcResponse: rpc });
+        }
+        return {};
+      } };
+    f.session.vendor = 'codex';
+    f.session.queryInstance = require('../lib/yoke/adapters/codex').contractTestKit.createQueryHandle(server, { cwd: process.cwd(), skipSkills: true });
+    f.session.queryInstance.pushMessage('test');
+    await new Promise(function (resolve) { setImmediate(resolve); });
+    var sdk = { forceStopSession: force({ sm: f.sm, provider: function () { return 'codex'; },
+      record: function (target, event) { f.events.push(event); }, changed: function () {} }) };
+    var result = await actions({ sm: f.sm, sdk: sdk }).forceStop(f.session);
+    assert.equal(requests, 1);
+    assert.equal(result.status, 'failed');
+    assert.equal(result.providerStop, rpc ? 'rejected' : 'unconfirmed');
+    assert.equal(result.runtimeEffect, 'connection_retired');
+    assert.equal(result.queuePaused, true);
+    assert.equal(f.events.at(-1).code, 1);
+    assert.equal(JSON.stringify(f.events).includes('sensitive rejection'), false);
+    assert.match(f.events.at(-2).text, rpc ? /rejected/ : /could not be confirmed/);
+  }
+});
+
+test('WebSocket power actions refuse changed turn, handle and Worker set before any effect', function () {
+  var f = fixture(), errors = [], power = require('../lib/session-force-stop-support');
+  var attached = require('../lib/project-sessions').attachSessions({ sm: f.sm, sdk: {}, clients: new Set(), opts: {},
+    usersModule: { isMultiUser: function () { return false; } }, getSessionForWs: function () { return f.session; },
+    sendTo: function (ws, msg) { errors.push(msg.text); } });
+  function request() { return { type: 'force_stop', stopRevision: power.describe(f.sm, f.session).revision }; }
+  var msg = request();
+  f.session._powerTurn = 1;
+  attached.handleSessionsMessage({}, msg);
+  msg = request();
+  f.session.queryInstance = supportedHandle();
+  attached.handleSessionsMessage({}, msg);
+  msg = request();
+  addOwnedWorker(f, 4, 1);
+  attached.handleSessionsMessage({}, msg);
+  attached.handleSessionsMessage({}, { type: 'force_stop' });
+  assert.equal(errors.length, 4);
+  assert.equal(f.session._humanStopRevision, undefined);
+  assert.deepEqual(f.calls, []);
 });
