@@ -121,19 +121,25 @@ test('chat renders streamed and replayed maths with KaTeX and preserves literal 
   var codeBlock = '$$\\frac{7}{11}$$';
   var prices = 'Prices are $12.50 and $7.25.';
   await emit(prices + '\n\nSample `' + codeInline + '`.\n\n```text\n' + codeBlock +
-    '\n```\n\nMath turn complete.', 'turn');
+    '\n```\n\n```clay-equation\n{"expression":"2^(1+2)"}\n```\n\nMath turn complete.', 'turn');
 
   async function assertRendered() {
     await prose.getByText('Math turn complete.', { exact: true }).waitFor();
     await pane.locator('.msg-assistant[data-copy-bound="true"]').filter({ hasText: 'Math regression' }).waitFor();
     await display.locator('.katex .katex-html').waitFor();
     assert.equal(await inline.locator('.katex .katex-html').count(), 1);
-    assert.equal(await prose.locator('.katex').count(), 2);
+    var equation = prose.locator('.answer-content');
+    await equation.locator('.katex-html').waitFor();
+    var rendered = equation.locator('.katex-html');
+    assert.equal((await rendered.textContent()).replace(/[\s\u200b]/g, ''), '2(1+2)=8');
+    assert.equal((await rendered.locator('.msupsub').textContent()).replace(/[\s\u200b]/g, ''), '(1+2)');
+    assert.equal(await equation.locator('output').isVisible(), false);
+    assert.equal(await prose.locator('.katex').count(), 3);
     assert.equal(await display.evaluate(function (element) { return getComputedStyle(element).display; }), 'block');
     var priceLine = prose.locator('p').filter({ hasText: 'Prices are' });
     assert.equal(await priceLine.textContent(), prices);
     assert.equal(await prose.locator('p code').textContent(), codeInline);
-    assert.equal((await prose.locator('pre code').textContent()).trim(), codeBlock);
+    assert.equal((await prose.locator('pre code').first().textContent()).trim(), codeBlock);
   }
   await assertRendered();
   assert.deepEqual(paneAssets(sessionFrame), [katexStyle, katexScript],
@@ -152,6 +158,8 @@ test('chat renders streamed and replayed maths with KaTeX and preserves literal 
     return typeof element.ownerDocument.defaultView.katex;
   }), 'undefined');
   assert.equal(await prose.locator('.katex').count(), 0);
+  await prose.locator('.answer-content output').waitFor();
+  assert.equal(await prose.locator('.answer-content output').innerText(), '2^(1+2) = 8');
   var fallback = await prose.innerText();
   assert.ok(fallback.includes('x^2+y^2'), 'inline TeX remains readable when KaTeX fails to load');
   assert.ok(fallback.includes('\\frac{1}{3}'), 'display TeX remains readable when KaTeX fails to load');

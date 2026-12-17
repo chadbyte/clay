@@ -1,6 +1,6 @@
 ---
 name: clay-a2ui
-description: Reference for the Clay interactive answer schema, supported components, local functions and chart or table bindings. Basic interactive answers can use the example in the session instructions directly.
+description: Reference for the Clay interactive answer schema, supported components, local functions and linked previews. Basic interactive answers can use the example in the session instructions directly.
 ---
 
 # Interactive exploration in an answer
@@ -25,7 +25,7 @@ Use literals or `{"@path":"/absolute/data/path"}` for dynamic values. Data paths
 
 ### Optional chart or table
 
-An optional top-level `view` can bind one chart or table below the controls. Use `{"language":"clay-grid","path":"/choice","cases":[{"value":"pilot","spec":{"title":"Pilot","columns":["Teams"],"rows":[[1]]}},{"value":"all","spec":{"title":"All teams","columns":["Teams"],"rows":[[5]]}}]}` alongside title, summary and messages. Use an existing top-level data path bound to a mutually exclusive ChoicePicker (the array path itself), CheckBox or discrete Slider. Supply a distinct exact scalar case for every choice including the default, up to 20 cases. Use one language throughout. For `vega-lite` supply a complete supported chart spec per case. Data must be supplied in the response. No text input binding or code execution.
+An optional top-level `view` can bind one or more previews below the controls. Use `{"language":"clay-grid","path":"/choice","cases":[{"value":"pilot","spec":{"title":"Pilot","columns":["Teams"],"rows":[[1]]}},{"value":"all","spec":{"title":"All teams","columns":["Teams"],"rows":[[5]]}}]}` alongside title, summary and messages. Use an existing top-level data path bound to a mutually exclusive ChoicePicker (the array path itself), CheckBox or discrete Slider. Supply a distinct exact scalar case for every choice including the default, up to 20 cases. Use one language throughout. For `vega-lite` supply a complete supported chart spec per case. Data must be supplied in the response. Free text and code cannot be bound.
 
 ### Components
 
@@ -63,3 +63,20 @@ Function arguments can include nested calls, paths or literals. No other functio
 All alternatives and calculations use the data you supply. Never imply that a selection generated a fresh answer, fetched live facts, or ran a model. Label fictional examples and assumptions. Do not invent user circumstances to fill variants.
 
 Selections are temporary, are not returned to the agent and reset on reopening. The response source stays in normal conversation history. If the user wants you to act on a choice, they must tell you in conversation; these controls are not consent, permission, or a structured answer to a pending question. Canonical Clay can author these responses like other agents, but cannot inspect or manipulate the viewer's temporary selections through product tools. Unknown functions, components and catalogs are refused. The renderer has no network or host control access.
+
+Bound languages are vega-lite, dot, clay-grid, clay-timeline, geojson, clay-3d, clay-plot, clay-tree, clay-equation and clay-parallel. For dot use a spec such as `{"source":"digraph Build { Test -> Ship; }"}` with the same limited syntax as a standalone dependency diagram. For several previews use language clay-group and each case spec {"views":[{"language":"clay-grid","spec":{"title":"Result","columns":["Total"],"rows":[[2]]}}]} with one to three views. Groups cannot nest. See clay-renderers for individual schemas.
+
+A numeric Slider may instead vary one named parameter in a clay-plot function or clay-equation expression. Use a top-level view with parameter and spec in place of cases. Bind a top-level numeric path, keep bounds within ±1000000 and use a simple letter such as a. Reserve x for the function axis. Example for a Slider bound to /a, initially 2, from -5 to 5:
+
+    {"path":"/a","parameter":"a","language":"clay-group","spec":{"views":[{"language":"clay-plot","spec":{"title":"Curve","kind":"function","expression":"a*x^2","min":-2,"max":2}},{"language":"clay-equation","spec":{"expression":"a*3^2"}}]}}
+
+For up to eight independent numeric controls, replace path and parameter with "inputs":[{"path":"/a","parameter":"a"},{"path":"/b","parameter":"b"}]. Each variable must appear in a formula such as a*x^2+b or a supported numeric slot. Use distinct numeric paths and names. Only previews affected by the input change are rebuilt.
+
+For numeric controls outside formulas, use `{"parameter":"n"}` in a clay-grid cell, a vega-lite inline data cell or a clay-3d position or size coordinate. Supply a matching numeric control. A group may include independent views. Arbitrary paths, remote data and nested groups are unavailable.
+
+
+For tab selection, replace path with `"tabs":"details"` where details is the Tabs component ID. Provide one case for each zero-based tab index, starting with 0. Example:
+
+    {"language":"clay-grid","tabs":"details","cases":[{"value":0,"spec":{"title":"Pilot","columns":["Teams"],"rows":[[1]]}},{"value":1,"spec":{"title":"All","columns":["Teams"],"rows":[[5]]}}]}
+
+A TextField with variant number can replace a Slider in either numeric binding. Use a string default such as "3" and a single top-level path. Only finite numbers up to 32 characters within ±1000000 are passed to previews. Empty or invalid input clears the preview until corrected. For cases use both booleans for a CheckBox, every option for a mutually exclusive ChoicePicker or every step including endpoints for a discrete Slider. Do not omit the initial selection or use multiple controls for one bound path.
