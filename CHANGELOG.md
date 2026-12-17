@@ -1,3 +1,10 @@
+# [5.8.0-beta.6](https://github.com/chadbyte/clay/compare/v5.8.0-beta.5...v5.8.0-beta.6) (2026-12-17)
+
+
+### Bug Fixes
+
+* **sessions:** keep Stop available across Yoke providers ([#687](https://github.com/chadbyte/clay/issues/687)) ([3ed3657](https://github.com/chadbyte/clay/commit/3ed3657894dc749d83a0221974f49f69d0bf4ea2))
+
 # [5.8.0-beta.5](https://github.com/chadbyte/clay/compare/v5.8.0-beta.4...v5.8.0-beta.5) (2026-12-16)
 
 
