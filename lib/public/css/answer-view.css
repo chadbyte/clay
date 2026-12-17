@@ -1,0 +1,19 @@
+.answer-view { margin: 14px 0; min-width: 0; }
+.answer-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+.answer-actions strong { font-size: 13px; margin-right: auto; overflow-wrap: anywhere; }
+.answer-content { min-width: 0; overflow: auto; }
+.answer-content > svg { display: block; max-width: 100%; height: auto; margin: auto; }
+.answer-view > details { font-size: 12px; margin-top: 6px; }
+.answer-view > details > summary { cursor: pointer; color: var(--text-muted); }
+.answer-view > details > pre { max-height: 300px; overflow: auto; }
+:is(.answer-view, #answer-view-panel) button, .answer-view input {
+  background: transparent; color: inherit; font: inherit; font-size: 12px;
+  padding: 4px 7px; border: 1px solid var(--border, #8886); border-radius: 6px;
+}
+:is(.answer-view, #answer-view-panel) button { cursor: pointer; }
+:is(.answer-view, #answer-view-panel) button:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
+.answer-expanded, #answer-view-panel { background: var(--bg); color: var(--text); padding: 14px; overflow: auto; }
+.answer-expanded { width: min(94vw, 1200px); max-height: 94vh; border-radius: 12px; border: 1px solid var(--border); }
+.answer-expanded::backdrop { background: #0006; }
+.answer-expanded > button { display: block; margin: 0 0 10px auto; }
+#answer-view-panel { position: absolute; inset: 0 0 0 auto; width: min(540px, 100%); z-index: 40; border-left: 1px solid var(--border); }

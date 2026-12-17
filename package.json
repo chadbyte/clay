@@ -13,9 +13,10 @@
     "test": "node --test --test-force-exit --test-skip-pattern=\"^real sidebar (normal|long-turn):\" test/*.test.js",
     "semantic-release": "semantic-release",
     "test:pane-performance": "node --test --test-force-exit test/pane-reuse-browser.test.js",
-    "build:pane-assets": "npm run build:a2ui && node scripts/build-pane-assets.js",
+    "build:pane-assets": "npm run build:a2ui && npm run build:charts && node scripts/build-pane-assets.js",
     "prepack": "npm run build:pane-assets",
-    "build:a2ui": "node scripts/build-a2ui.js"
+    "build:a2ui": "node scripts/build-a2ui.js",
+    "build:charts": "node scripts/build-charts.js"
   },
   "workspaces": [
     "apps/docs"
@@ -99,7 +100,10 @@
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/git": "^10.0.1",
     "esbuild": "0.28.2",
-    "semantic-release": "^25.0.3"
+    "semantic-release": "^25.0.3",
+    "vega": "6.4.3",
+    "vega-interpreter": "2.3.3",
+    "vega-lite": "6.5.0"
   },
   "overrides": {
     "@a2ui/lit": {

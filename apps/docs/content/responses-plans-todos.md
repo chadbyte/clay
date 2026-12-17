@@ -26,7 +26,7 @@ While the agent is writing, you may see the original TeX until the closing delim
 
 ## How the agent presents an answer
 
-Describe what you want to understand. The agent is instructed to choose a useful format and include it directly, without asking you to pick a renderer. You can request plain text or a particular format. The agent may still need your input or approval for the task itself.
+Describe what you want to understand. The agent is instructed to choose a useful format and include it directly, without asking you to pick a renderer. For example, a question about a trend can include a chart alongside the conclusion. You can request plain text or a particular format. The agent may still need your input or approval for the task itself.
 
 ## Explore options inside an answer
 
@@ -37,6 +37,12 @@ Read the summary, then try the available choices, tabs or sliders directly withi
 The response stays in conversation history. Your exploratory selections are temporary and reset to the original defaults when you reopen it. **Response source** reveals the underlying response data. If the interactive view cannot load, the summary and source remain available. If your sign-in has expired, sign in again and reload the conversation before retrying the view. You can also ask the agent to explain the alternatives in plain text.
 
 While the agent is writing an interactive answer, **Preparing interactive view…** appears in place of its unfinished source. The surrounding explanation continues to appear normally. When the answer finishes, the controls load. If the response ends with incomplete interactive data, the view shows an unavailable notice and keeps the source collapsed under **Response source**.
+
+## Explore charts and data
+
+Ask for a chart to compare values or see a trend. Clay Studio supports bar, line, area and point charts using data included in the answer. **Expand** gives you a larger view. On the main workspace, **Open in workbench** opens a separate copy where available. **Response source** shows the supplied data and **Download source** saves it to your device. Check the data before relying on a conclusion.
+
+If a preview is unavailable, you can still read the original source. Ask for a simpler chart with inline values and two axes. Remote datasets and custom chart expressions are unsupported.
 
 ## Plans and todos
 
