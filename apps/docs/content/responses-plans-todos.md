@@ -78,6 +78,30 @@ For a short melody, ask for sheet music in ABC notation. Clay displays one tune 
 
 For a small molecule, ask for a 2D sketch from one SMILES string. Clay previews a single connected structure with up to 160 characters, 64 atoms and 16 digits. If a ring label is missing its partner, Clay shows the source instead. Check that each ring closes, as in `C1CC1`. The preview does not verify chemical validity.
 
+## Explore calculations and geometry
+
+You can evaluate arithmetic expressions, multiply small matrices, convert common length, mass and time units, calculate with complex numbers or differentiate a polynomial or a function such as `sin(x)`. For addition or subtraction, use matrices of the same size. To multiply matrices, match the number of columns in the first to the number of rows in the second. You can transpose a rectangular matrix or ask for the determinant or inverse of a square matrix.
+
+For geometry, drag a triangle vertex or change a circle’s radius. For a construction, ask for a movable point, a circle through that point and a distance measurement. Drag the point to see the circle and distance change together. To use the keyboard, select a point under **Move point**, edit **Point x** or **Point y** and press Enter. You can also track intersections, angles and polygon areas. Read the labelled measurements below the construction. If a value is undefined, move the points to restore the intersection or separate the endpoints of the angle.
+
+## Read a paper or compare texts
+
+Supply up to 30 references in BibTeX or CSL JSON. Give each BibTeX entry a distinct key and use unique IDs when supplying CSL JSON. Clay adds a numeric suffix when generated BibTeX keys clash. Each reference can list up to 100 authors and 100 editors. If the formatted bibliography is too large to preview, split the list into smaller groups. Select APA, MLA or Chicago author-date, then use **Copy citation**, **Download BibTeX** or **Download CSL JSON**. Check the draft against the original articles and your style guide.
+
+If you only have a DOI for a journal article, book, book chapter or conference paper, review the identifier and select **Look up on Crossref**. This sends the displayed DOI to Crossref. Opening the response leaves the lookup idle. If the lookup fails, retry or supply the article details directly.
+
+To study a passage, ask for the original and translation side by side. Use **Hide translations** to practise, then reveal them again. For short TEI excerpts, include paragraph identifiers and language tags on each translation. Expand **Notes and variants** to compare readings and their witnesses. You can also ask for a syntax tree or a family tree with distinct people who share a name.
+
+## Explore reactions and molecular structures
+
+For a chemical equation, try `$\ce{2H2 + O2 -> 2H2O}$`. You can include charges, isotopes and separate molecular drawings on each side. For hydrates, use a middle dot as in `CuSO4·5H2O` so the water coefficient stays on the baseline. Check the balancing yourself.
+
+To examine a protein, DNA or RNA structure, supply atom positions or a single model in PDB or mmCIF format. Use up to 1,500 atoms within the 100,000-character limit. For mmCIF, use one atom table with one row per atom. Include atom names for a backbone trace.
+
+Start in **Points** to rotate, zoom or highlight a residue. For PDB and mmCIF, choose **Ball and stick** or **Backbone cartoon** under **Structure representation**. Drag or use the camera buttons. **Reset camera** restores the starting view. Bonds are inferred from the coordinates. A backbone trace needs connected alpha carbons or phosphorus atoms. If WebGL is unavailable or the atoms overlap too densely, switch back to **Points**. Clay does not predict structures.
+
+For sequence comparisons, supply up to 24 already aligned rows of equal length, each with up to 3,000 columns. A vertical bar marks a shared, gap-free column. Focus the alignment and use the left and right arrows to scroll, or Home and End to jump to either end.
+
 ## Plans and todos
 
 Providers can expose plans or todo updates in the conversation. These help explain sequencing and progress. Availability and rendering depend on the runtime.
