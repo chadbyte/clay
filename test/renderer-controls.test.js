@@ -229,3 +229,57 @@ test('rapid changes to eight controls publish the final sum and keep unrelated p
   assert.equal(await page.locator('.answer-view').count(),2);
   await fixed.dispose();
 });
+
+test('a bound slider and its preview start on the same browser step', async function (t) {
+  var page = await pageFor(t, false);
+  var doc = choice();
+  var surface = doc.messages[0].createSurface;
+  surface.dataModel = {n:3};
+  surface.components = [{id:'root',component:'Slider',label:'Scale',value:{'@path':'/n'},min:0,max:10,steps:2}];
+  doc.view = {language:'clay-grid',path:'/n',parameter:'n',
+    spec:{title:'Preview',columns:['N'],rows:[[{parameter:'n'}]]}};
+  await show(page, doc);
+  var slider = page.frameLocator('iframe').getByRole('slider');
+  await page.getByRole('cell',{name:'5',exact:true}).waitFor();
+  assert.equal(await slider.inputValue(),'5');
+  await slider.press('ArrowLeft');
+  await page.getByRole('cell',{name:'0',exact:true}).waitFor();
+});
+
+test('a remounted inner tab restores the matching preview', async function (t) {
+  var page = await pageFor(t, false);
+  var doc = choice();
+  doc.messages[0].createSurface.components = [
+    {id:'root',component:'Tabs',tabs:[{title:'Outer A',child:'inner'},{title:'Outer B',child:'b'}]},
+    {id:'inner',component:'Tabs',tabs:[{title:'First',child:'x'},{title:'Second',child:'y'}]}
+  ].concat(['x','y','b'].map(function (id) { return {id:id,component:'Text',text:id}; }));
+  delete doc.view.path;
+  doc.view.tabs = 'inner';
+  doc.view.cases.forEach(function (item,i) { item.value = i; });
+  await show(page, doc);
+  var frame = page.frameLocator('iframe');
+  await page.getByRole('cell',{name:'pilot'}).waitFor();
+  await frame.getByRole('tab',{name:'Second'}).click();
+  await page.getByRole('cell',{name:'all'}).waitFor();
+  await frame.getByRole('tab',{name:'Outer B'}).click();
+  await page.locator('.answer-view').waitFor({state:'detached'});
+  await frame.getByRole('tab',{name:'Outer A'}).click();
+  await frame.getByRole('tab',{name:'First',selected:true}).waitFor();
+  await page.getByRole('cell',{name:'pilot'}).waitFor();
+});
+
+test('bound Vega inline url columns remain literal and external sources stay blocked', async function (t) {
+  var page = await pageFor(t, false);
+  var doc = choice();
+  doc.view.language = 'vega-lite';
+  doc.view.cases.forEach(function (item,i) {
+    item.spec = {title:'Visits',mark:'bar',data:{values:[{url:'Home',count:i+1}]},
+      encoding:{x:{field:'url',type:'nominal'},y:{field:'count',type:'quantitative'}}};
+  });
+  await show(page, doc);
+  await page.locator('.role-mark > *').first().waitFor();
+  assert.match(await page.locator('.answer-content').innerText(),/Home/);
+  doc.view.cases[0].spec.data.url = 'https://example.invalid/data';
+  var validate = (await import('../lib/a2ui/contract.mjs')).validateResponse;
+  assert.throws(function () { validate(JSON.stringify(doc)); },/Unsupported bound view field/);
+});

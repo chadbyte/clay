@@ -69,3 +69,34 @@ test('repeated layers preserve global polygon-before-point drawing order', async
     return groups.map(function (group) { return getComputedStyle(group).display !== 'none'; });
   }),[true,true,true]);
 });
+
+test('non-string layer metadata remains ungrouped alongside named layers', async function (t) {
+  var page = await pageFor(t);
+  await page.evaluate(async function () {
+    var renderer = await import('/modules/answer-geojson.js');
+    var main = document.querySelector('main');
+    renderer.render(main,JSON.stringify({type:'FeatureCollection',features:[
+      {type:'Feature',properties:{layer:'Named'},geometry:{type:'Point',coordinates:[0,0]}},
+      {type:'Feature',properties:{layer:1},geometry:{type:'Point',coordinates:[1,1]}},
+      {type:'Feature',properties:{layer:null},geometry:{type:'Point',coordinates:[2,2]}},
+      {type:'Feature',properties:{layer:false},geometry:{type:'Point',coordinates:[3,3]}}
+    ]}));
+  });
+  assert.equal(await page.locator('fieldset input').count(),2);
+  assert.ok(await page.getByLabel('Layer Named').count());
+  assert.ok(await page.getByLabel('Ungrouped (no layer)').count());
+});
+
+test('non-string layer metadata alone does not create layer controls', async function (t) {
+  var page = await pageFor(t);
+  await page.evaluate(async function () {
+    var renderer = await import('/modules/answer-geojson.js');
+    renderer.render(document.querySelector('main'),JSON.stringify({type:'FeatureCollection',features:[
+      {type:'Feature',properties:{layer:1},geometry:{type:'Point',coordinates:[0,0]}},
+      {type:'Feature',properties:{layer:null},geometry:{type:'Point',coordinates:[1,1]}},
+      {type:'Feature',properties:{layer:true},geometry:{type:'Point',coordinates:[2,2]}}
+    ]}));
+  });
+  assert.equal(await page.locator('fieldset input').count(),0);
+  assert.equal(await page.locator('svg circle').count(),3);
+});
