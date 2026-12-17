@@ -47,6 +47,7 @@ test('answer registry preserves unknown source and dispatches once after replay'
     'clay-svg',
     'clay-timeline',
     'dot',
+    'ascii-art', 'ansi',
   ];
   var registered = await page.evaluate(async function (names) {
     var registry = await import('/modules/answer-renderers.js');
@@ -187,5 +188,16 @@ test('graphviz renders supplied data and rejects invalid input', async function 
   await page.getByRole('img', { name: 'Analysis' }).waitFor();
   assert.ok(await page.locator('main canvas').evaluate(function (canvas) { return canvas.height > 100; }));
   await page.evaluate(function (source) { window.renderFence('dot', source); }, "digraph { A [image=\"https://example.org\"] }");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
+});
+
+test('ansi renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('ansi', source); }, "\\x1b[32mPASS\\x1b[0m  [####]  100%\n      +----+");
+  var art = page.locator('.answer-content pre');
+  await art.waitFor();
+  assert.equal(await art.textContent(), 'PASS  [####]  100%\n      +----+');
+  assert.equal(await art.locator('span').first().evaluate(function (el) { return el.style.color; }), 'rgb(85, 175, 103)');
+  await page.evaluate(function (source) { window.renderFence('ansi', source); }, "\u001b]8;;https://example.org\u0007");
   await page.locator('pre[data-answer="unavailable"]').waitFor();
 });
