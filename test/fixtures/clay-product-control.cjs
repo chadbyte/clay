@@ -111,6 +111,13 @@ async function main() {
     assert.equal(grid.constraints.rows, 1000);
     assert.deepEqual(grid.schema.required, ['title','columns','rows']);
     assert.equal(grid.load, undefined);
+    var academic = catalog.renderers.entries.find(function (entry) { return entry.id === 'clay-academic'; });
+    assert.deepEqual(academic.schema.kinds, ['math','geometry','citation','text','structure','sequence','reaction']);
+    assert.deepEqual(academic.bindings, ['cases','math.variables','geometry.radius']);
+    var science = await call('discover_product_controls', { rendererReference: 'academic' });
+    assert.match(science.renderers.instructions, /Crossref/);
+    var mathematics = await call('discover_product_controls', { rendererReference: 'mathematics' });
+    assert.match(mathematics.renderers.instructions, /Symbolic derivative/);
     var plots = await call('discover_product_controls', { rendererReference: 'plots' });
     assert.match(plots.renderers.instructions, /clay-plot/);
     var basic = await call('discover_product_controls', { rendererReference: 'basic' });
