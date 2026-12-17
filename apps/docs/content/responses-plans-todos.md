@@ -52,6 +52,8 @@ Ask for a labelled drawing to illustrate a concept. Clay Studio displays simple 
 
 An interactive answer can pair a choice with a chart or table. Changing the choice switches between data sets included in the reply. Reopening the conversation restores the initial selection.
 
+Ask for a timeline to compare project phases or milestones. Clay sorts events by start date and shows their durations on a shared scale.
+
 ## Plans and todos
 
 Providers can expose plans or todo updates in the conversation. These help explain sequencing and progress. Availability and rendering depend on the runtime.

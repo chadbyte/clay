@@ -45,6 +45,7 @@ test('answer registry preserves unknown source and dispatches once after replay'
     'vega-lite',
     'clay-grid',
     'clay-svg',
+    'clay-timeline',
   ];
   var registered = await page.evaluate(async function (names) {
     var registry = await import('/modules/answer-renderers.js');
@@ -168,4 +169,13 @@ test('A2UI controls update a local view and cannot select executable content', a
   doc.view.language = 'html';
   var validate = (await import('../lib/a2ui/contract.mjs')).validateResponse;
   assert.throws(function () { validate(JSON.stringify(doc)); }, /bound view/);
+});
+
+test('timeline renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('clay-timeline', source); }, "{\"title\":\"Field study\",\"events\":[{\"label\":\"Report\",\"start\":\"2026-05-25\"},{\"label\":\"Sampling\",\"start\":\"2026-05-01\",\"end\":\"2026-05-16\"}]}");
+  await page.locator('.answer-timeline').waitFor();
+  assert.equal(await page.locator('.answer-timeline strong').first().textContent(), 'Sampling');
+  await page.evaluate(function (source) { window.renderFence('clay-timeline', source); }, "{\"title\":\"Test\",\"events\":[{\"label\":\"Bad date\",\"start\":\"2026-02-30\"}]}");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
 });
