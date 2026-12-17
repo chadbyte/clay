@@ -91,5 +91,5 @@ test('lazy diagram continuation survives pending-to-committed binding but reject
     Object.assign(state, change); context.mermaid = {}; release(); await flush(); assert.equal(context.rendered, expected);
   }
   await check({}, 1); await check({ paneCommittedBinding: {} }, 0); await check({ myUserId: 'foreign' }, 0);
-  await check({ currentSlug: 'other' }, 0); await check({ projectSplitViewSocketGeneration: 2 }, 0);
+  await check({ activeSessionId: 2 }, 0); await check({ currentSlug: 'other' }, 0); await check({ projectSplitViewSocketGeneration: 2 }, 0);
 });
