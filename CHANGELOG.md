@@ -1,3 +1,10 @@
+# [5.8.0-beta.7](https://github.com/chadbyte/clay/compare/v5.8.0-beta.6...v5.8.0-beta.7) (2026-12-17)
+
+
+### Bug Fixes
+
+* **voice:** distinguish key and transcription connection errors ([#688](https://github.com/chadbyte/clay/issues/688)) ([4d16845](https://github.com/chadbyte/clay/commit/4d16845f8ca7c8f985c69a10b7e4f10d3168fad2))
+
 # [5.8.0-beta.6](https://github.com/chadbyte/clay/compare/v5.8.0-beta.5...v5.8.0-beta.6) (2026-12-17)
 
 
