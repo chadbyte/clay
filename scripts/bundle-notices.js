@@ -20,7 +20,7 @@ module.exports = function noticesFor(result, filename, header) {
     var files = fs.readdirSync(item.directory).filter(function (file) { return /^(LICENSE|COPYING|NOTICE)(\.|$)/i.test(file); });
     if (!files.length) throw new Error('Missing license for ' + name);
     notices.push('\n=== ' + name + '@' + item.pkg.version + ' (' + item.pkg.license + ') ===\n');
-    files.forEach(function (file) { notices.push(fs.readFileSync(path.join(item.directory, file), 'utf8')); });
+    files.forEach(function (file) { notices.push(fs.readFileSync(path.join(item.directory, file), 'utf8').replace(/\r\n/g, '\n')); });
   });
   fs.writeFileSync(path.join(__dirname, '../LICENSES/' + filename), notices.join('\n').trimEnd() + '\n');
 };

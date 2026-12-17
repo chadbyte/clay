@@ -97,10 +97,14 @@
   "devDependencies": {
     "@a2ui/lit": "0.16.0",
     "@a2ui/web_core": "0.16.1",
+    "@dagrejs/dagre": "3.1.5",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/git": "^10.0.1",
+    "abcjs": "6.7.3",
     "esbuild": "0.28.2",
     "semantic-release": "^25.0.3",
+    "smiles-drawer": "2.4.2",
+    "three": "0.187.0",
     "vega": "6.4.3",
     "vega-interpreter": "2.3.3",
     "vega-lite": "6.5.0"
