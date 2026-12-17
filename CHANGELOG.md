@@ -1,3 +1,21 @@
+# [5.8.0-beta.9](https://github.com/chadbyte/clay/compare/v5.8.0-beta.8...v5.8.0-beta.9) (2026-12-17)
+
+
+### Features
+
+* **chat:** add interactive Three.js shape previews ([5b96b20](https://github.com/chadbyte/clay/commit/5b96b2085a01b2eb2ecc8f79f3fca45b9e32e109))
+* **chat:** add sortable data grids and CSV export ([a57b320](https://github.com/chadbyte/clay/commit/a57b320bc7432e35f1a313a68f8e580df80608e6))
+* **chat:** bind A2UI choices to local charts and tables ([10536f1](https://github.com/chadbyte/clay/commit/10536f17ee0bf75c572b25304346b2a7275f77c8))
+* **chat:** draw small molecules from SMILES notation ([b1ea95b](https://github.com/chadbyte/clay/commit/b1ea95b01a74c25076e46ca2081165b4f78d4bb6))
+* **chat:** engrave short ABC melodies in replies ([d833609](https://github.com/chadbyte/clay/commit/d8336096f679d26662203f3c99fb0be879642ede))
+* **chat:** plot GeoJSON routes and regional values locally ([1ded75d](https://github.com/chadbyte/clay/commit/1ded75db2b929883a8693720de22b1f80803d0df))
+* **chat:** preserve ASCII art and ANSI formatting ([a07a993](https://github.com/chadbyte/clay/commit/a07a993d9513106038712b45f932df0ca3ed835c))
+* **chat:** register answer renderers and guide format selection ([28b3eb4](https://github.com/chadbyte/clay/commit/28b3eb463ab32f9ca951554858025ef051b9fdb7))
+* **chat:** render bounded Vega-Lite charts in answers ([3cc336e](https://github.com/chadbyte/clay/commit/3cc336e516b908f3f12f030ef0a0c8695250f633))
+* **chat:** render directed Graphviz DOT chains with Dagre ([0d80abe](https://github.com/chadbyte/clay/commit/0d80abe136e47fc965e00b6f56cd35081cf95610))
+* **chat:** render static SVG drawings from safe shapes ([a9fe319](https://github.com/chadbyte/clay/commit/a9fe319c0b7609fdb055b8028ae3a3187ced8394))
+* **chat:** show dated milestones and intervals on a timeline ([4272134](https://github.com/chadbyte/clay/commit/427213412f517cbde22ee811737da99bd3f314f8))
+
 # [5.8.0-beta.8](https://github.com/chadbyte/clay/compare/v5.8.0-beta.7...v5.8.0-beta.8) (2026-12-17)
 
 
