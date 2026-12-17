@@ -43,6 +43,15 @@ test('answer registry preserves unknown source and dispatches once after replay'
   var formats = [
     'clay-a2ui',
     'vega-lite',
+    'clay-grid',
+    'clay-svg',
+    'clay-timeline',
+    'dot',
+    'ascii-art', 'ansi',
+    'geojson',
+    'clay-3d',
+    'abc',
+    'smiles',
   ];
   var registered = await page.evaluate(async function (names) {
     var registry = await import('/modules/answer-renderers.js');
@@ -92,4 +101,192 @@ test('charts render signed inline values once and refuse remote or executable sp
     await page.evaluate(function (input) { window.renderFence('vega-lite', JSON.stringify(input.spec), input.kind); }, { spec: chart(), kind: kind });
     assert.equal(await page.locator('pre[data-answer]').count(), 0);
   }
+});
+
+test('grid filters, sorts numerically and exports visible data without active formulas', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function () {
+    window.renderFence('clay-grid', JSON.stringify({ title: 'Items', columns: ['Label', 'Cost'],
+      rows: [['=SUM(1,2)', 12], ['<b>Safe</b>', 2], ['Other', -2]] }));
+  });
+  await page.getByRole('button', { name: 'Cost' }).click();
+  assert.deepEqual(await page.locator('tbody td:nth-child(2)').allTextContents(), ['-2', '2', '12']);
+  assert.equal(await page.locator('td b').count(), 0);
+  await page.getByRole('searchbox').fill('sum');
+  await page.getByText('Columns', { exact: true }).click();
+  await page.getByLabel('Cost', { exact: true }).uncheck();
+  assert.equal(await page.locator('tbody td').count(), 1);
+  var download = page.waitForEvent('download');
+  await page.getByText('Download CSV').click();
+  var csv = require('node:fs').readFileSync(await (await download).path(), 'utf8');
+  assert.equal(csv, '"Label"\r\n"\'=SUM(1,2)"');
+});
+
+test('grid controls leave message copy idle and numeric strings sort with numbers', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function () {
+    navigator.clipboard.writeText = async function () { window.copied = true; };
+    window.renderFence('clay-grid', JSON.stringify({ title: 'Amounts', columns: ['Amount'],
+      rows: [[-10], [-2], ['-5'], ['n/a'], ['1.25'], [1], ['2e1']] }));
+  });
+  await page.getByRole('searchbox').click();
+  await page.getByText('Columns', { exact: true }).click();
+  await page.getByText('Response source', { exact: true }).click();
+  assert.equal(await page.locator('.copy-primed, .copy-done').count(), 0);
+  assert.equal(await page.evaluate(function () { return !!window.copied; }), false);
+  var heading = page.getByRole('button', { name: /Amount/ });
+  var sorted = ['-10', '-5', '-2', '1', '1.25', '2e1', 'n/a'];
+  await heading.click();
+  assert.deepEqual(await page.locator('tbody td').allTextContents(), sorted);
+  await heading.click();
+  assert.deepEqual(await page.locator('tbody td').allTextContents(), sorted.reverse());
+  await page.locator('.msg-assistant').evaluate(function (row) { row.click(); });
+  assert.equal(await page.locator('.copy-primed').count(), 1);
+});
+
+test('static SVG is rebuilt from shapes only and ordinary svg examples stay as code', async function (t) {
+  var page = await setup(t);
+  var drawing = '<svg viewBox="0 0 100 80"><title>Orbit</title><circle cx="50" cy="40" r="20" fill="#145abc"/></svg>';
+  await page.evaluate(function (svg) { window.renderFence('svg', svg); }, drawing);
+  assert.equal(await page.locator('main pre').textContent(), drawing);
+  await page.evaluate(function (svg) { window.renderFence('clay-svg', svg); }, drawing);
+  await page.getByRole('img', { name: 'Orbit' }).waitFor();
+  for (var bad of ['<image href="/leak"/>', '<script/>', '<g onload="bad()"/>', '<foreignObject/>', '<path fill="url(/leak)"/>', '<animate/>', '<style/>']) {
+    await page.evaluate(function (part) { window.renderFence('clay-svg', '<svg viewBox="0 0 1 1">' + part + '</svg>'); }, bad);
+    await page.locator('pre[data-answer="unavailable"]').waitFor();
+    assert.equal(await page.locator('main svg').count(), 0);
+  }
+});
+
+test('A2UI controls update a local view and cannot select executable content', async function (t) {
+  var page = await setup(t);
+  var doc = JSON.parse(JSON.stringify(fixture.sample));
+  doc.view = { language: 'clay-grid', path: '/choice', cases: [
+    { value: 'pilot', spec: { title: 'Teams', columns: ['Region'], rows: [['North']] } },
+    { value: 'all', spec: { title: 'Teams', columns: ['Region'], rows: [['North'], ['South']] } }
+  ] };
+  await page.evaluate(function (value) { window.render(value); }, doc);
+  await page.getByRole('cell', { name: 'North' }).waitFor();
+  var requests = [];
+  page.on('request', function (request) { requests.push(request.url()); });
+  await page.frameLocator('iframe').getByText('Everyone', { exact: true }).click();
+  await page.getByRole('cell', { name: 'South' }).waitFor();
+  assert.deepEqual(requests, []);
+  doc.view.language = 'html';
+  var validate = (await import('../lib/a2ui/contract.mjs')).validateResponse;
+  assert.throws(function () { validate(JSON.stringify(doc)); }, /bound view/);
+});
+
+test('timeline renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('clay-timeline', source); }, "{\"title\":\"Field study\",\"events\":[{\"label\":\"Report\",\"start\":\"2026-05-25\"},{\"label\":\"Sampling\",\"start\":\"2026-05-01\",\"end\":\"2026-05-16\"}]}");
+  await page.locator('.answer-timeline').waitFor();
+  assert.equal(await page.locator('.answer-timeline strong').first().textContent(), 'Sampling');
+  await page.evaluate(function (source) { window.renderFence('clay-timeline', source); }, "{\"title\":\"Test\",\"events\":[{\"label\":\"Bad date\",\"start\":\"2026-02-30\"}]}");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
+});
+
+test('graphviz renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('dot', source); }, "digraph Analysis { Sample -> \"Quality check\" -> Model; Sample -> Archive; }");
+  await page.getByRole('img', { name: 'Analysis' }).waitFor();
+  assert.ok(await page.locator('main canvas').evaluate(function (canvas) { return canvas.height > 100; }));
+  await page.evaluate(function (source) { window.renderFence('dot', source); }, "digraph { A [image=\"https://example.org\"] }");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
+});
+
+test('ansi renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('ansi', source); }, "\\x1b[32mPASS\\x1b[0m  [####]  100%\n      +----+");
+  var art = page.locator('.answer-content pre');
+  await art.waitFor();
+  assert.equal(await art.textContent(), 'PASS  [####]  100%\n      +----+');
+  assert.equal(await art.locator('span').first().evaluate(function (el) { return el.style.color; }), 'rgb(85, 175, 103)');
+  await page.evaluate(function (source) { window.renderFence('ansi', source); }, "\u001b]8;;https://example.org\u0007");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
+});
+
+test('geojson renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('geojson', source); }, "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[174.7,-36.8],[175,-37],[175.4,-36.95]]},\"properties\":{\"name\":\"Route\"}},{\"type\":\"Feature\",\"geometry\":{\"type\":\"Point\",\"coordinates\":[175,-37]},\"properties\":{\"name\":\"Station\"}}]}");
+  await page.getByRole('img', { name: 'GeoJSON map' }).waitFor();
+  assert.equal(await page.locator('main circle title').textContent(), 'Station');
+  assert.equal(await page.locator('main path').count(), 1);
+  await page.evaluate(function (source) { window.renderFence('geojson', source); }, "{\"type\":\"Point\",\"coordinates\":[200,20]}");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
+});
+
+test('missing polygon values are distinct from zero and constant measurements', async function (t) {
+  var page = await setup(t);
+  for (var values of [[0, null, 100], [0, null, 0]]) {
+    await page.evaluate(function (items) {
+      window.renderFence('geojson', JSON.stringify({ type: 'FeatureCollection', features: items.map(function (value, i) {
+        return { type: 'Feature', properties: { value: value }, geometry: { type: 'Polygon',
+          coordinates: [[[i,0],[i+1,0],[i+1,1],[i,1],[i,0]]] } };
+      }) }));
+    }, values);
+    await page.locator('.answer-content small').waitFor();
+    var paths = page.locator('main path');
+    assert.notEqual(await paths.nth(0).getAttribute('fill'), await paths.nth(1).getAttribute('fill'));
+    assert.match(await paths.nth(0).textContent(), /· 0/);
+    assert.match(await paths.nth(1).textContent(), /No data/);
+    assert.match(await page.locator('.answer-content small').textContent(), /No data/);
+  }
+});
+
+test('three renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('clay-3d', source); }, "{\"title\":\"Spatial layout\",\"objects\":[{\"type\":\"box\",\"size\":[3,0.2,2]},{\"type\":\"cylinder\",\"position\":[-0.8,0.6,0],\"color\":\"#e59a52\"},{\"type\":\"sphere\",\"position\":[0.7,0.6,0],\"color\":\"#40a483\"}]}");
+  var path = page.locator('main svg path').first();
+  await path.waitFor();
+  var before = await path.getAttribute('d');
+  await page.getByRole('slider', { name: 'Rotate' }).press('ArrowRight');
+  assert.notEqual(await path.getAttribute('d'), before);
+  await page.getByText('Reset view').click();
+  assert.equal(await path.getAttribute('d'), before);
+  await page.getByRole('slider', { name: 'Rotate' }).click();
+  assert.equal(await page.locator('.copy-primed').count(), 0);
+  await page.evaluate(function (source) { window.renderFence('clay-3d', source); }, "{\"title\":\"Script\",\"objects\":[{\"type\":\"script\"}]}");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
+});
+
+test('abc renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('abc', source); }, "X:1\nT:Scale study\nM:4/4\nL:1/4\nK:C\nC D E F | G A B c | c B A G | F E D C |]");
+  await page.getByRole('img', { name: 'Scale study' }).waitFor();
+  assert.ok(await page.locator('main svg path').count() > 8);
+  assert.doesNotMatch(await page.locator('main svg').getAttribute('viewBox'), /NaN/);
+  await page.evaluate(function (source) { window.renderFence('abc', source); }, "X:1\n%%begintext\nK:C\nCDEF");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
+});
+
+test('ABC counts visible, invisible and multimeasure rests towards the limit', async function (t) {
+  var page = await setup(t);
+  for (var rest of ['z', 'x', 'Z']) {
+    await page.evaluate(function (value) { window.renderFence('abc', 'X:1\nK:C\n' + value); }, rest);
+    await page.locator('.answer-content svg').waitFor();
+    await page.evaluate(function (value) { window.renderFence('abc', 'X:1\nK:C\nC' + value.repeat(400)); }, rest);
+    await page.locator('pre[data-answer="unavailable"]').waitFor();
+  }
+});
+
+test('SMILES checks ring pairs across branches and permits reuse after closure', async function (t) {
+  var page = await setup(t);
+  for (var text of ['C1CC', 'CC(C1)C', 'C%12CC', 'C11', 'C1C1', 'C12CC12']) {
+    await page.evaluate(function (value) { window.renderFence('smiles', value); }, text);
+    await page.locator('pre[data-answer="unavailable"]').waitFor();
+  }
+  for (var valid of ['C1CC1C1CC1', 'C%12CC%12', 'C1C(CC1)C', '[13CH3]C']) {
+    await page.evaluate(function (value) { window.renderFence('smiles', value); }, valid);
+    await page.getByRole('img', { name: /Molecular structure/ }).waitFor();
+  }
+});
+
+test('smiles renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('smiles', source); }, "CC(=O)Oc1ccccc1C(=O)O");
+  await page.getByRole('img', { name: /Molecular structure/ }).waitFor();
+  assert.ok(await page.locator('main svg line, main svg path').count() > 6);
+  await page.evaluate(function (source) { window.renderFence('smiles', source); }, "CC(=O");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
 });
