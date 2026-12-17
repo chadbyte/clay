@@ -46,6 +46,7 @@ test('answer registry preserves unknown source and dispatches once after replay'
     'clay-grid',
     'clay-svg',
     'clay-timeline',
+    'dot',
   ];
   var registered = await page.evaluate(async function (names) {
     var registry = await import('/modules/answer-renderers.js');
@@ -177,5 +178,14 @@ test('timeline renders supplied data and rejects invalid input', async function 
   await page.locator('.answer-timeline').waitFor();
   assert.equal(await page.locator('.answer-timeline strong').first().textContent(), 'Sampling');
   await page.evaluate(function (source) { window.renderFence('clay-timeline', source); }, "{\"title\":\"Test\",\"events\":[{\"label\":\"Bad date\",\"start\":\"2026-02-30\"}]}");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
+});
+
+test('graphviz renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('dot', source); }, "digraph Analysis { Sample -> \"Quality check\" -> Model; Sample -> Archive; }");
+  await page.getByRole('img', { name: 'Analysis' }).waitFor();
+  assert.ok(await page.locator('main canvas').evaluate(function (canvas) { return canvas.height > 100; }));
+  await page.evaluate(function (source) { window.renderFence('dot', source); }, "digraph { A [image=\"https://example.org\"] }");
   await page.locator('pre[data-answer="unavailable"]').waitFor();
 });
