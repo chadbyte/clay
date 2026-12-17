@@ -101,6 +101,8 @@
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/git": "^10.0.1",
     "abcjs": "6.7.3",
+    "d3-contour": "4.0.2",
+    "d3-sankey": "0.12.3",
     "esbuild": "0.28.2",
     "semantic-release": "^25.0.3",
     "smiles-drawer": "2.4.2",
