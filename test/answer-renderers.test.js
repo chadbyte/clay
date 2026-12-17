@@ -44,6 +44,7 @@ test('answer registry preserves unknown source and dispatches once after replay'
     'clay-a2ui',
     'vega-lite',
     'clay-grid',
+    'clay-svg',
   ];
   var registered = await page.evaluate(async function (names) {
     var registry = await import('/modules/answer-renderers.js');
@@ -134,4 +135,18 @@ test('grid controls leave message copy idle and numeric strings sort with number
   assert.deepEqual(await page.locator('tbody td').allTextContents(), sorted.reverse());
   await page.locator('.msg-assistant').evaluate(function (row) { row.click(); });
   assert.equal(await page.locator('.copy-primed').count(), 1);
+});
+
+test('static SVG is rebuilt from shapes only and ordinary svg examples stay as code', async function (t) {
+  var page = await setup(t);
+  var drawing = '<svg viewBox="0 0 100 80"><title>Orbit</title><circle cx="50" cy="40" r="20" fill="#145abc"/></svg>';
+  await page.evaluate(function (svg) { window.renderFence('svg', svg); }, drawing);
+  assert.equal(await page.locator('main pre').textContent(), drawing);
+  await page.evaluate(function (svg) { window.renderFence('clay-svg', svg); }, drawing);
+  await page.getByRole('img', { name: 'Orbit' }).waitFor();
+  for (var bad of ['<image href="/leak"/>', '<script/>', '<g onload="bad()"/>', '<foreignObject/>', '<path fill="url(/leak)"/>', '<animate/>', '<style/>']) {
+    await page.evaluate(function (part) { window.renderFence('clay-svg', '<svg viewBox="0 0 1 1">' + part + '</svg>'); }, bad);
+    await page.locator('pre[data-answer="unavailable"]').waitFor();
+    assert.equal(await page.locator('main svg').count(), 0);
+  }
 });
