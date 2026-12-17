@@ -1,7 +1,7 @@
 .answer-view { margin: 14px 0; min-width: 0; }
 .answer-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
 .answer-actions strong { font-size: 13px; margin-right: auto; overflow-wrap: anywhere; }
-.answer-content { min-width: 0; overflow: auto; }
+.answer-content { display: block; min-width: 0; overflow: auto; }
 .answer-content > svg { display: block; max-width: 100%; height: auto; margin: auto; }
 .answer-view > details { font-size: 12px; margin-top: 6px; }
 .answer-view > details > summary { cursor: pointer; color: var(--text-muted); }
@@ -15,7 +15,12 @@
 .answer-expanded, #answer-view-panel { background: var(--bg); color: var(--text); padding: 14px; overflow: auto; }
 .answer-expanded { width: min(94vw, 1200px); max-height: 94vh; border-radius: 12px; border: 1px solid var(--border); }
 .answer-expanded::backdrop { background: #0006; }
-.answer-expanded > button { display: block; margin: 0 0 10px auto; }
+.answer-expanded > .answer-actions { justify-content: flex-end; }
+.answer-expanded.answer-full {
+  box-sizing: border-box; margin: 0; width: 100%; height: 100%;
+  max-width: none; max-height: none; border-radius: 0;
+}
+.answer-expanded [aria-pressed="true"] { background: var(--bg-hover); }
 #answer-view-panel { position: absolute; inset: 0 0 0 auto; width: min(540px, 100%); z-index: 40; border-left: 1px solid var(--border); }
 .answer-table { max-height: 380px; overflow: auto; margin: 6px 0; }
 .answer-table table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -31,3 +36,13 @@
 .answer-timeline small { margin-left: auto; font-variant-numeric: tabular-nums; }
 .answer-timeline li div { flex: 0 0 100%; position: relative; background: var(--border); height: 6px; border-radius: 3px; }
 .answer-timeline span { display: block; position: absolute; height: 100%; min-width: 6px; background: var(--accent, currentColor); border-radius: 3px; }
+.answer-content > :is(button, label, input, select, output) { margin-block: 3px; margin-inline-end: 6px; }
+.answer-content :is(input, select) { max-width: 100%; accent-color: var(--accent); }
+.answer-content select { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; }
+.answer-content output { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.answer-content canvas { max-width: 100%; height: auto; }
+.answer-content :is(button, input, select, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 520px) {
+  .answer-actions > strong { flex-basis: 100%; }
+  .answer-content input[type="range"] { vertical-align: middle; }
+}

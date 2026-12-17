@@ -290,3 +290,40 @@ test('smiles renders supplied data and rejects invalid input', async function (t
   await page.evaluate(function (source) { window.renderFence('smiles', source); }, "CC(=O");
   await page.locator('pre[data-answer="unavailable"]').waitFor();
 });
+
+test('source, clipboard, expansion, workbench and session changes preserve the answer contract', async function (t) {
+  var page = await setup(t);
+  var source = '{"title":"Items","columns":["Label","Cost"],"rows":[["alpha",27],["beta",14]]}';
+  await page.evaluate(function (s) {
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async function (v) { window.copied = v; }}});
+    var panels = document.createElement('div');
+    panels.id = 'main-panels';
+    document.body.append(panels);
+    window.renderFence('clay-grid',s);
+  },source);
+  function click(name) { return page.getByRole('button',{name:name,exact:true}).click(); }
+  await click('Copy source');
+  assert.equal(await page.evaluate(function () { return window.copied; }),source);
+  var download = page.waitForEvent('download');
+  await click('Download source');
+  var received = await download;
+  assert.equal(received.suggestedFilename(),'table.json');
+  assert.equal(require('node:fs').readFileSync(await received.path(),'utf8'),source);
+  await click('Expand');
+  var search = page.getByRole('searchbox');
+  await search.fill('alpha');
+  await click('Close');
+  await page.locator('dialog').waitFor({state:'detached'});
+  assert.equal(await search.inputValue(),'alpha');
+  await click('Open in workbench');
+  var panel = page.locator('#answer-view-panel');
+  await panel.getByRole('searchbox').waitFor();
+  assert.equal(await panel.getByRole('searchbox').inputValue(),'');
+  await page.evaluate(async function () {
+    (await import('/modules/store.js')).store.set({activeSessionId:7654});
+  });
+  assert.equal(await panel.count(),0);
+  await page.evaluate(function () { window.renderFence('clay-grid','x'.repeat(100001)); });
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
+  assert.equal((await page.locator('main code').textContent()).length,100001);
+});

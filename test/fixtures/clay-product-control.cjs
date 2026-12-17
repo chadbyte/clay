@@ -105,6 +105,14 @@ async function main() {
     var tools = await bridge.listTools();
     ['discover_product_controls', 'inspect_session_control', 'control_project_session'].forEach(function (name) { assert.ok(tools.some(function (tool) { return tool.name === name; })); });
     var capabilities = await call('discover_product_controls'); assert.ok(capabilities.excluded.includes('workerCreation')); assert.ok(capabilities.excluded.includes('serverSettings')); assert.ok(capabilities.excluded.includes('userSettings'));
+    assert.ok(capabilities.renderers.topics.includes('basic'));
+    var catalog = await call('discover_product_controls', { rendererReference: 'catalog' });
+    var grid = catalog.renderers.entries.find(function (entry) { return entry.id === 'clay-grid'; });
+    assert.equal(grid.constraints.rows, 1000);
+    assert.deepEqual(grid.schema.required, ['title','columns','rows']);
+    assert.equal(grid.load, undefined);
+    var basic = await call('discover_product_controls', { rendererReference: 'basic' });
+    assert.match(basic.renderers.instructions, /clay-grid/);
     var driverSession = target.sm.createSession({ ownerId: 'owner', vendor: 'codex' }); driverSession._sdkQueryGeneration = 1;
     assert.equal((await target.getMcpBridgeHandler(driverSession.localId, true, 1).listTools()).some(function (tool) { return tool.name === 'control_project_session'; }), false);
     var otherSession = otherMate.sm.createSession({ ownerId: 'owner' }); otherSession._sdkQueryGeneration = 1;
@@ -185,6 +193,10 @@ async function main() {
     var nativeActions = nativeServer.tools.find(function (tool) { return tool.name === 'control_project_session'; }).inputSchema.action.options;
     ['queue_add', 'queue_edit', 'queue_cancel', 'queue_reorder', 'vendor', 'force_stop'].forEach(function (action) { assert.ok(nativeActions.includes(action)); });
     var nativeControl = nativeServer.tools.find(function (tool) { return tool.name === 'discover_product_controls'; });
+    assert.ok(nativeControl.inputSchema.rendererReference.unwrap().options.includes('bindings'));
+    assert.ok(nativeControl.inputSchema.rendererReference.unwrap().options.includes('catalog'));
+    assert.ok(!(await nativeControl.handler({ rendererReference:'catalog' })).isError);
+    assert.equal((await nativeControl.handler({ rendererReference: '../other' })).isError, true);
     var roster = users.loadUsers(); users.saveUsers(Object.assign({}, roster, { users: roster.users.filter(function (user) { return user.id !== 'owner'; }) }));
     assert.equal((await nativeControl.handler({})).isError, true);
     users.saveUsers(roster);
@@ -201,6 +213,10 @@ async function main() {
     bridge = source.getMcpBridgeHandler(sourceSession.localId, true, 9);
     var resumedControl = (await bridge.listTools()).find(function (tool) { return tool.name === 'control_project_session'; });
     assert.ok(resumedControl);
+    var resumedReference = await call('discover_product_controls', { rendererReference: 'basic' });
+    assert.match(resumedReference.renderers.instructions, /vega-lite/);
+    var resumedCatalog = await call('discover_product_controls', { rendererReference:'catalog' });
+    assert.deepEqual(resumedCatalog.renderers.entries, catalog.renderers.entries);
     var resumedImports = (await bridge.listTools()).find(function (tool) { return tool.name === 'inspect_project_control'; });
     assert.ok(resumedImports.inputSchema.properties.action.enum.includes('import_visibility'));
     ['queue_add', 'queue_edit', 'queue_cancel', 'queue_reorder', 'vendor'].forEach(function (action) { assert.ok(resumedControl.inputSchema.properties.action.enum.includes(action)); });

@@ -40,9 +40,13 @@ While the agent is writing an interactive answer, **Preparing interactive viewâ€
 
 ## Explore charts and data
 
-Ask for a chart to compare values or see a trend. Clay Studio supports bar, line, area and point charts using data included in the answer. **Expand** gives you a larger view. On the main workspace, **Open in workbench** opens a separate copy where available. **Response source** shows the supplied data and **Download source** saves it to your device. Check the data before relying on a conclusion.
+Ask for a chart to compare values or see a trend. Clay Studio supports bar, line, area and point charts using data included in the answer. **Expand** gives you a larger view. Select **Full screen** to fill the Clay window. **Close** returns to the same preview with your changes intact. On the main workspace, **Open in workbench** opens a separate copy where available. **Reset** restores the original preview. **Response source** shows the supplied data. Use **Copy source** for the clipboard or **Download source** to save a file. Check the data before relying on a conclusion.
 
-If a preview is unavailable, you can still read the original source. Ask for a simpler chart with inline values and two axes. Remote datasets and custom chart expressions are unsupported.
+If a preview is too large, takes too long or uses an unsupported format version, you can still read the source. Ask for fewer rows or a smaller example. Clay limits shared previews to six per answer and 100,000 characters each. Individual formats can have lower limits. Clay prepares graphs and charts in browser workers. If a worker is unavailable or takes longer than ten seconds, Clay keeps the original source visible. Closing a conversation cancels pending calculations.
+
+If a preview grows too large while you explore it, Clay replaces it with the original source. Choose **Reset** to try the original view again, or ask for a simpler chart with inline values and two axes. Remote datasets and custom chart expressions are unsupported.
+
+For a flowchart or sequence diagram, ask for a self-contained diagram without external links or images. If it cannot be displayed, the diagram source stays in the conversation.
 
 For a longer comparison, ask for a searchable table. Use **Filter rows** to search visible columns, select a heading to sort, or use **Columns** to hide fields. In ascending order, numbers and numeric text sort together before other values. For example, `"-5"` sorts between `-10` and `-2`.
 
