@@ -60,6 +60,8 @@ Ask for ASCII art or coloured ANSI output to keep spaces and line breaks intact.
 
 GeoJSON replies plot supplied points, routes and polygons without fetching map tiles. Hover over a shape for its name and value. For regional comparisons, give each polygon a numeric `value`. When only some regions have measurements, grey means **No data**. Zero is a measurement and stays blue. The map uses a flat local projection. Split routes at the antimeridian before plotting.
 
+For a simple 3D arrangement, ask for boxes, spheres or cylinders. Use **Rotate**, **Tilt** and **Zoom** to inspect the scene, then **Reset view** to return to its original angle. The viewer supports up to 24 shapes. It cannot load external models or scripts.
+
 ## Plans and todos
 
 Providers can expose plans or todo updates in the conversation. These help explain sequencing and progress. Availability and rendering depend on the runtime.

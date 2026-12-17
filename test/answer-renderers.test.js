@@ -49,6 +49,7 @@ test('answer registry preserves unknown source and dispatches once after replay'
     'dot',
     'ascii-art', 'ansi',
     'geojson',
+    'clay-3d',
   ];
   var registered = await page.evaluate(async function (names) {
     var registry = await import('/modules/answer-renderers.js');
@@ -229,4 +230,20 @@ test('missing polygon values are distinct from zero and constant measurements', 
     assert.match(await paths.nth(1).textContent(), /No data/);
     assert.match(await page.locator('.answer-content small').textContent(), /No data/);
   }
+});
+
+test('three renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('clay-3d', source); }, "{\"title\":\"Spatial layout\",\"objects\":[{\"type\":\"box\",\"size\":[3,0.2,2]},{\"type\":\"cylinder\",\"position\":[-0.8,0.6,0],\"color\":\"#e59a52\"},{\"type\":\"sphere\",\"position\":[0.7,0.6,0],\"color\":\"#40a483\"}]}");
+  var path = page.locator('main svg path').first();
+  await path.waitFor();
+  var before = await path.getAttribute('d');
+  await page.getByRole('slider', { name: 'Rotate' }).press('ArrowRight');
+  assert.notEqual(await path.getAttribute('d'), before);
+  await page.getByText('Reset view').click();
+  assert.equal(await path.getAttribute('d'), before);
+  await page.getByRole('slider', { name: 'Rotate' }).click();
+  assert.equal(await page.locator('.copy-primed').count(), 0);
+  await page.evaluate(function (source) { window.renderFence('clay-3d', source); }, "{\"title\":\"Script\",\"objects\":[{\"type\":\"script\"}]}");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
 });
