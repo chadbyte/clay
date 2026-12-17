@@ -16,3 +16,4 @@ function bundle(name, entry, label) {
 bundle('charts', "export { compile } from 'vega-lite'; export { View, parse } from 'vega'; export { expressionInterpreter } from 'vega-interpreter';", 'Vega-Lite');
 bundle('graphviz', "export { Graph, layout } from '@dagrejs/dagre';", 'graphviz');
 bundle('three', "export { Box3, Vector3, Scene, Group, OrthographicCamera, Mesh, MeshLambertMaterial, AmbientLight, DirectionalLight, BoxGeometry, SphereGeometry, CylinderGeometry } from 'three'; export { SVGRenderer } from 'three/examples/jsm/renderers/SVGRenderer.js';", 'three');
+bundle('abc', "export { default as renderAbc } from 'abcjs/src/api/abc_tunebook_svg.js';", 'abc');

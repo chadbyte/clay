@@ -50,6 +50,7 @@ test('answer registry preserves unknown source and dispatches once after replay'
     'ascii-art', 'ansi',
     'geojson',
     'clay-3d',
+    'abc',
   ];
   var registered = await page.evaluate(async function (names) {
     var registry = await import('/modules/answer-renderers.js');
@@ -246,4 +247,24 @@ test('three renders supplied data and rejects invalid input', async function (t)
   assert.equal(await page.locator('.copy-primed').count(), 0);
   await page.evaluate(function (source) { window.renderFence('clay-3d', source); }, "{\"title\":\"Script\",\"objects\":[{\"type\":\"script\"}]}");
   await page.locator('pre[data-answer="unavailable"]').waitFor();
+});
+
+test('abc renders supplied data and rejects invalid input', async function (t) {
+  var page = await setup(t);
+  await page.evaluate(function (source) { window.renderFence('abc', source); }, "X:1\nT:Scale study\nM:4/4\nL:1/4\nK:C\nC D E F | G A B c | c B A G | F E D C |]");
+  await page.getByRole('img', { name: 'Scale study' }).waitFor();
+  assert.ok(await page.locator('main svg path').count() > 8);
+  assert.doesNotMatch(await page.locator('main svg').getAttribute('viewBox'), /NaN/);
+  await page.evaluate(function (source) { window.renderFence('abc', source); }, "X:1\n%%begintext\nK:C\nCDEF");
+  await page.locator('pre[data-answer="unavailable"]').waitFor();
+});
+
+test('ABC counts visible, invisible and multimeasure rests towards the limit', async function (t) {
+  var page = await setup(t);
+  for (var rest of ['z', 'x', 'Z']) {
+    await page.evaluate(function (value) { window.renderFence('abc', 'X:1\nK:C\n' + value); }, rest);
+    await page.locator('.answer-content svg').waitFor();
+    await page.evaluate(function (value) { window.renderFence('abc', 'X:1\nK:C\nC' + value.repeat(400)); }, rest);
+    await page.locator('pre[data-answer="unavailable"]').waitFor();
+  }
 });

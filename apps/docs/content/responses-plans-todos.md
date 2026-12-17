@@ -62,6 +62,8 @@ GeoJSON replies plot supplied points, routes and polygons without fetching map t
 
 For a simple 3D arrangement, ask for boxes, spheres or cylinders. Use **Rotate**, **Tilt** and **Zoom** to inspect the scene, then **Reset view** to return to its original angle. The viewer supports up to 24 shapes. It cannot load external models or scripts.
 
+For a short melody, ask for sheet music in ABC notation. Clay displays one tune with up to 400 notes or rests. Each rest symbol (`z`, `x` or `Z`) counts once towards the limit. Expand the score for easier reading or download the `.abc` source. Playback and custom directives are unavailable.
+
 ## Plans and todos
 
 Providers can expose plans or todo updates in the conversation. These help explain sequencing and progress. Availability and rendering depend on the runtime.

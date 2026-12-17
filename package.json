@@ -100,6 +100,7 @@
     "@dagrejs/dagre": "3.1.5",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/git": "^10.0.1",
+    "abcjs": "6.7.3",
     "esbuild": "0.28.2",
     "semantic-release": "^25.0.3",
     "three": "0.187.0",
