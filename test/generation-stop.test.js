@@ -143,7 +143,7 @@ function loadGenerationStop(overrides) {
   };
   vm.runInNewContext(source + '\ninitGenerationStop();', context);
   return {
-    els: els, sent: sent,
+    els: els, sent: sent, stop: context.stopGeneration,
     button: els['generation-stop'],
     click: function () { els['generation-stop'].dispatch('click'); },
     setLocked: function (value) { locked = value; },
@@ -277,4 +277,28 @@ test('a locked Worker keeps Stop available even with a stale idle presentation',
   var f = loadGenerationStop({ locked: true, state: { processing: false } });
   assert.equal(f.button.classList.contains('hidden'), false);
   f.click(); assert.deepEqual(f.sent, [{ type: 'stop' }]);
+});
+
+test('Stop survives an idle composer with a live snapshot or ready queue for this session', function () {
+  var f = loadGenerationStop({ state: { processing: false, activeSessionId: 2, currentSlug: 'p', sessionIsProcessing: true } });
+  assert.equal(f.button.classList.contains('hidden'), false);
+  var queue = { sessionId: 2, projectSlug: 'p', items: [{ state: 'pending' }] };
+  f.setState({ sessionIsProcessing: false, pendingMessageQueue: queue });
+  f.click();
+  assert.deepEqual(f.sent, [{ type: 'stop' }]);
+  [{ paused: true }, { sessionId: 3 }, { projectSlug: 'q' }, { items: [{ state: 'pending', schedule: { ready: false } }] }].forEach(function (change) {
+    f.setState({ pendingMessageQueue: Object.assign({}, queue, change) });
+    assert.equal(f.button.classList.contains('hidden'), true);
+  });
+});
+
+test('header Stop bypasses stale processing only for a connected committed pane', function () {
+  var binding = { sessionId: 2, sessionOriginId: 'target' };
+  var f = loadGenerationStop({ state: { processing: false, paneMode: true, activeSessionId: 2, sessionOriginId: 'target', paneCommittedBinding: binding } });
+  assert.equal(f.stop('header'), false);
+  f.setState({ paneReady: true });
+  assert.equal(f.stop('header'), true);
+  assert.deepEqual(f.sent, [{ type: 'stop', paneBinding: binding }]);
+  f.setState({ activeSessionId: 3 });
+  assert.equal(f.stop('header'), false);
 });
