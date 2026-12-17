@@ -26,7 +26,7 @@ While the agent is writing, you may see the original TeX until the closing delim
 
 ## How the agent presents an answer
 
-Describe what you want to understand. The agent is instructed to choose a useful format and include it directly, without asking you to pick a renderer. You can request plain text or a particular format. The agent may still need your input or approval for the task itself.
+Describe what you want to understand. The agent is instructed to choose a useful format and include it directly, without asking you to pick a renderer. For example, a question about a trend can include a chart alongside the conclusion. You can request plain text or a particular format. The agent may still need your input or approval for the task itself.
 
 ## Explore options inside an answer
 
@@ -37,6 +37,34 @@ Read the summary, then try the available choices, tabs or sliders directly withi
 The response stays in conversation history. Your exploratory selections are temporary and reset to the original defaults when you reopen it. **Response source** reveals the underlying response data. If the interactive view cannot load, the summary and source remain available. If your sign-in has expired, sign in again and reload the conversation before retrying the view. You can also ask the agent to explain the alternatives in plain text.
 
 While the agent is writing an interactive answer, **Preparing interactive view…** appears in place of its unfinished source. The surrounding explanation continues to appear normally. When the answer finishes, the controls load. If the response ends with incomplete interactive data, the view shows an unavailable notice and keeps the source collapsed under **Response source**.
+
+## Explore charts and data
+
+Ask for a chart to compare values or see a trend. Clay Studio supports bar, line, area and point charts using data included in the answer. **Expand** gives you a larger view. On the main workspace, **Open in workbench** opens a separate copy where available. **Response source** shows the supplied data and **Download source** saves it to your device. Check the data before relying on a conclusion.
+
+If a preview is unavailable, you can still read the original source. Ask for a simpler chart with inline values and two axes. Remote datasets and custom chart expressions are unsupported.
+
+For a longer comparison, ask for a searchable table. Use **Filter rows** to search visible columns, select a heading to sort, or use **Columns** to hide fields. In ascending order, numbers and numeric text sort together before other values. For example, `"-5"` sorts between `-10` and `-2`.
+
+**Download CSV** includes all matching rows across pages in the current order and only the visible columns. Formula-like text gets a leading apostrophe for spreadsheet safety. Changes reset when you reopen the answer.
+
+Ask for a labelled drawing to illustrate a concept. Clay Studio displays simple static SVG shapes and text. Scripts, embedded pages, external images, animations and linked resources are excluded. Ordinary SVG code examples stay readable as code.
+
+An interactive answer can pair a choice with a chart or table. Changing the choice switches between data sets included in the reply. Reopening the conversation restores the initial selection.
+
+Ask for a timeline to compare project phases or milestones. Clay sorts events by start date and shows their durations on a shared scale.
+
+For a dependency diagram, ask for a directed graph in Graphviz DOT syntax, such as `digraph Build { Source -> Tests -> Release; }`. Clay lays out up to 100 nodes and 150 edges with Dagre. Use simple identifiers or quoted names. Attributes, subgraphs and Graphviz layout options are unsupported.
+
+Ask for ASCII art or coloured ANSI output to keep spaces and line breaks intact. Clay displays colours, bold and underlining. Terminal commands and link escape sequences fall back to the source.
+
+GeoJSON replies plot supplied points, routes and polygons without fetching map tiles. Hover over a shape for its name and value. For regional comparisons, give each polygon a numeric `value`. When only some regions have measurements, grey means **No data**. Zero is a measurement and stays blue. The map uses a flat local projection. Split routes at the antimeridian before plotting.
+
+For a simple 3D arrangement, ask for boxes, spheres or cylinders. Use **Rotate**, **Tilt** and **Zoom** to inspect the scene, then **Reset view** to return to its original angle. The viewer supports up to 24 shapes. It cannot load external models or scripts.
+
+For a short melody, ask for sheet music in ABC notation. Clay displays one tune with up to 400 notes or rests. Each rest symbol (`z`, `x` or `Z`) counts once towards the limit. Expand the score for easier reading or download the `.abc` source. Playback and custom directives are unavailable.
+
+For a small molecule, ask for a 2D sketch from one SMILES string. Clay previews a single connected structure. If a ring label is missing its partner, Clay shows the source instead. Check that each ring closes, as in `C1CC1`. The preview does not verify chemical validity.
 
 ## Plans and todos
 
