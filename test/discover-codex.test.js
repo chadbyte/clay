@@ -48,9 +48,12 @@ test("Codex imports only the first legacy turn's user and assistant text", async
   f.write(3, [f.meta(3), user("Deleted")]);
   f.options.known.add(nativeId(2));
   f.options.deleted.add(nativeId(3));
+  // File timestamps can trail the session clock on a coarse filesystem.
+  var earlier = new Date(f.now.getTime() - 2000);
+  fs.utimesSync(f.file(1), earlier, earlier);
   assert.deepEqual(await discover.listSessions(f.options), [{
     id: nativeId(1), title: "Review the changes", createdAt: f.now.getTime(),
-    lastActivity: Math.trunc(fs.statSync(f.file(1)).mtimeMs),
+    lastActivity: f.now.getTime(),
     history: [{ type: "user_message", text: "Review the changes" }, { type: "delta", text: "Two notes." }],
   }]);
 });

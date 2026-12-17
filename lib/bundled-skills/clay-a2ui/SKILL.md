@@ -1,9 +1,11 @@
 ---
 name: clay-a2ui
-description: Default to interactive answers when exploring alternatives, changing assumptions, comparing perspectives or adjusting inputs helps the user understand or choose. Compose the UI freely using Clay's local A2UI catalog; ordinary factual answers stay prose.
+description: Reference for the Clay interactive answer schema, supported components, local functions and layout options. Basic interactive answers can use the example in the session instructions directly.
 ---
 
 # Interactive exploration in an answer
+
+Choose the presentation automatically and put the result directly in the answer. As with any answer format, skip announcements, format offers and requests for permission to render. Keep renderer names in fence labels unless the user asks about the format or a limitation matters. Preserve required questions and approvals.
 
 This is available in project chats and private Mate conversations, including floating Mate chat and the full workspace. Use this when the user benefits from trying different options in the answer itself. Examples include exploring wording and intent, comparing technical approaches, adjusting a budget, or inspecting a plan from different priorities. These examples are not templates or topic restrictions. Choose the layout, controls and dimensions that actually help this answer.
 

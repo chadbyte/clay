@@ -24,9 +24,13 @@ Clay Studio displays equations in agent replies. For example, `$E = mc^2$` and `
 
 While the agent is writing, you may see the original TeX until the closing delimiter arrives. Shell variables such as `$API_KEY` and `${HOME}` leave the following Markdown intact. Use a code span or code block to keep TeX source visible. If a formula stays as text, the notation may be unsupported or your browser may have blocked the KaTeX files from jsDelivr. Reload the conversation after restoring access.
 
+## How the agent presents an answer
+
+Describe what you want to understand. The agent is instructed to choose a useful format and include it directly, without asking you to pick a renderer. You can request plain text or a particular format. The agent may still need your input or approval for the task itself.
+
 ## Explore options inside an answer
 
-When changing alternatives, priorities or assumptions would usefully change a result or explanation, agents are instructed to favour an interactive exploration in the answer. The choice still depends on the agent and the information available. You do not need to request a special format. For example, a rollout comparison might let you switch between a pilot and an all-at-once release, with the recommendation and tradeoffs changing together. Simple answers still work well as ordinary text.
+When changing alternatives, priorities or assumptions would usefully change a result or explanation, agents are instructed to favour an interactive exploration in the answer. The choice still depends on the agent and the information available. For example, a rollout comparison might let you switch between a pilot and an all-at-once release, with the recommendation and tradeoffs changing together. Simple answers still work well as ordinary text.
 
 Read the summary, then try the available choices, tabs or sliders directly within the answer. Each answer can use a different layout suited to the question. Longer explanations can preserve separate lines for steps or daily plans. The controls use information already supplied in that answer; changing them does not send a message, call a model or fetch updated facts. The status beneath the exploration describes its loading or availability; **Response source** opens the supplied data. To continue with a particular choice, tell the agent in the composer. Selecting an option does not approve an action or answer a pending question card.
 
