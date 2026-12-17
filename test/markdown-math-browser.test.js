@@ -148,6 +148,16 @@ test('chat renders streamed and replayed maths with KaTeX and preserves literal 
   await openTranscript();
   await assertRendered();
 
+  await inline.evaluate(function (element) {
+    var formula = document.createElement('span');
+    formula.className = 'clay-math';
+    formula.textContent = '$\\ce{2H2 + O2 -> 2H2O}$';
+    element.appendChild(formula);
+    return import('/modules/markdown-math.js').then(function (math) { math.renderChatMath(element); });
+  });
+  await inline.locator('.katex .katex-html').nth(1).waitFor();
+  assert.equal(await pane.locator('script[src$="/contrib/mhchem.min.js"]').count(), 1);
+
   blockKatex = true;
   await page.reload();
   await openTranscript();
