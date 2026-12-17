@@ -88,8 +88,8 @@ test('response JSON retains punctuation through the production Markdown normaliz
 test('exploration guidance is available through the shared prompt and bundled skill discovery', function () {
   var fs = require('fs');
   var source = fs.readFileSync(require.resolve('../lib/project'),'utf8');
-  assert.match(source,/var a2uiPrompt = require\("\.\/a2ui-prompt"\)/);
-  assert.match(source,/a2uiPrompt\.prompt/);
+  assert.match(source,/var answerRendererPrompt = require\("\.\/answer-renderer-prompt"\)/);
+  assert.match(source,/answerRendererPrompt\.prompt/);
   var skill = require('../lib/yoke/skill-discovery').discoverSkills(process.cwd(), {homeDir:'/nonexistent-a2ui-test-home'}).find(function(s){return s.name==='clay-a2ui';});
   assert.ok(skill);
   assert.equal(skill.source,'clay-builtin');

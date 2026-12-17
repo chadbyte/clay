@@ -143,10 +143,13 @@ test("concurrent trackpad movement and scrolling stay below the WebSocket rate l
     await dispatch(300); await tab.waitForTimeout(200);
     assert.equal(wheelSum() - before, 300, "scrolling works again once writable");
 
+    // The simulated reconnect above can also refresh the subscription. Count
+    // only requests sent by the replacement socket after the real close.
     await tab.evaluate(function () { window.socket.close(1000); });
     await tab.waitForFunction(function () { return !window.store.get("connected"); });
-    await tab.evaluate(function () { window.connect(); });
-    await tab.waitForFunction(function () { return window.viewRequests === 4; });
+    await tab.evaluate(function () { window.viewRequests = 0; window.connect(); });
+    await tab.waitForFunction(function () { return window.viewRequests > 0; });
+    assert.equal(await tab.evaluate(function () { return window.viewRequests; }), 1);
     assert.equal(await tab.evaluate(function () { return window.store.get("sharedBrowser").id; }), browserId);
 
     // Two updates can arrive before image decoding completes. The final update still has to paint.
