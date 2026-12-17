@@ -62,3 +62,54 @@ test('Antigravity never-started and already-exited queries terminate without sen
   ended.query.pushMessage('fake'); ended.proc.emit('exit', 0, null);
   assert.equal((await ended.query.forceStop()).status, 'terminated'); assert.deepEqual(ended.signals, []);
 });
+
+var retirement = require('../lib/yoke/force-termination').retirement;
+test('registered SDK and ACP query handles explicitly retire without claiming process exit', async function () {
+  var fixtures = require('./helpers/yoke-adapter-fixtures').createFixtures();
+  var handles = {};
+  fixtures.forEach(function (fixture) { handles[fixture.vendor] = fixture.createHandle(); });
+  handles.muse = require('../lib/yoke/muse-query').createMuseQueryHandle({ handles: new Set(), cwd: process.cwd() }, { skipSkills: true });
+  ['opencode', 'kimi', 'grok', 'copilot', 'qwen', 'junie'].forEach(function (vendor) {
+    handles[vendor] = require('../lib/yoke/acp-query-handle').createAcpQueryHandle({}, { vendor: vendor });
+  });
+  for (var vendor of Object.keys(handles)) {
+    var query = handles[vendor];
+    assert.equal(registry.publicInfo()[vendor].queryRetirement, true, vendor);
+    assert.equal(retirement.support(vendor, query).scope, 'query-connection', vendor);
+    assert.equal((await retirement.operation(vendor, query)()).status, 'retired', vendor);
+    assert.equal(query.retireQuery(), query.retireQuery());
+    assert.equal(query.pushMessage('late'), false, vendor);
+    assert.equal(termination.support(vendor, query).supported, false);
+  }
+});
+test('retirement rejects undeclared, incomplete or misleading operations', async function () {
+  assert.equal(retirement.support('unknown', { retireQuery: function () {} }).supported, false);
+  assert.equal(retirement.support('codex', { abort: function () {}, close: function () {} }).supported, false);
+  var fake = { retireQuery: function () { return { status: 'terminated', scope: 'query-runtime' }; } };
+  assert.equal((await retirement.operation('codex', fake)()).status, 'unconfirmed');
+});
+
+test('a reused Claude IPC worker rejects retirement from an older handle', async function () {
+  var kit = require('../lib/yoke/adapters/claude').contractTestKit;
+  var messages = [], listener;
+  var worker = { onMessage: function (fn) { listener = fn; }, send: function (msg) { messages.push(msg.type); return true; } };
+  var old = kit.createWorkerQueryHandle(worker);
+  var current = kit.createWorkerQueryHandle(worker);
+  assert.equal((await retirement.operation('claude', old)()).status, 'unconfirmed');
+  assert.deepEqual(messages, []);
+  var pending = retirement.operation('claude', current)();
+  listener({ type: 'query_done' });
+  assert.equal((await pending).status, 'retired');
+  assert.deepEqual(messages, ['abort', 'end_messages', 'shutdown']);
+});
+
+test('a stalled provider has a bounded, unconfirmed result and cannot be retried by the same handle', async function (t) {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  var calls = 0;
+  var query = retirement.install({}, function () { calls++; return new Promise(function () {}); }, function () {});
+  var pending = retirement.operation('codex', query)();
+  t.mock.timers.tick(6001);
+  assert.equal((await pending).status, 'unconfirmed');
+  query.retireQuery();
+  assert.equal(calls, 1);
+});

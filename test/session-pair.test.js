@@ -1177,3 +1177,29 @@ test("recentTurns returns user-delimited partner turns with capped selection", f
   ] };
   assert.deepStrictEqual(pairModule.recentTurns(session, 1), [{ user: "Second", delegated: true, response: "Two" }]);
 });
+
+test("Worker retirement through the pair hook leaves siblings running and the Driver unblocked", async function () {
+  var f = fixture(true, { versioned: true, enableMultiWorkerRuntime: true });
+  require("../lib/session-provenance").markWorker(f.driver, f.worker, f.sessions);
+  f.workerB.abortController = new AbortController();
+  f.worker.queryInstance = require("../lib/yoke/force-termination").retirement.install({}, function () {}, function () {});
+  f.sm.broadcastSessionList = function () {};
+  var service = require("../lib/project-session-actions").attachSessionActions({
+    sm: f.sm, onHumanPairStop: f.attached.handleHumanStop, onWorkerStop: f.attached.handleWorkerStop,
+    sdk: { forceStopSession: require("../lib/sdk-force-stop").createForceStop({
+      sm: f.sm, provider: function () { return "codex"; }, changed: function () {}, record: function () {}
+    }) }
+  });
+  var result = await service.forceStop(f.worker);
+  assert.equal(result.status, "completed");
+  assert.equal(f.workerB.abortController.signal.aborted, false);
+  assert.equal(f.workerB.taskStopRequested, undefined);
+  assert.equal(!!(f.driver._pairTurnControl && f.driver._pairTurnControl.humanStopped), false);
+  var send = f.attached.getToolDefs(f.driver).find(function (tool) { return tool.name === "send_to_partner"; });
+  var blocked = await send.handler({ workerId: 2, message: "Do not restart" });
+  assert.equal(blocked.isError, true);
+  assert.match(blocked.content[0].text, /human stopped this Worker/);
+  assert.equal(f.workerB._workerHumanStopped, undefined);
+  f.attached.beginHumanTurn(f.driver);
+  assert.equal(f.worker._workerHumanStopped, undefined);
+});
