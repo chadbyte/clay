@@ -106,6 +106,26 @@ Start in **Points** to rotate, zoom or highlight a residue. For PDB and mmCIF, c
 
 For sequence comparisons, supply up to 24 already aligned rows of equal length, each with up to 3,000 columns. A vertical bar marks a shared, gap-free column. Focus the alignment and use the left and right arrows to scroll, or Home and End to jump to either end.
 
+## Inspect circuits and timing
+
+Ask Clay to draw a circuit from the components and connections you supply. Expand **Components and connections** to check the wire endpoints. **Individual gate truth tables** shows each gate in isolation. The diagram does not simulate the circuit.
+
+For a protocol trace, supply equally spaced samples and the interval in nanoseconds. Move **Sample** to read the time and all signal values together. An X means the state is unknown and a Z means high impedance. A bus can show named phases such as Address or Read. Scroll across a long trace to see later samples.
+
+## Explore parts and crystals
+
+Ask for a model made from up to 12 boxes, cylinders or spheres. Adjust the X, Y and Z dimensions in millimetres. For a dimension marked **Linked**, use the shared slider above the model. It updates the model and any related views together. Open **Horizontal section · XZ** and move **Section Y** to inspect the cut through the model. For a thin part, enter its height above or below the origin in **Cut at (mm)**. A typed height stays fixed when you resize a part. Moving **Section Y** switches back to a percentage of the model height. The cut includes both flat end faces. If the plane misses every part, the view shows **No intersection**. Changing dimensions keeps your viewing angle. Curved sections follow the triangles used to draw the model. The parts remain separate.
+
+For a crystal, supply the three cell lengths in ångströms, the cell angles and up to 12 fractional sites. Rotate the cell and expand **Atomic sites** to compare fractional and Cartesian coordinates. Supply boundary sites explicitly. The spheres illustrate positions rather than physical radii.
+
+## Compare locations and observations
+
+Ask for a GIS comparison to measure a route, estimate a polygon’s area or count sites inside it. Toggle layers to compare them at the same scale. Counts include sites on the displayed boundary. Distances and areas use a spherical approximation. Use simple local polygons without holes or date-line crossings. For coordinate conversion, give the input and output systems. Clay supports longitude and latitude in WGS 84, Web Mercator and WGS 84 UTM zones 1–60 in either hemisphere. Choose the nominal six-degree zone that contains your data. If a point falls outside the zone or hemisphere, Clay shows the source instead of invalid coordinates. Wider regional zone exceptions are unsupported. You can reuse the displayed UTM coordinates, rounded to centimetres. Web Mercator values outside the world map are rejected.
+
+For a sky chart, supply positions, a source and a reference epoch. **Centre RA** moves the centre of the chart in right ascension. Equatorial J2000 positions can also be shown in Galactic coordinates. For calculated planet positions, give a UTC date and time from 1900 to 2099. Move **Days from** to compare geocentric positions up to a year either side of that date within the supported period.
+
+For a small FITS observation, supply a two-dimensional primary image or image extension. The inline limit is 98,000 base64 characters, or up to 1 MiB after gzip decompression, with at most 1,024 pixels per axis. The viewer shows the supplied observation time (DATE-OBS or MJD-OBS) and time system when present. It marks times taken from the primary header and reports when no time is available. Adjust **Black level** and **White level** to choose the range, then fine-tune **Brightness** and **Contrast**. Tap a pixel or use **Pixel X** and **Pixel Y** to read its scaled value. Coordinates start at (1, 1) in the lower left. **Reset display** restores the original contrast and range without changing the data.
+
 ## Plans and todos
 
 Providers can expose plans or todo updates in the conversation. These help explain sequencing and progress. Availability and rendering depend on the runtime.

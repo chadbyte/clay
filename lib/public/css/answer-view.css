@@ -77,3 +77,16 @@ clay-geometry-board input[type="number"] {
   padding: 4px;
   font: inherit;
 }
+.engineering-view { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.engineering-view label { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; max-width: 100%; font-size: 13px; }
+.engineering-view input[type="range"] { min-width: 0; padding-inline: 0; }
+.engineering-view small { display: block; color: var(--text-muted, inherit); margin: 5px 0; }
+.engineering-view summary { cursor: pointer; padding: 5px 0; }
+.engineering-view output { font-size: 13px; margin-right: 8px; }
+.engineering-view pre { overflow: auto; max-height: 260px; }
+.engineering-view .engineering-signals { overflow-x: auto; }
+.engineering-view .engineering-signals svg { display: block; margin: auto; max-width: 100%; height: auto; }
+.engineering-view .engineering-range input { width: 9em; min-width: 0; font-variant-numeric: tabular-nums; }
+.msg-assistant pre[data-answer="unavailable"]:has(> code.language-clay-engineering) {
+  max-width: 100%; overflow: auto; overflow-wrap: anywhere;
+}

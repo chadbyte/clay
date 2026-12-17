@@ -118,6 +118,11 @@ async function main() {
     assert.match(science.renderers.instructions, /Crossref/);
     var mathematics = await call('discover_product_controls', { rendererReference: 'mathematics' });
     assert.match(mathematics.renderers.instructions, /Symbolic derivative/);
+    var engineering = catalog.renderers.entries.find(function (entry) { return entry.id === 'clay-engineering'; });
+    assert.deepEqual(engineering.schema.kinds, ['timing','circuit','gis','sky','fits','planets','cad','crystal']);
+    assert.deepEqual(engineering.bindings, ['cases','cad.parts.size']);
+    var guide = await call('discover_product_controls', { rendererReference:'engineering' });
+    assert.match(guide.renderers.instructions, /FITS/);
     var plots = await call('discover_product_controls', { rendererReference: 'plots' });
     assert.match(plots.renderers.instructions, /clay-plot/);
     var basic = await call('discover_product_controls', { rendererReference: 'basic' });
