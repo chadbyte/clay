@@ -56,6 +56,10 @@ Ask for a labelled drawing to illustrate a concept. Clay Studio displays simple 
 
 Try asking “Show me how changing the coefficients in y = ax² + b affects the curve and the value at a point.” Move a coefficient slider to update the graph and calculation together. If a starting value falls between slider steps, the preview uses the value shown on the slider. Change just the input point and the curve stays in place. An answer can link up to eight sliders or number fields to as many as three previews. If you clear a linked number field or enter a value outside −1,000,000 to 1,000,000, the previews disappear until you enter a valid number. Switch tabs or select a choice to compare examples supplied in the answer.
 
+Try asking “Show both sites on a map and let me select a site to see its results in a table.” In a linked answer, select a map feature, a bar or point on a chart, or **Select** in a table row. You can also use **Tab** to focus an item and **Enter** or **Space** to select it. The choice control and the other previews update together. Sorting a table keeps each row linked to its original choice.
+
+If the reply only shows a static preview, ask for a linked choice with one option per item. Clay supports up to 20 choices and three previews in a group. Selecting an item stays in your browser. Tell Clay your choice in a message if you want it to act on it.
+
 Controls work with data in the reply. Resetting a preview uses the current selection. Reopening the conversation restores the original values.
 
 To compare distributions, ask for a histogram or a box plot. For confidence intervals, supply the lower and upper bounds. You can also explore a heatmap, trace flows in a Sankey diagram, inspect a vector field or compare contour bands with a 3D surface. Open **Flow values** under a Sankey diagram to read each connection and its weight. Use a 3D scatter plot for individual points.
@@ -79,6 +83,8 @@ For a small molecule, ask for a 2D sketch from one SMILES string. Clay previews 
 ## Explore calculations and geometry
 
 You can evaluate arithmetic expressions, multiply small matrices, convert common length, mass and time units, calculate with complex numbers or differentiate a polynomial or a function such as `sin(x)`. For addition or subtraction, use matrices of the same size. To multiply matrices, match the number of columns in the first to the number of rows in the second. You can transpose a rectangular matrix or ask for the determinant or inverse of a square matrix.
+
+Use `pi` and `e` as constants. Give your own variables other names. For complex arithmetic, each real and imaginary input must be zero or have an absolute value between `1e-12` and `1e12`, inclusive. If a preview falls back to the source, check those limits or ask Clay to rescale the inputs.
 
 For geometry, drag a triangle vertex or change a circle’s radius. For a construction, ask for a movable point, a circle through that point and a distance measurement. Drag the point to see the circle and distance change together. To use the keyboard, select a point under **Move point**, edit **Point x** or **Point y** and press Enter. You can also track intersections, angles and polygon areas. Read the labelled measurements below the construction. If a value is undefined, move the points to restore the intersection or separate the endpoints of the angle.
 
