@@ -159,3 +159,31 @@ test('choice diagrams use the existing DOT parser and isolate an unsupported gra
   await page.getByText('Preview unavailable. Check the response source.',{exact:true}).waitFor();
   assert.equal(await page.locator('.answer-parallel li p').last().textContent(),'all');
 });
+
+test('changing a candle average and linked cell preserves the independent grid filter', async function (t) {
+  var slot = {parameter:'a'};
+  var independent = grid('Keep');
+  independent.spec.rows.push(['Hide']);
+  var doc = linked([independent, grid(slot), {
+    language:'clay-specialised',
+    spec:{kind:'candles',period:slot,rows:[
+      ['A',1,2,1,2,10],['B',2,4,2,4,20],['C',4,6,4,6,30],
+      ['D',6,8,6,8,40],['E',8,10,8,10,50]
+    ]}
+  }]);
+  var page = await open(t,doc);
+  var filter = page.getByRole('searchbox').first();
+  var average = page.locator('.specialised-view output');
+  await page.getByRole('cell',{name:'Hide'}).waitFor();
+  await filter.fill('Keep');
+  await page.getByRole('cell',{name:'Hide'}).waitFor({state:'hidden'});
+  assert.match(await average.innerText(), /MA 2 = 9$/);
+  var original = await filter.elementHandle();
+  await page.frameLocator('iframe').getByRole('slider').press('ArrowRight');
+  await page.getByRole('cell',{name:'3',exact:true}).waitFor();
+  await average.filter({hasText:/MA 3 = 8$/}).waitFor();
+  assert.equal(await original.evaluate(function (input) { return input.isConnected; }), true);
+  assert.equal(await filter.inputValue(), 'Keep');
+  assert.equal(await page.getByRole('cell',{name:'Keep'}).count(), 1);
+  assert.equal(await page.getByRole('cell',{name:'Hide'}).count(), 0);
+});

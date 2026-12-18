@@ -123,6 +123,14 @@ async function main() {
     assert.deepEqual(engineering.bindings, ['cases','cad.parts.size']);
     var guide = await call('discover_product_controls', { rendererReference:'engineering' });
     assert.match(guide.renderers.instructions, /FITS/);
+    var specialised = await call('discover_product_controls', { rendererReference: 'specialised' });
+    assert.match(specialised.renderers.instructions, /MusicXML/);
+    var entry = catalog.renderers.entries.find(function (item) { return item.id === 'clay-specialised'; });
+    assert.deepEqual(entry.bindings, ['cases','candles.period']);
+    assert.equal(entry.schema.kinds.length,9);
+    assert.equal(entry.constraints.samples,48000);
+    assert.equal(entry.constraints.audioCharacters,1300000);
+    assert.equal(entry.constraints.characters,100000);
     var plots = await call('discover_product_controls', { rendererReference: 'plots' });
     assert.match(plots.renderers.instructions, /clay-plot/);
     var basic = await call('discover_product_controls', { rendererReference: 'basic' });
@@ -227,6 +235,8 @@ async function main() {
     bridge = source.getMcpBridgeHandler(sourceSession.localId, true, 9);
     var resumedControl = (await bridge.listTools()).find(function (tool) { return tool.name === 'control_project_session'; });
     assert.ok(resumedControl);
+    var resumedSpecialised = await call('discover_product_controls', { rendererReference: 'specialised' });
+    assert.equal(resumedSpecialised.renderers.instructions, specialised.renderers.instructions);
     var resumedPlots = await call('discover_product_controls', { rendererReference: 'plots' });
     assert.equal(resumedPlots.renderers.instructions, plots.renderers.instructions);
     var resumedReference = await call('discover_product_controls', { rendererReference: 'basic' });
