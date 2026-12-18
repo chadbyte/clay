@@ -33,11 +33,12 @@ async function build() {
   });
   write('entries.js', result.outputFiles[0].text.trimEnd());
 
-  // The isolated frame needs only data. Importing renderer loaders there would
+  // The isolated frame needs only the binding adapters and their metadata. Importing renderer loaders there would
   // include the entire chart, maths and 3D dependency graph in its bundle.
   var catalog = await import('../lib/public/modules/answer-registry/catalog.js');
   await import('../lib/public/modules/answer-registry/tasks.js');
   var rules = {}, selections = {};
+  var imports = [], mappings = [];
   var topics = ['catalog', 'bindings'];
   fs.readdirSync(path.join(__dirname, '../lib/bundled-skills/clay-renderers')).sort().forEach(function (file) {
     if (/^[a-z][a-z0-9-]*\.md$/.test(file)) topics.push(file.slice(0, -3));
@@ -48,15 +49,31 @@ async function build() {
     return names + ' for ' + entry.description;
   });
   write('../../../answer-discovery.js', 'module.exports = ' + JSON.stringify({ topics: topics, hints: hints }, null, 2) + ';');
-  catalog.entries.forEach(function (entry) {
+  for (var [i, entry] of catalog.entries.entries()) {
+    var file = './bindings/' + entry.id + '.js';
+    var location = path.join(root, file);
+    var adapter = fs.existsSync(location) && await import(require('node:url').pathToFileURL(location).href);
+    if (entry.bindings.some(function (name) { return name !== 'cases'; }) && typeof adapter.bind !== 'function') {
+      throw Error('Missing numeric binding adapter for ' + entry.id);
+    }
+    if (adapter) {
+      imports.push("import * as adapter" + i + " from '" + file + "';");
+      mappings.push(JSON.stringify(entry.id) + ': adapter' + i);
+    }
     if (entry.selection) {
-      if (!entry.bindings.includes('cases') || !['datum', 'row', 'feature'].includes(entry.selection)) {
+      if (!entry.bindings.includes('cases') || typeof adapter.choices !== 'function' || typeof entry.selection !== 'string') {
         throw Error('Invalid selection contract for ' + entry.id);
       }
       selections[entry.id] = entry.selection;
     }
     if (entry.bound) rules[entry.id] = entry.bindings;
+  }
+  var bindings = await require('esbuild').build({
+    stdin: { contents: imports.join('\n') + '\nexport var adapters = {' + mappings.join(', ') + '};', resolveDir: root },
+    bundle: true, format: 'esm', target: 'es2020', supported: { arrow: false }, write: false
   });
-  write('binding-rules.js', 'export var bindingRules = ' + JSON.stringify(rules, null, 2) + ';\nexport var selections = ' + JSON.stringify(selections) + ';');
+  write('binding-rules.js', bindings.outputFiles[0].text +
+    'export var bindingRules = ' + JSON.stringify(rules, null, 2) +
+    ';\nexport var selections = ' + JSON.stringify(selections) + ';');
 }
 build().catch(function (error) { console.error(error); process.exitCode = 1; });
