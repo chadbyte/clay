@@ -58,6 +58,8 @@ Try asking “Show me how changing the coefficients in y = ax² + b affects the 
 
 Controls work with data in the reply. Resetting a preview uses the current selection. Reopening the conversation restores the original values.
 
+For a function plot, choose a continuous interval. If Clay cannot resolve a steep change or rapid oscillation, ask for a smaller range. Split the range at any known discontinuity.
+
 To compare distributions, ask for a histogram or a box plot. For confidence intervals, supply the lower and upper bounds. You can also explore a heatmap, trace flows in a Sankey diagram, inspect a vector field or compare contour bands with a 3D surface. Open **Flow values** under a Sankey diagram to read each connection and its weight. Use a 3D scatter plot for individual points.
 
 For language work, ask for a sentence tree or put passages and translations side by side. A family tree can show more than one parent per person.

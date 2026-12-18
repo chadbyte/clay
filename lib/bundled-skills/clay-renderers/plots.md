@@ -2,7 +2,7 @@
 
 Use a clay-plot fence with JSON title (1–120 characters), kind and the corresponding data. Use finite numbers within ±1e9, labels up to 64 characters. Do not include transforms, URLs or JavaScript.
 
-- Function on a continuous finite interval, 201 samples. Use the arithmetic syntax below. {"title":"Height","kind":"function","expression":"a*x^2","parameters":{"a":2},"min":-3,"max":3}
+- Function on a continuous finite interval, 201 initial samples with bounded adaptive checks. Split at poles and narrow the interval for rapid oscillations. Use the arithmetic syntax below. {"title":"Height","kind":"function","expression":"a*x^2","parameters":{"a":2},"min":-3,"max":3}
 - Histogram, up to 500 samples. {"title":"Duration","kind":"histogram","values":[2,3,4,4,5]}
 - Box plot, up to 500 [group,sample] pairs. {"title":"Spread","kind":"box","values":[["A",1],["A",2],["A",4],["A",6]]}
 - Supplied intervals, up to 100 [label,low,high] rows. State what the bounds represent. {"title":"Ranges","kind":"interval","values":[["A",1,3],["B",4,7]]}
