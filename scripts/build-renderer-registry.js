@@ -20,7 +20,7 @@ write('entries.js', imports.join('\n') + '\nexport var entries = [' + families.m
 // The isolated frame needs only data. Importing renderer loaders there would
 // include the entire chart, maths and 3D dependency graph in its bundle.
 import('../lib/public/modules/answer-registry/catalog.js').then(function (catalog) {
-  var rules = {};
+  var rules = {}, selections = {};
   var topics = ['catalog', 'bindings'];
   fs.readdirSync(path.join(__dirname, '../lib/bundled-skills/clay-renderers')).sort().forEach(function (file) {
     if (/^[a-z][a-z0-9-]*\.md$/.test(file)) topics.push(file.slice(0, -3));
@@ -32,7 +32,8 @@ import('../lib/public/modules/answer-registry/catalog.js').then(function (catalo
   });
   write('../../../answer-discovery.js', 'module.exports = ' + JSON.stringify({ topics: topics, hints: hints }, null, 2) + ';');
   catalog.entries.forEach(function (entry) {
+    if (entry.selection) selections[entry.id] = entry.selection;
     if (entry.bound) rules[entry.id] = entry.bindings;
   });
-  write('binding-rules.js', 'export var bindingRules = ' + JSON.stringify(rules, null, 2) + ';');
+  write('binding-rules.js', 'export var bindingRules = ' + JSON.stringify(rules, null, 2) + ';\nexport var selections = ' + JSON.stringify(selections) + ';');
 });
