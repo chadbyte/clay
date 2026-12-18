@@ -21,6 +21,16 @@ write('entries.js', imports.join('\n') + '\nexport var entries = [' + families.m
 // include the entire chart, maths and 3D dependency graph in its bundle.
 import('../lib/public/modules/answer-registry/catalog.js').then(function (catalog) {
   var rules = {};
+  var topics = ['catalog', 'bindings'];
+  fs.readdirSync(path.join(__dirname, '../lib/bundled-skills/clay-renderers')).sort().forEach(function (file) {
+    if (/^[a-z][a-z0-9-]*\.md$/.test(file)) topics.push(file.slice(0, -3));
+  });
+  var hints = catalog.entries.map(function (entry) {
+    if (!topics.includes(entry.reference)) throw Error('Missing reference for ' + entry.id);
+    var names = entry.languages.join(' or ');
+    return names + ' for ' + entry.description;
+  });
+  write('../../../answer-discovery.js', 'module.exports = ' + JSON.stringify({ topics: topics, hints: hints }, null, 2) + ';');
   catalog.entries.forEach(function (entry) {
     if (entry.bound) rules[entry.id] = entry.bindings;
   });
