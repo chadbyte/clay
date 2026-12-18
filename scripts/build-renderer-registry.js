@@ -15,11 +15,28 @@ function write(name, body) {
     if (fs.readFileSync(file, 'utf8') !== content) throw Error('Outdated renderer registry ' + name);
   } else fs.writeFileSync(file, content);
 }
-write('entries.js', imports.join('\n') + '\nexport var entries = [' + families.map(function (_, i) { return 'entry' + i; }).join(', ') + '];');
+var source = imports.join('\n') + '\nexport var entries = [' + families.map(function (_, i) { return 'entry' + i; }).join(', ') + '];';
 
-// The isolated frame needs only data. Importing renderer loaders there would
-// include the entire chart, maths and 3D dependency graph in its bundle.
-import('../lib/public/modules/answer-registry/catalog.js').then(function (catalog) {
+// Collapse descriptor requests while keeping the renderers and workers lazy.
+async function build() {
+  var result = await require('esbuild').build({
+    stdin: { contents: source, resolveDir: root },
+    write: false, bundle: true, format: 'esm', target: 'es2020',
+    plugins: [{ name: 'renderer-boundaries', setup: function (builder) {
+      builder.onResolve({ filter: /.*/ }, function (args) {
+        if (args.path === '../descriptor.js') return { path: './descriptor.js', external: true };
+        if (args.kind !== 'dynamic-import') return;
+        if (!/^\.\.\/\.\.\/[a-z0-9-]+\.js$/.test(args.path)) throw Error('Unexpected renderer import');
+        return { path: args.path.slice(3), external: true };
+      });
+    } }]
+  });
+  write('entries.js', result.outputFiles[0].text.trimEnd());
+
+  // The isolated frame needs only data. Importing renderer loaders there would
+  // include the entire chart, maths and 3D dependency graph in its bundle.
+  var catalog = await import('../lib/public/modules/answer-registry/catalog.js');
+  await import('../lib/public/modules/answer-registry/tasks.js');
   var rules = {}, selections = {};
   var topics = ['catalog', 'bindings'];
   fs.readdirSync(path.join(__dirname, '../lib/bundled-skills/clay-renderers')).sort().forEach(function (file) {
@@ -32,8 +49,14 @@ import('../lib/public/modules/answer-registry/catalog.js').then(function (catalo
   });
   write('../../../answer-discovery.js', 'module.exports = ' + JSON.stringify({ topics: topics, hints: hints }, null, 2) + ';');
   catalog.entries.forEach(function (entry) {
-    if (entry.selection) selections[entry.id] = entry.selection;
+    if (entry.selection) {
+      if (!entry.bindings.includes('cases') || !['datum', 'row', 'feature'].includes(entry.selection)) {
+        throw Error('Invalid selection contract for ' + entry.id);
+      }
+      selections[entry.id] = entry.selection;
+    }
     if (entry.bound) rules[entry.id] = entry.bindings;
   });
   write('binding-rules.js', 'export var bindingRules = ' + JSON.stringify(rules, null, 2) + ';\nexport var selections = ' + JSON.stringify(selections) + ';');
-});
+}
+build().catch(function (error) { console.error(error); process.exitCode = 1; });

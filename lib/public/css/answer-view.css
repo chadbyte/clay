@@ -101,3 +101,6 @@ pre[data-answer="unavailable"] { max-width: 100%; overflow-x: auto; }
 .specialised-variations ul { list-style: none; padding-inline-start: 0; margin-block: 4px; }
 .specialised-variations ul ul { border-inline-start: 1px solid currentColor; margin-inline-start: 8px; padding-inline-start: 12px; }
 .specialised-variations button[aria-pressed="true"] { font-weight: bold; text-decoration: underline; }
+.answer-content [data-answer-index] { cursor: pointer; }
+.answer-content [data-answer-index]:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.answer-content [data-answer-index][aria-pressed="true"] { outline: 2px solid var(--accent, currentColor); outline-offset: 1px; }
