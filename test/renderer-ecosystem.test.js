@@ -203,12 +203,14 @@ test('linked points retain a 24 pixel pointer target after resizing', async func
     var mark = page.locator('main [data-answer-index="1"]').first();
     await mark.evaluate(function (el) { el.scrollIntoView({block:'center'}); });
     await page.waitForFunction(function () {
-      var hit = document.querySelector('main svg.marks > rect[pointer-events="all"]');
+      var hit = document.querySelector('main svg.marks > rect[data-hit-index="1"]');
       var box = hit?.getBoundingClientRect();
       return box && Math.abs(box.width - 24) < 0.01 && Math.abs(box.height - 24) < 0.01;
     });
-    var box = await mark.boundingBox();
-    await page.mouse.click(box.x + box.width / 2 - 10, box.y + box.height / 2);
+    var hit = page.locator('main rect[data-hit-index="1"]');
+    var box = await mark.boundingBox(), area = await hit.boundingBox();
+    assert.ok(Math.abs(box.x + box.width / 2 - area.x - 12) < 0.1);
+    await hit.click({position:{x:2,y:12}});
     await page.getByRole('cell', {name:'South'}).waitFor();
     await page.locator('main [data-answer-index="0"]').first().press('Enter');
     await page.getByRole('cell', {name:'North'}).waitFor();

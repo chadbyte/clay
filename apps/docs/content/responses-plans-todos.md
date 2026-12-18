@@ -58,6 +58,8 @@ Try asking “Show me how changing the coefficients in y = ax² + b affects the 
 
 Try asking “Show both sites on a map and let me select a site to see its results in a table.” In a linked answer, select a map feature, a bar or point on a chart, a labelled 3D object or candle row, or **Select** beside a CAD part, table row, timeline event or pair of passages. On a linked price chart, moving **Period** also updates the choice. You can also use **Tab** to focus an item and **Enter** or **Space** to select it. The choice control and the other previews update together. Sorting a table or filtering a timeline keeps each item linked to its original choice.
 
+If map points overlap, open **Select a map feature** and choose a feature by its position in the supplied data. Matching chart labels and timeline entries include row or event numbers in their accessible names.
+
 If the reply only shows a static preview, ask for a linked choice with one option per item. Clay supports up to 20 choices and three previews in a group. Selecting an item stays in your browser. Tell Clay your choice in a message if you want it to act on it.
 
 Controls work with data in the reply. Resetting a preview uses the current selection. Reopening the conversation restores the original values.
