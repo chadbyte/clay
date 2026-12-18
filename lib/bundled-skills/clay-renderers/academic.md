@@ -12,3 +12,5 @@ Use one JSON object per clay-academic fence. Supply authentic data or explicitly
 - Polynomial derivative {"kind":"math","polynomial":[1,-2,0,3]}. Supply up to 25 coefficients in ascending power order, starting at the constant term, absolute values at most 1e9.
 - Complex arithmetic {"kind":"math","complex":[[1,2],[3,4]],"operator":"*"}. Two [real,imaginary] pairs, zero or absolute value 1e-12 through 1e12. Operators + - * /.
 - Circle {"kind":"geometry","radius":50}. Drag or adjust a radius from 1 to 100 to explore area and circumference.
+
+Reserve pi and e for built-in constants in arithmetic expressions. Never supply them as variable or parameter names.
