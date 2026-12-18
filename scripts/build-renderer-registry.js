@@ -16,3 +16,13 @@ function write(name, body) {
   } else fs.writeFileSync(file, content);
 }
 write('entries.js', imports.join('\n') + '\nexport var entries = [' + families.map(function (_, i) { return 'entry' + i; }).join(', ') + '];');
+
+// The isolated frame needs only data. Importing renderer loaders there would
+// include the entire chart, maths and 3D dependency graph in its bundle.
+import('../lib/public/modules/answer-registry/catalog.js').then(function (catalog) {
+  var rules = {};
+  catalog.entries.forEach(function (entry) {
+    if (entry.bound) rules[entry.id] = entry.bindings;
+  });
+  write('binding-rules.js', 'export var bindingRules = ' + JSON.stringify(rules, null, 2) + ';');
+});
