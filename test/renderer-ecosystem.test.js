@@ -40,8 +40,13 @@ sources.forEach(function (source) {
     await page.evaluate(function (doc) { window.render(doc); }, linked(source));
     await page.getByRole('cell',{name:'North'}).waitFor();
     var mark = page.locator('main [data-answer-index="1"]').first();
+    assert.equal(await mark.getAttribute('aria-pressed'), 'false');
+    await mark.evaluate(function (el) { el.dispatchEvent(new MouseEvent('click',{bubbles:true})); });
+    await page.waitForTimeout(100);
+    assert.equal(await mark.getAttribute('aria-pressed'), 'false');
     await mark.click();
     await page.getByRole('cell',{name:'South'}).waitFor();
+    assert.equal(await mark.getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('main output').first().textContent(), 'a*3 = 6');
     await page.locator('main [data-answer-index="0"]').first().press('Enter');
     await page.getByRole('cell',{name:'North'}).waitFor();
@@ -69,4 +74,32 @@ test('one slider drives academic maths, CAD and a moving average together', asyn
     await page.locator('main output').filter({hasText:'a*3 = ' + i*3}).waitFor();
     assert.equal(await page.getByLabel('Part 1 X').inputValue(),String(i));
   }
+});
+
+test('selection is restricted to stable, bounded, local sources', async function () {
+  var validate = (await import('../lib/a2ui/contract.mjs')).validateResponse;
+  var doc = linked(sources[0]);
+  validate(JSON.stringify(doc));
+  for (var source of [-1, 1, 3, '0', false, null, 0.5]) {
+    var changed = structuredClone(doc);
+    changed.view.selectFrom = source;
+    assert.throws(function () { validate(JSON.stringify(changed)); });
+  }
+  var mismatched = JSON.parse(JSON.stringify(doc));
+  mismatched.view.cases[1].spec.views[0].spec.rows.reverse();
+  assert.throws(function () { validate(JSON.stringify(mismatched)); });
+  var remote = structuredClone(doc);
+  remote.view.cases[0].spec.views[0].spec.url = 'https://example.invalid';
+  assert.throws(function () { validate(JSON.stringify(remote)); });
+  var duplicate = structuredClone(sources[2]);
+  duplicate.spec.data.values[1].a = 'A';
+  assert.throws(function () { validate(JSON.stringify(linked(duplicate))); });
+});
+
+test('registry assets are current and the frame excludes renderer engines', function () {
+  var fs = require('node:fs');
+  require('node:child_process').execFileSync(process.execPath, [require.resolve('../scripts/build-renderer-registry'), '--check']);
+  var frame = fs.readFileSync(require.resolve('../lib/public/a2ui/runtime.js'), 'utf8');
+  assert.ok(Buffer.byteLength(frame) < 640000);
+  assert.doesNotMatch(frame, /answer-charts\.js|academic-calculation\.js|engineering-fits-data\.js/);
 });
