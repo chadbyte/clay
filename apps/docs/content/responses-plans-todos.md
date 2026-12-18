@@ -22,7 +22,7 @@ Tool cards can be collapsed to keep the transcript readable. Expand a command ca
 
 Clay Studio displays equations in agent replies. For example, `$E = mc^2$` and `\(E = mc^2\)` appear within a sentence. For a formula on its own line, ask the agent to use `$$...$$` or `\[...\]`. Scroll sideways within a wide equation to see the rest.
 
-While the agent is writing, you may see the original TeX until the closing delimiter arrives. Shell variables such as `$API_KEY` and `${HOME}` leave the following Markdown intact. Use a code span or code block to keep TeX source visible. If a formula stays as text, the notation may be unsupported or your browser may have blocked the KaTeX files from jsDelivr. Reload the conversation after restoring access.
+While the agent is writing, you may see the original TeX until the closing delimiter arrives. Shell variables such as `$API_KEY` and `${HOME}` leave the following Markdown intact. Use a code span or code block to keep TeX source visible. If a formula stays as text, the notation may be unsupported or the local maths files may have failed to load. Reload the conversation to try again. Clay loads the maths and Mermaid diagram libraries from your Clay server when an answer needs them.
 
 ## How the agent presents an answer
 
@@ -48,7 +48,7 @@ If a preview grows too large while you explore it, Clay replaces it with the ori
 
 For a flowchart or sequence diagram, ask for a self-contained diagram without external links or images. If it cannot be displayed, the diagram source stays in the conversation.
 
-For a longer comparison, ask for a searchable table. Use **Filter rows** to search visible columns, select a heading to sort, or use **Columns** to hide fields. In ascending order, numbers and numeric text sort together before other values. For example, `"-5"` sorts between `-10` and `-2`.
+For a longer comparison, ask for a searchable table. Use **Filter rows** to search visible columns, select a heading to sort, or use **Columns** to hide fields. In ascending order, numbers and numeric text sort together before other values. For long identifiers, supply the digits as quoted text to preserve their exact order. For example, `"-5"` sorts between `-10` and `-2`.
 
 **Download CSV** includes all matching rows across pages in the current order and only the visible columns. Formula-like text gets a leading apostrophe for spreadsheet safety. Changes reset when you reopen the answer.
 
