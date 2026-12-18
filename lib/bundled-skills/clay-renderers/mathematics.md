@@ -28,3 +28,5 @@ Supported objects and parents:
 - `measurement`: distance uses two earlier points/intersections via `points`, or legacy `first` and `second`; angle uses three via `points` (vertex is second); area uses 3 to 20 via `points`. Measurements update when draggable points move.
 
 Inline example: `{"kind":"geometry","objects":[{"id":"A","type":"freePoint","x":0,"y":0},{"id":"B","type":"point","x":5,"y":0},{"id":"C","type":"point","x":2,"y":3},{"id":"AB","type":"segment","points":["A","B"]},{"id":"distance","type":"measurement","first":"A","second":"B"},{"id":"angle","type":"measurement","measure":"angle","points":["A","B","C"]},{"id":"area","type":"measurement","measure":"area","points":["A","B","C"]}]}`
+
+A geometry construction can include one linkedPlot. Example: `{"kind":"geometry","objects":[{"id":"A","type":"freePoint","x":1,"y":2}],"linkedPlot":{"point":"A","axis":"x","parameter":"a","plot":{"kind":"function","title":"Slope","min":-1,"max":1,"expression":"a*x"}}}`. Use x or y from a freePoint. The plot changes locally.

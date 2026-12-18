@@ -82,6 +82,8 @@ For a small molecule, ask for a 2D sketch from one SMILES string. Clay previews 
 
 You can evaluate arithmetic expressions, multiply small matrices, convert common length, mass and time units, calculate with complex numbers or differentiate a polynomial or a function such as `sin(x)`. For addition or subtraction, use matrices of the same size. To multiply matrices, match the number of columns in the first to the number of rows in the second. You can transpose a rectangular matrix or ask for the determinant or inverse of a square matrix.
 
+To explore a curve, ask for a plot linked to a movable point. Drag the point or use **Point x** and **Point y** to change the linked coefficient.
+
 For geometry, drag a triangle vertex or change a circle’s radius. For a construction, ask for a movable point, a circle through that point and a distance measurement. Drag the point to see the circle and distance change together. To use the keyboard, select a point under **Move point**, edit **Point x** or **Point y** and press Enter. You can also track intersections, angles and polygon areas. Read the labelled measurements below the construction. If a value is undefined, move the points to restore the intersection or separate the endpoints of the angle.
 
 ## Read a paper or compare texts
@@ -90,13 +92,15 @@ Supply up to 30 references in BibTeX or CSL JSON. Give each BibTeX entry a disti
 
 If you only have a DOI for a journal article, book, book chapter or conference paper, review the identifier and select **Look up on Crossref**. This sends the displayed DOI to Crossref. Opening the response leaves the lookup idle. If the lookup fails, retry or supply the article details directly.
 
-To study a passage, ask for the original and translation side by side. Use **Hide translations** to practise, then reveal them again. For short TEI excerpts, include paragraph identifiers and language tags on each translation. Expand **Notes and variants** to compare readings and their witnesses. You can also ask for a syntax tree or a family tree with distinct people who share a name.
+To study a passage, ask for the original and translation side by side. Use **Hide translations** to practise, then reveal them again. Short TEI excerpts can include a simple XML declaration and nested emphasis. For short TEI excerpts, include paragraph identifiers and language tags on each translation. Expand **Notes and variants** to compare readings and their witnesses. You can also ask for a syntax tree or a family tree with distinct people who share a name.
 
 ## Explore reactions and molecular structures
 
 For a chemical equation, try `$\ce{2H2 + O2 -> 2H2O}$`. You can include charges, isotopes and separate molecular drawings on each side. For hydrates, use a middle dot as in `CuSO4·5H2O` so the water coefficient stays on the baseline. Check the balancing yourself.
 
 To examine a protein, DNA or RNA structure, supply atom positions or a single model in PDB or mmCIF format. Use up to 1,500 atoms within the 100,000-character limit. For mmCIF, use one atom table with one row per atom. Include atom names for a backbone trace.
+
+If the file includes alternate atom positions, use **Alternate conformation** to select one identifier across the model. Shared atoms remain visible. Use **Highlight residue** to follow a residue when changing representation.
 
 Start in **Points** to rotate, zoom or highlight a residue. For PDB and mmCIF, choose **Ball and stick** or **Backbone cartoon** under **Structure representation**. Drag or use the camera buttons. **Reset camera** restores the starting view. Bonds are inferred from the coordinates. A backbone trace needs connected alpha carbons or phosphorus atoms. If WebGL is unavailable or the atoms overlap too densely, switch back to **Points**. Clay does not predict structures.
 
