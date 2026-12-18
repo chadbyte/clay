@@ -395,3 +395,38 @@ test('tracked drawing roots and private frame contents stay within the host limi
   await page.evaluate(function () { document.querySelector('[data-preview-shadow]').shadowRoot.append(document.createElement('b')); });
   assert.equal(await page.locator('.answer-content pre').textContent(),'nested source');
 });
+
+test('discovered field rules reject invalid nested data before renderer loading', async function () {
+  var api = await import('../lib/public/modules/answer-registry/validate.js');
+  var catalog = await require('../lib/answer-renderer-reference').reference('catalog');
+  var examples = {
+    'clay-grid': { title:'IDs', columns:['ID'], rows:[[{}]] },
+    'clay-3d': { title:'3D', objects:[false] },
+    'clay-timeline': { title:'Dates', events:[{ label:'Test' }] },
+    geojson: { type:'FeatureCollection', features:[{}] },
+    'vega-lite': { title:'Chart', data:{values:[{}]}, mark:'bar', encoding:{ x:{}, y:{} } }
+  };
+  Object.entries(examples).forEach(function (pair) {
+    var entry = catalog.entries.find(function (item) { return item.id === pair[0]; });
+    assert.ok(entry.schema.properties);
+    assert.throws(function () { api.validateSource(JSON.stringify(pair[1]), entry.schema, entry.constraints, 1); });
+  });
+});
+
+test('Mermaid loads from the local server only on request', async function (t) {
+  var page = await pageFor(t);
+  var shell = require('node:fs').readFileSync('lib/public/index.html', 'utf8');
+  var tag = shell.match(/<script [^>]*data-pane-asset-group="mermaid"[^>]*><\/script>/)[0];
+  await page.route('**/*', function (route) {
+    return new URL(route.request().url()).origin === new URL(page.url()).origin ? route.continue() : route.abort();
+  });
+  var result = await page.evaluate(async function (tag) {
+    delete window.mermaid;
+    document.head.insertAdjacentHTML('beforeend',tag);
+    var api = await import('/modules/pane-feature-assets.js');
+    await api.ensurePaneFeatureAssets('mermaid');
+    window.mermaid.initialize({ startOnLoad:false });
+    return (await window.mermaid.render('offlineDiagram','graph TD; A-->B')).svg.includes('<svg');
+  }, tag);
+  assert.equal(result, true);
+});
