@@ -76,7 +76,7 @@ test('production pane shell keeps feature vendors lazy without adding preload re
     assert.ok(!pane.includes('rel="modulepreload" href="modules/' + name + '"'), name);
   });
   assert.equal((pane.match(/rel="modulepreload"/g) || []).length, 0);
-  ['marked@', 'dompurify@', '@xterm/xterm@'].forEach(function (name) { assert.ok(pane.split('\n').some(function (line) { return line.includes('<script src=') && line.includes(name); })); });
+  ['vendor/markdown/marked.min.js', 'vendor/markdown/purify.min.js', '@xterm/xterm@'].forEach(function (name) { assert.ok(pane.split('\n').some(function (line) { return line.includes('<script src=') && line.includes(name); })); });
 });
 test('lazy diagram continuation survives pending-to-committed binding but rejects replaced identity', async function () {
   var source = fs.readFileSync('lib/public/modules/markdown.js', 'utf8');
@@ -91,5 +91,5 @@ test('lazy diagram continuation survives pending-to-committed binding but reject
     Object.assign(state, change); context.mermaid = {}; release(); await flush(); assert.equal(context.rendered, expected);
   }
   await check({}, 1); await check({ paneCommittedBinding: {} }, 0); await check({ myUserId: 'foreign' }, 0);
-  await check({ currentSlug: 'other' }, 0); await check({ projectSplitViewSocketGeneration: 2 }, 0);
+  await check({ activeSessionId: 2 }, 0); await check({ currentSlug: 'other' }, 0); await check({ projectSplitViewSocketGeneration: 2 }, 0);
 });
