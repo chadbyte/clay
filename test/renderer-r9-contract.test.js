@@ -33,6 +33,9 @@ test('renderer catalogue enforces measured inputs and encoded bounds', async fun
   verify('engineering',layer('line',[[0,0],[1,1]]),[
     layer('line',[[0,0]]),layer('polygon',[[0,0],[1,1]]),layer('points',[[0,0]],{lines:[[0]]}),
     layer('points',[[0,0]],{polygons:[]})]);
+  verify('engineering',Object.assign(layer('points',[[300000,1000000]]),{crs:'EPSG:32601'}),[
+    layer('points',[[0,90]]),Object.assign(geo([0,0]),{crs:'EPSG:3857'}),
+    Object.assign(layer('points',[[0,0]]),{crs:'EPSG:32601'})]);
   verify('specialised',{kind:'midi',smf:'A'.repeat(64000)},[{kind:'midi',smf:'A'.repeat(64004)}]);
 });
 
