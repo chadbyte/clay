@@ -10,3 +10,6 @@ Read only the relevant sibling file for the schema and examples.
 See [plots and equations](plots.md) for clay-plot, clay-equation and clay-tree. Use clay-parallel for aligned passages.
 
 For standard charts, tables, timelines, maps, drawings, graphs, molecules, scores and 3D, see [basic formats](basic.md). For controls, use clay-a2ui and its optional view. Do not send selections to the agent. Never substitute a local control for an approval or a recorded user answer.
+
+- [Academic](academic.md) for clay-academic mathematics, geometry, citations, parallel texts, chemistry, molecular coordinates and aligned sequences
+- [Mathematics](mathematics.md) for symbolic derivatives, matrix operations and dependent geometry in clay-academic
