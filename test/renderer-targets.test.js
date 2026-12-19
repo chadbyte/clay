@@ -84,12 +84,13 @@ test('equal display names retain distinct chart and timeline choices', async fun
   ]) {
     await page.evaluate(function (doc) { window.render(doc); },linked(source));
     await page.getByRole('cell',{name:'North'}).waitFor();
-    var names = await page.locator('main [data-answer-index]').evaluateAll(function (items) {
+    var target = source.language === 'vega-lite' ? 'main svg .role-mark ' : 'main .answer-timeline button';
+    var names = await page.locator(target + '[data-answer-index]').evaluateAll(function (items) {
       return items.map(function (item) { return item.getAttribute('aria-label'); });
     });
     assert.equal(names.length,2);
     assert.notEqual(names[0],names[1]);
-    await page.locator('main [data-answer-index="1"]').press('Enter');
+    await page.locator(target + '[data-answer-index="1"]').press('Enter');
     await page.getByRole('cell',{name:'South'}).waitFor();
   }
 });
@@ -127,4 +128,48 @@ test('dragging a construction point updates its plot and preserves the linked gr
   await page.locator('main [data-answer-index="1"]').first().press('Enter');
   await page.getByRole('cell',{name:'South'}).waitFor();
   assert.equal(await host.count(),1);
+});
+
+test('supplied chart labels cannot imitate a generated row suffix', async function (t) {
+  var page = await setup(t);
+  var doc = linked({language:'vega-lite',spec:{title:'Codes',mark:'point',
+    data:{values:[{a:1,b:2},{a:'1',b:5},{a:'1, row 1',b:7}]},
+    encoding:{x:{field:'a',type:'nominal'},y:{field:'b',type:'quantitative'}}}});
+  doc.view.cases.push({value:'third',spec:structuredClone(doc.view.cases[0].spec)});
+  function extend(value) {
+    if (!value || typeof value !== 'object') return;
+    if (Array.isArray(value) && value.length === 2 && value[0]?.value === 'pilot') {
+      value.push({...value[0],value:'third',label:'Third'});
+    }
+    Object.values(value).forEach(extend);
+  }
+  extend(doc.messages);
+  await page.evaluate(function (value) { window.render(value); },doc);
+  await page.getByRole('cell',{name:'North'}).waitFor();
+  function labels(items) {
+    return items.map(function (item) {
+      return {index:item.dataset.answerIndex, name:item.getAttribute('aria-label')};
+    });
+  }
+  var marks = await page.locator('main svg .role-mark [data-answer-index]').evaluateAll(labels);
+  assert.equal(marks.length,3);
+  assert.deepEqual(marks.map(function (mark) { return mark.index; }).sort(),['0','1','2']);
+  assert.ok(marks.every(function (mark) { return mark.name?.trim(); }));
+  assert.equal(new Set(marks.map(function (mark) { return mark.name; })).size,3);
+
+  // ResizeObserver may add separate touch controls for overlapping marks after layout.
+  await page.evaluate(function () {
+    return new Promise(function (resolve) {
+      requestAnimationFrame(function () { requestAnimationFrame(resolve); });
+    });
+  });
+  var buttons = await page.locator('main button[data-answer-index]').evaluateAll(labels);
+  assert.equal(new Set(buttons.map(function (button) { return button.index; })).size,buttons.length);
+  var rows = doc.view.cases[0].spec.views[0].spec.data.values;
+  buttons.forEach(function (button) {
+    var mark = marks.find(function (item) { return item.index === button.index; });
+    assert.ok(mark);
+    var index = Number(button.index);
+    assert.equal(button.name,'Select row ' + (index + 1) + ', X ' + mark.name.slice('Select '.length) + ', Y ' + rows[index].b);
+  });
 });

@@ -3,8 +3,7 @@ var assert = require('node:assert/strict');
 var fixture = require('./fixtures/a2ui-server.cjs');
 
 test('academic maths uses bounded real arithmetic without evaluating scripts', async function () {
-  var code = require('node:fs').readFileSync(require.resolve('../lib/public/modules/answer-expression.js'));
-  var maths = await import('data:text/javascript;base64,' + code.toString('base64'));
+  var maths = await import('../lib/public/modules/answer-expression.js');
   assert.equal(maths.evaluate('2^-2 + -3^2'), -8.75);
   assert.equal(maths.evaluate('2^3^2'), 512);
   assert.equal(maths.compile('sin(pi/2)+x^2')({ x:3 }), 10);
@@ -96,11 +95,22 @@ test('citation limits apply after parsing and stop the next formatter on overflo
     'export var output = [];',
     'export function Cite() {',
     '  this.data = parsed;',
-    '  this.format = function (kind, opts) { calls.push(opts ? opts.template : kind); return output.shift() || "ok"; };',
+    '  this.format = function (kind, opts) {',
+    '    if (opts && opts.format === "object") {',
+    '      return this.data.map(function (entry, i) {',
+    '        return {type:"book", label:"example" + i, properties:{title:entry.title}};',
+    '      });',
+    '    }',
+    '    calls.push(opts ? opts.template : kind);',
+    '    return output.shift() || "ok";',
+    '  };',
     '}'
   ].join('\n'));
   var stub = await import(vendor);
-  var api = await import(moduleUrl(source.replace('../vendor/answer-citation.js',vendor)));
+  var validator = require('node:url').pathToFileURL(require.resolve('../lib/public/modules/answer-registry/citations.js')).href;
+  var api = await import(moduleUrl(source
+    .replace('./answer-registry/citations.js',validator)
+    .replace('../vendor/answer-citation.js',vendor)));
   var input = {bibtex:'@article{a,title={Example}}'};
   stub.parsed[0].author = Array(101).fill({family:'Name'});
   await assert.rejects(api.compute(input));
@@ -151,9 +161,11 @@ test('maths runs in module workers and validates variables and matrix dimensions
     [{from:'cm',value:25,to:'m'},'Unit conversion',/^25 cm = 0\.25 m$/],
     [{complex:[[1,2],[3,4]],operator:'*'},'Complex arithmetic',/= \(-5 \+ 10i\)$/]
   ];
-  var invalid = [false,null,'',0].map(function (variable) { return {derivative:'x',variable:variable}; });
+  var malformed = [false,null,'',0].map(function (variable) { return {derivative:'x',variable:variable}; });
+  malformed.push({derivative:'x',variable:'two'}, {derivative:'e',variable:'e'});
+  var invalid = [{derivative:'x/(2-2)'}];
   for (var operation of ['add','subtract','multiply','det','inv']) {
-    invalid.push({matrix:[[1],[2]],operation:operation,other:operation === 'multiply' ? [[1],[2]] : [[3,4]]});
+    malformed.push({matrix:[[1],[2]],operation:operation,other:operation === 'multiply' ? [[1],[2]] : [[3,4]]});
   }
   async function preview(input) {
     await page.evaluate(async function (spec) {
@@ -182,6 +194,12 @@ test('maths runs in module workers and validates variables and matrix dimensions
     assert.equal(await page.locator('main pre[data-answer="unavailable"]').count(),1,JSON.stringify(spec));
   }
   assert.equal(jobs,valid.length+invalid.length);
+  // Invalid fields stop at the shared schema before allocating a calculation worker.
+  for (var bad of malformed) {
+    await preview(bad);
+    assert.equal(await page.locator('main pre[data-answer="unavailable"]').count(),1,JSON.stringify(bad));
+    assert.equal(jobs,valid.length+invalid.length);
+  }
   assert.deepEqual(await page.evaluate(function () {
     return performance.getEntriesByType('resource').filter(function (entry) {
       return /\/(academic-calculation|answer-math)\.js$/.test(entry.name);
