@@ -50,3 +50,22 @@ test('empty diff inputs represent zero lines', async function () {
   assert.deepEqual(diff.compute({ before:'one', after:'' }), [{ same:false, old:['one'], next:[] }]);
   assert.deepEqual(diff.compute({ before:'one', after:'one' }), [{ same:true, old:['one'], next:['one'] }]);
 });
+
+test('diff blocks reconstruct both inputs with empty sides, repeated lines and mixed endings', async function () {
+  var diff = await import('../lib/public/modules/specialised-diff-data.js');
+  var samples = ['', '\n', 'a', 'a\n', 'a\r\n', '\r\nb\nb\r\n', 'a\n\tb  \r\na\n', 'x\n'.repeat(499)];
+  for (var before of samples) {
+    for (var after of samples) {
+      var blocks = diff.compute({before:before,after:after});
+      var old = [], next = [];
+      blocks.forEach(function (block) {
+        if (block.same) assert.deepEqual(block.old,block.next);
+        old.push(...block.old);
+        next.push(...block.next);
+      });
+      assert.deepEqual(old,before === '' ? [] : before.split('\n'));
+      assert.deepEqual(next,after === '' ? [] : after.split('\n'));
+    }
+  }
+  assert.throws(function () { diff.compute({before:'x\n'.repeat(500),after:''}); },/500 lines/);
+});

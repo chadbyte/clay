@@ -283,3 +283,24 @@ test('bound Vega inline url columns remain literal and external sources stay blo
   var validate = (await import('../lib/a2ui/contract.mjs')).validateResponse;
   assert.throws(function () { validate(JSON.stringify(doc)); },/Unsupported bound view field/);
 });
+
+test('parallel passages retain pairing, order and independent text direction', async function (t) {
+  var doc = choice();
+  var rows = [['First','שלום'],['مرحبا','Second'],['Third','Fourth']];
+  doc.view.language = 'clay-parallel';
+  doc.view.cases.forEach(function (item) { item.spec = {title:'Text',rows:rows}; });
+  var page = await pageFor(t,false);
+  await show(page,doc);
+  var pairs = page.locator('.answer-parallel li');
+  await pairs.first().waitFor();
+  var actual = await pairs.evaluateAll(function (items) {
+    return items.map(function (li) {
+      return Array.from(li.querySelectorAll('p'),function (p) { return [p.textContent,getComputedStyle(p).direction]; });
+    });
+  });
+  assert.deepEqual(actual,[
+    [['First','ltr'],['שלום','rtl']],
+    [['مرحبا','rtl'],['Second','ltr']],
+    [['Third','ltr'],['Fourth','ltr']]
+  ]);
+});
