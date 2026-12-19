@@ -12,7 +12,7 @@ When opening a Mate from a project, read the context indication above the conver
 
 ## Explore an interactive answer
 
-Mates can include interactive comparisons and adjustable examples in both the floating conversation and full workspace. Try the choices, tabs or sliders to explore information already included in the answer. No new message or model request is sent when you change a control.
+Mates can include interactive comparisons and adjustable examples in both the floating conversation and full workspace. Try the choices, tabs, number fields or sliders to explore information already included in the answer. For example, a single slider can update a graph and its equation together. No new message or model request is sent when you change a control.
 
 To continue with a choice, tell the Mate in the composer. Selections are temporary and reset when you reopen the conversation; they do not authorise actions. The summary remains readable if the interactive view cannot load. See [Explore options inside an answer](/docs/responses-plans-todos#explore-options-inside-an-answer).
 

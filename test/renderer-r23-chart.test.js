@@ -45,3 +45,33 @@ function testReadings(linked) {
     }
   });
 }
+
+test('histograms retain source for collapsed bins and render ordinary and constant series', async function (t) {
+  var page = await open(t);
+  var series = [[1,1.0000000000000002],[-1.0000000000000002,-1],[0,3e-323],[0,5e-324],[5e-324,5e-324],[4,4.1,8],[1,1,1],[1e-30,2e-30]];
+  var sources = series.map(function (values) { return JSON.stringify({title:'Bins',kind:'histogram',values}); });
+  await page.evaluate(async function (sources) {
+    var root = document.querySelector('main');
+    root.replaceChildren();
+    sources.forEach(function (source) {
+      var row = document.createElement('div');
+      row.className = 'msg-assistant';
+      root.append(row);
+      var pre = document.createElement('pre'), code = document.createElement('code');
+      code.className = 'language-clay-plot';
+      code.textContent = source;
+      pre.append(code);
+      row.append(pre);
+    });
+    (await import('/modules/answer-renderers.js')).renderAnswerBlocks(root);
+  }, sources);
+  await page.waitForFunction(function (count) {
+    return document.querySelectorAll('main .answer-content svg,main pre[data-answer="unavailable"]').length === count;
+  }, sources.length, {timeout:15000});
+  assert.deepEqual(await page.locator('main pre[data-answer="unavailable"] code').allTextContents(), sources.slice(0,-3));
+  var labels = await page.locator('.role-mark > [aria-label]').evaluateAll(function (nodes) {
+    return nodes.map(function (el) { return el.getAttribute('aria-label'); });
+  });
+  assert.ok(labels.some(function (label) { return label.includes('4 – 4.5; Count of Records: 2'); }));
+  assert.ok(labels.some(function (label) { return label.includes('Count of Records: 3'); }));
+});
