@@ -24,11 +24,18 @@ test('complex decimals, signs, tiny divisors and invalid inputs stay consistent'
   assert.deepEqual(await result([1,2], [3,4], '*'), [-5,10]);
   assert.deepEqual(await result([0.3,0.4], [0.1,0.2], '/'), [2.2,-0.4]);
   assert.deepEqual(await result([1e12,-1e12], [-1e12,1e12], '+'), [0,0]);
-  assert.deepEqual(await result([1e-300,1e-300], [1e-300,-1e-300], '-'), [0,2e-300]);
-  await assert.rejects(result([1e-300,0], [1e-300,0], '*'));
-  await assert.rejects(result([1e12,0], [1e-300,0], '/'));
-  assert.deepEqual(await result([1e-300,1e-300], [1e-300,1e-300], '/'), [1,0]);
-  assert.deepEqual(await result([0,0], [1e-300,0], '/'), [0,0]);
+  assert.deepEqual(await result([1e-12,1e-12], [1e-12,-1e-12], '-'), [0,2e-12]);
+  var smallProduct = await result([1e-12,0], [1e-12,0], '*');
+  assert.ok(Math.abs(smallProduct[0] / 1e-24 - 1) <= Number.EPSILON);
+  assert.equal(smallProduct[1], 0);
+  await assert.rejects(result([1e-300,0], [1e-300,0], '*'), /Invalid complex values/);
+  for (var tiny of [1e-13, -1e-13, 9.999999999999998e-13]) {
+    await assert.rejects(result([tiny,0], [1,0], '+'), /Invalid complex values/);
+    await assert.rejects(result([1,0], [0,tiny], '/'), /Invalid complex values/);
+  }
+  await assert.rejects(result([1e12,0], [1e-300,0], '/'), /Invalid complex values/);
+  assert.deepEqual(await result([1e-12,1e-12], [1e-12,1e-12], '/'), [1,0]);
+  assert.deepEqual(await result([0,0], [1e-12,0], '/'), [0,0]);
   assert.deepEqual(await result([1,0], [0,1], '/'), [0,-1]);
   await assert.rejects(result([1,2], [0,0], '/'));
   await assert.rejects(result([Infinity,2], [1,0], '+'));

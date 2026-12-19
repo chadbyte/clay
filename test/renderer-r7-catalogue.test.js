@@ -27,4 +27,5 @@ test('nested format rules match renderer inputs',async function () {
   check('clay-engineering',{kind:'crystal',title:'Crystal',cell:[1,1,1],atoms:[{xyz:[0,0,0]}]},
     {atoms:[{xyz:[0,0,0],label:3}]});
 
+  check('clay-plot',{kind:'function',title:'Plot',expression:'x',min:0,max:1},{parameters:{pi:1}});
 });
