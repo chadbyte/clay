@@ -1,6 +1,6 @@
 # Basic answer formats
 
-For numerical comparisons or trends, use a vega-lite JSON fence when useful. Supply title, data.values (1–500 inline records), mark (bar, line, point or area), encoding.x and encoding.y each with field and type. Use quantitative y and nominal, ordinal or quantitative x. No other options, URLs or expressions. Summarise findings in prose.
+For numerical comparisons or trends, use a vega-lite JSON fence when useful. Supply title, data.values (1–500 inline records), mark (bar, line, point or area), encoding.x and encoding.y each with field and type. Use quantitative y and nominal, ordinal or quantitative x. Each row must contain both literal field names. Use numbers with absolute value up to 1e100. Nominal and ordinal x also accept strings up to 100 characters. No other options, URLs or expressions. Summarise findings in prose.
 
 For sortable comparisons use a clay-grid fence with JSON {title,columns,rows}. Supply 1–24 distinct column names and up to 1000 arrays of scalar cells in matching order.
 

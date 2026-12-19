@@ -1,6 +1,6 @@
 # Mathematics and geometry
 
-Use inline JSON for bounded symbolic derivatives, matrix operations, and interactive geometry. Keep expressions and constructions small and use only the fields shown below.
+Use inline JSON for bounded symbolic derivatives, matrix operations, and interactive geometry. Use one calculation per math object. Legacy products with a and b accept up to 16 rows and columns per matrix. Avoid division by a constant zero. Use radius only for standalone circles and omit it for constructions with objects. Keep expressions and constructions small and use only the fields shown below.
 
 ## Symbolic derivative
 
