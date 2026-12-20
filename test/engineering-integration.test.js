@@ -400,3 +400,96 @@ test('CAD cuts include both box faces and retain typed heights across resize and
   await size.press('ArrowRight');
   assert.equal(await exact.inputValue(),'-1');
 });
+
+test('every gate output follows its labelled inputs, including a standalone inverter', async function (t) {
+  var {page,show} = await setup(t);
+  var parts = ['and','or','xor','nand','nor','xnor','not'].map(function (type,i) {
+    return {type:type,x:60+80*i,y:100,angle:(i%4)*90};
+  });
+  var wires = Array.from({length:160},function (_,i) { return [0,i,10,i]; });
+  async function table() {
+    await page.getByText('Individual gate truth tables').click();
+    return page.locator('main tr').evaluateAll(function (rows) {
+      return rows.map(function (tr) { return Array.from(tr.cells,function (c) { return c.textContent; }); });
+    });
+  }
+  await show({kind:'circuit',parts:parts,wires:wires});
+  assert.equal(await page.locator('main line').count(),160);
+  assert.deepEqual(await table(),[
+    ['A','B','AND','OR','XOR','NAND','NOR','XNOR','NOT A'],
+    ['0','0','0','0','0','1','1','1','1'],
+    ['0','1','0','1','1','1','0','0','1'],
+    ['1','0','0','1','1','1','0','0','0'],
+    ['1','1','1','1','0','0','0','1','0']
+  ]);
+  var terminals = await page.locator('main path').evaluateAll(function (paths) {
+    return paths.slice(0,4).map(function (path) {
+      var end = path.getPointAtLength(path.getTotalLength()).matrixTransform(path.transform.baseVal.consolidate().matrix);
+      return [Math.round(end.x), Math.round(end.y)];
+    });
+  });
+  assert.deepEqual(terminals,[[90,100],[140,130],[190,100],[300,70]]);
+  await show({kind:'circuit',parts:parts.slice(-1),wires:wires.slice(0,1)});
+  assert.deepEqual(await table(),[['A','NOT A'],['0','1'],['1','0']]);
+  await show({kind:'circuit',parts:parts,wires:wires.concat([[0,160,10,160]])},true);
+});
+
+test('planet time shifts preserve J2000 readings and equal marker sizes within date limits', async function (t) {
+  var {page,show} = await setup(t);
+  var astro = require('astronomy-engine');
+  var bodies = ['Sun','Mars','Jupiter'];
+  var start = '2000-01-01T12:00:00Z';
+  await show({kind:'planets',utc:start,bodies:bodies});
+  var slider = page.getByLabel(/Days from/);
+  for (var shift of [-365,365]) {
+    await slider.press(shift < 0 ? 'Home' : 'End');
+    var when = new Date(Date.parse(start)+shift*86400000);
+    assert.ok((await page.locator('main').innerText()).includes(when.toISOString()));
+    var sizes = await page.locator('main circle').evaluateAll(function (dots) {
+      return dots.map(function (dot) { return dot.r.baseVal.value; });
+    });
+    assert.equal(sizes.length,3);
+    assert.ok(sizes[0]>0 && new Set(sizes).size===1);
+    // Use simultaneous heliocentric positions, allowing for light travel and aberration.
+    var earth = astro.HelioVector('Earth',when);
+    for (var body of bodies.slice(1)) {
+      var planet = astro.HelioVector(body,when);
+      var x = planet.x-earth.x, y = planet.y-earth.y, z = planet.z-earth.z;
+      var cells = await page.locator('main tr').filter({hasText:body}).first().locator('td').allTextContents();
+      assert.equal(cells[0],body);
+      assert.ok(Math.abs(+cells[1]-(Math.atan2(y,x)*180/Math.PI+360)%360)<0.05);
+      assert.ok(Math.abs(+cells[2]-Math.atan2(z,Math.hypot(x,y))*180/Math.PI)<0.05);
+      assert.ok(Math.abs(+cells[3]-Math.hypot(x,y,z))<0.001);
+    }
+  }
+  await show({kind:'planets',utc:'1900-01-01T12:00:00Z',bodies:bodies});
+  assert.equal(await slider.getAttribute('min'),'0');
+});
+
+test('central CAD cuts retain both horizontal diameters of curved parts', async function (t) {
+  var {page,show} = await setup(t);
+  for (var type of ['sphere','cylinder']) {
+    await show({kind:'cad',title:'Section',parts:[{type:type,size:[40,20,30]}]});
+    await page.getByText('Horizontal section · XZ').click();
+    var cut = page.getByLabel('Cut at (mm)');
+    assert.equal(Number(await cut.inputValue()),0);
+    async function dimensions() {
+      return page.locator('main details svg path').evaluate(function (path) {
+        var bounds = path.getBBox();
+        return [bounds.width,bounds.height];
+      });
+    }
+    assert.deepEqual(await dimensions(),[40,30]);
+    await cut.fill('5');
+    await cut.press('Tab');
+    var size = await dimensions();
+    if (type === 'cylinder') assert.deepEqual(size,[40,30]);
+    else {
+      // At half the vertical radius a faceted sphere lies just inside the ideal ellipse.
+      [40,30].forEach(function (diameter,i) {
+        var ideal = diameter*Math.sqrt(3)/2;
+        assert.ok(size[i] <= ideal && size[i] > ideal*0.98);
+      });
+    }
+  }
+});

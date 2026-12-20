@@ -45,3 +45,17 @@ test('adjacent contour samples have distinct levels and regions',async function 
     assert.ok(result.paths.every(function (d) {return d && !/NaN|Infinity/.test(d);}));
   }
 });
+
+test('linked translation of tiny geometry retains its scale', async function (t) {
+  var page = await openPage(t);
+  var widths = await page.evaluate(async function () {
+    var root = document.querySelector('main');
+    root.replaceChildren();
+    var item = {type:'mesh',triangles:[[0,0,0,1e-200,0,0,0,1e-200,0]]};
+    var resize = (await import('/modules/answer-three.js')).renderScene(root,{title:'Tiny',objects:[item]});
+    var before = root.querySelector('path').getBBox().width;
+    resize([{...item,position:[1,2,3]}]);
+    return [before,root.querySelector('path').getBBox().width];
+  });
+  assert.equal(widths[0],widths[1]);
+});

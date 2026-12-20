@@ -10,16 +10,46 @@ async function start(t, options) {
   var page = await browser.newPage(options || {});
   page.setDefaultTimeout(5000);
   await page.goto(running.url);
+  await page.addStyleTag({url:running.url + '/css/base.css'});
   await page.evaluate(function () {
+    // Keep fixture geometry, but let production tokens style the reading surface.
+    for (var sheet of document.styleSheets) {
+      if (sheet.ownerNode.tagName !== 'STYLE') continue;
+      for (var rule of sheet.cssRules) {
+        if (rule.selectorText === 'body' || rule.selectorText === 'body.dark') {
+          rule.style.removeProperty('color');
+          rule.style.removeProperty('background');
+        }
+      }
+    }
     window.preview = async function (spec) {
       var api = await import('/modules/academic-index.js');
       var root = document.createElement('div');
+      root.className = 'answer-content';
       var label = await api.render(root, JSON.stringify(spec));
       document.querySelector('main').replaceChildren(root);
+      var reading = root.querySelector('output, p, pre');
+      var expected = getComputedStyle(document.documentElement).color;
+      if (!reading || getComputedStyle(reading).color !== expected) {
+        throw Error('Rendered academic reading must use the production theme text colour');
+      }
       return { label:label, text:root.textContent };
     };
   });
   return page;
+}
+
+async function setTheme(page, dark) {
+  var colours = await page.evaluate(function (isDark) {
+    var html = document.documentElement;
+    html.classList.toggle('light-theme', isDark);
+    var opposite = getComputedStyle(html).color;
+    html.classList.toggle('light-theme', !isDark);
+    return [opposite, getComputedStyle(html).color,
+      getComputedStyle(html).getPropertyValue('--text').trim()];
+  }, dark);
+  assert.ok(colours[2], 'production text token is loaded');
+  assert.notEqual(colours[0], colours[1], 'production text colour changes between themes');
 }
 
 async function touchDrag(page, startPoint, endPoint) {
@@ -39,7 +69,7 @@ async function touchDrag(page, startPoint, endPoint) {
 test('triangle and circle geometry support keyboard controls and mobile touch dragging in both themes', async function (t) {
   var desktop = await start(t, { viewport:{width:900,height:800} });
   for (var dark of [false,true]) {
-    await desktop.evaluate(function (isDark) { document.body.classList.toggle('dark',isDark); },dark);
+    await setTheme(desktop, dark);
     var triangle = await desktop.evaluate(function () {
       return window.preview({kind:'geometry',points:[[10,10],[70,10],[10,70]]});
     });
@@ -62,7 +92,7 @@ test('triangle and circle geometry support keyboard controls and mobile touch dr
 
   var mobile = await start(t, { viewport:{width:390,height:844},hasTouch:true,isMobile:true });
   for (var themeDark of [false,true]) {
-    await mobile.evaluate(function (isDark) { document.body.classList.toggle('dark',isDark); },themeDark);
+    await setTheme(mobile, themeDark);
     await mobile.evaluate(function () {
       return window.preview({kind:'geometry',points:[[10,10],[70,10],[10,70]]});
     });
@@ -99,7 +129,7 @@ test('triangle and circle geometry support keyboard controls and mobile touch dr
 test('TEI translations and notes remain keyboard operable', async function (t) {
   var page = await start(t);
   for (var dark of [false,true]) {
-    await page.evaluate(function (isDark) { document.body.classList.toggle('dark',isDark); },dark);
+    await setTheme(page, dark);
     await page.evaluate(function () {
       return window.preview({kind:'text',tei:'<body><p><app><lem>word</lem><rdg wit="A">variant</rdg></app><seg type="translation" xml:lang="fr">mot</seg><note>Editorial note</note></p></body>'});
     });
@@ -118,7 +148,7 @@ test('TEI translations and notes remain keyboard operable', async function (t) {
 test('sequence alignment is keyboard focusable and contains horizontal overflow', async function (t) {
   var page = await start(t,{viewport:{width:390,height:800}});
   for (var dark of [false,true]) {
-    await page.evaluate(function (isDark) { document.body.classList.toggle('dark',isDark); },dark);
+    await setTheme(page, dark);
     await page.evaluate(function () {
       return window.preview({kind:'sequence',rows:[
         {name:'Reference',sequence:'ACGT'.repeat(80)},
