@@ -99,7 +99,7 @@ test("the direct Issue and Log enhancer path includes GitHub chips", function ()
   var markdown = require("node:fs").readFileSync(path.join(__dirname, "../lib/public/modules/markdown.js"), "utf8");
   assert.match(source, /import \{ enhanceGithubLinks \} from '\.\/github-links\.js'/);
   assert.match(source, /enhanceGithubLinks\(root\)/);
-  assert.match(markdown, /DOMPurify\.sanitize\(marked\.parse\(normalized, options\), \{ ADD_ATTR: \["target", "rel"\] \}\)/);
+  assert.match(markdown, /DOMPurify\.sanitize\(marked\.parse\(text, options\), \{ ADD_ATTR: \["target", "rel"\] \}\)/);
   assert.match(markdown, /tokens && this\.parser && this\.parser\.parseInline/);
   var css = require("node:fs").readFileSync(path.join(__dirname, "../lib/public/css/messages.css"), "utf8");
   assert.match(css, /\.github-link-kind \{[^}]*min-width: 0[^}]*max-width: 65%[^}]*flex: 0 1 auto[^}]*overflow: hidden[^}]*text-overflow: ellipsis[^}]*white-space: nowrap/s);

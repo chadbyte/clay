@@ -88,8 +88,8 @@ test('contract and runtime disambiguate static and changing choice labels consis
     await frame.getByRole('radio', {name:'Option 1: A',exact:true}).waitFor();
     await frame.getByRole('radio', {name:'Option 2: A',exact:true}).check();
     assert.equal(await frame.getByRole('radio', {name:'Option 2: A',exact:true}).isChecked(),true);
-    var cdp = await page.context().newCDPSession(page.frames().find(function (entry) { return entry.parentFrame(); }));
-    var nodes = (await cdp.send('Accessibility.getFullAXTree')).nodes;
+    var cdp = await require('./fixtures/renderer-frame-ax.cjs')(page, page.frames().find(function (entry) { return entry.parentFrame(); }));
+    var nodes = (await cdp.read()).nodes;
     assert.deepEqual(nodes.filter(function (entry) { return entry.role?.value === 'radio'; }).map(function (entry) { return entry.name.value; }),
       ['Option 1: A','Option 2: A','Option 3: Option 1: A']);
     await cdp.detach();

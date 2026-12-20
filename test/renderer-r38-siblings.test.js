@@ -15,8 +15,8 @@ async function open(t) {
 
 async function names(page, role) {
   var child = page.frames().find(function (entry) { return entry.parentFrame(); });
-  var cdp = await page.context().newCDPSession(child);
-  var nodes = (await cdp.send('Accessibility.getFullAXTree')).nodes;
+  var cdp = await require('./fixtures/renderer-frame-ax.cjs')(page, child);
+  var nodes = (await cdp.read()).nodes;
   await cdp.detach();
   return nodes.filter(function (entry) { return entry.role?.value === role; }).map(function (entry) { return entry.name?.value; });
 }
