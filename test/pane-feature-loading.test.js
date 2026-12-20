@@ -86,7 +86,7 @@ test('lazy diagram continuation survives pending-to-committed binding but reject
     var context = vm.createContext({ rendered: 0, store: { get: function (key) { return state[key]; } }, renderAnswerBlocks: function (root, diagrams) { diagrams(root); },
       ensurePaneFeatureAssets: function () { return new Promise(function (resolve) { release = resolve; }); } });
     vm.runInContext(source, context);
-    context.renderMermaidBlocks({ isConnected: true, querySelectorAll: function () { return [{}]; } });
+    context.renderMermaidBlocks({ isConnected: true, querySelectorAll: function () { return [{ closest: function () { return null; } }]; } });
     state.panePendingBinding = null; state.paneCommittedBinding = binding;
     Object.assign(state, change); context.mermaid = {}; release(); await flush(); assert.equal(context.rendered, expected);
   }

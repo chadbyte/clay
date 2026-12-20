@@ -100,12 +100,12 @@ test('Chrome accessibility descriptions retain exact model values on normalised 
   for (var values of [[1, precise], [0, precise]]) {
     var slider = await mount(page, values);
     var frame = page.frames().find(function (entry) { return entry.parentFrame(); });
-    var cdp = await page.context().newCDPSession(frame);
+    var cdp = await require('./fixtures/renderer-frame-ax.cjs')(page, frame);
     for (var key of ['End', 'Home', 'End']) {
       await slider.press(key);
       var expected = key === 'Home' ? values[0] : precise;
       await reading(page, slider, expected);
-      var tree = await cdp.send('Accessibility.getFullAXTree');
+      var tree = await cdp.read();
       var accessible = tree.nodes.find(function (entry) { return entry.role?.value === 'slider'; });
       assert.ok(accessible, 'the slider is present in the frame accessibility tree');
       assert.equal(accessible.description?.value, 'Value: ' + expected);
