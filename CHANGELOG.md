@@ -1,3 +1,10 @@
+## [5.8.1-beta.1](https://github.com/chadbyte/clay/compare/v5.8.0...v5.8.1-beta.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **connection:** prompt for sign-in when a proxy session expires ([#709](https://github.com/chadbyte/clay/issues/709)) ([cad096f](https://github.com/chadbyte/clay/commit/cad096f289380e4169bd9396916c7ca3fd03d505)), closes [#708](https://github.com/chadbyte/clay/issues/708)
+
 # [5.8.0](https://github.com/chadbyte/clay/compare/v5.7.0...v5.8.0) (2026-12-17)
 
 
