@@ -65,3 +65,4 @@ function integerRange(language,spec) {
 }
 
 integerRange('clay-engineering',{kind:'cad',title:'Box',parts:[{type:'box',size:[{parameter:'a'},2,2]}]});
+integerRange('clay-specialised',{kind:'candles',period:{parameter:'a'},rows:[['A',2,2,2,2,0],['B',3,3,3,3,0]]});

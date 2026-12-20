@@ -90,3 +90,14 @@ clay-geometry-board input[type="number"] {
 .msg-assistant pre[data-answer="unavailable"]:has(> code.language-clay-engineering) {
   max-width: 100%; overflow: auto; overflow-wrap: anywhere;
 }
+.specialised-view { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.specialised-view input[type="number"] { width: 5em; }
+.specialised-view :is(output, small) { display: block; margin-block: 5px; }
+.specialised-view summary { cursor: pointer; }
+.specialised-view summary button, .specialised-view span button { margin-left: 4px; }
+.specialised-view pre { overflow-x: auto; white-space: pre; }
+.specialised-view canvas { margin-inline: auto; }
+pre[data-answer="unavailable"] { max-width: 100%; overflow-x: auto; }
+.specialised-variations ul { list-style: none; padding-inline-start: 0; margin-block: 4px; }
+.specialised-variations ul ul { border-inline-start: 1px solid currentColor; margin-inline-start: 8px; padding-inline-start: 12px; }
+.specialised-variations button[aria-pressed="true"] { font-weight: bold; text-decoration: underline; }
