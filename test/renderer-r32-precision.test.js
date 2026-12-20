@@ -83,3 +83,31 @@ test('fractional discrete peers update aria-valuetext together', async function 
     return inputs.map(function (input) { return input.getAttribute('aria-valuetext'); });
   }), ['0.5', '0.5']);
 });
+
+test('continuous and explicit endpoints feed the same precise linked grid and reciprocal', async function (t) {
+  var app = await fixture.start(0);
+  t.after(function () { app.server.close(); });
+  var browser = await require('playwright').chromium.launch();
+  t.after(function () { return browser.close(); });
+  var page = await browser.newPage();
+  await page.goto(app.url);
+  for (var steps of [undefined, 2]) {
+    var doc = structuredClone(fixture.sample);
+    var surface = doc.messages[0].createSurface;
+    surface.dataModel = {a: 0};
+    var control = {id: 'root', component: 'Slider', label: 'A', min: 0, max: 1.0000000000000002, value: {'@path': '/a'}};
+    if (steps !== undefined) control.steps = steps;
+    surface.components = [control];
+    doc.view = {path: '/a', parameter: 'a', language: 'clay-group', spec: {views: [
+      {language: 'clay-grid', spec: {title: 'A', columns: ['a'], rows: [[{parameter: 'a'}]]}},
+      {language: 'clay-equation', spec: {expression: '1/(a-1)'}}
+    ]}};
+    await page.evaluate(function (doc) { window.render(doc); }, doc);
+    var slider = page.frameLocator('iframe').getByRole('slider');
+    await page.getByRole('cell', {name: '0', exact: true}).waitFor();
+    await slider.press('End');
+    await page.getByRole('cell', {name: '1.0000000000000002', exact: true}).waitFor();
+    await page.getByText('1/(a-1) = 5000000000000000', {exact: true}).waitFor();
+    assert.equal(await slider.getAttribute('aria-valuetext'), '1.0000000000000002');
+  }
+});

@@ -12,11 +12,12 @@ module.exports = function noticesFor(result, filename, header) {
       directory = path.dirname(directory);
       if (fs.existsSync(path.join(directory, 'package.json'))) pkg = JSON.parse(fs.readFileSync(path.join(directory, 'package.json'), 'utf8'));
     }
-    packages.set(pkg.name, { directory: directory, pkg: pkg });
+    packages.set(pkg.name + '\0' + pkg.version, { directory: directory, pkg: pkg });
   });
   var notices = [header];
-  Array.from(packages.keys()).sort().forEach(function (name) {
-    var item = packages.get(name);
+  Array.from(packages.keys()).sort().forEach(function (key) {
+    var item = packages.get(key);
+    var name = item.pkg.name;
     var files = fs.readdirSync(item.directory).filter(function (file) { return /^(LICENSE|COPYING|NOTICE)(\.|$)/i.test(file); });
     if (!files.length) throw new Error('Missing license for ' + name);
     notices.push('\n=== ' + name + '@' + item.pkg.version + ' (' + item.pkg.license + ') ===\n');

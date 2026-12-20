@@ -50,3 +50,15 @@ test('standalone sliders without steps preserve fractional defaults and keyboard
   var unit = await mount(page,1,4,2);
   await unit('ArrowRight',3);
 });
+
+test('case sliders use decimal unit spans and match the grid at every stop',async function (t) {
+  var page = await openPage(t);
+  for (var values of [[0.4,1.4],[-0.6,0.4,1.4],[0.1,1.1,2.1,3.1]]) {
+    var cases = values.map(function (value) {
+      return {value,spec:{title:'Cases',columns:['A'],rows:[[value]]}};
+    });
+    var press = await mount(page,values[0],values.at(-1),values[0],{path:'/a',language:'clay-grid',cases});
+    for (var value of values.slice(1)) await press('ArrowRight',value);
+    await press('Home',values[0]);
+  }
+});
