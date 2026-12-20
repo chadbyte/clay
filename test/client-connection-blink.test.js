@@ -121,7 +121,7 @@ test("connection callbacks are epoch-bound and resume replaces stale health dead
   assert.match(connection, /if \(lifecycle\.isOffline\(\) \|\| !lifecycle\.current\(lifecycle\.getEpoch\(\)\)\) return;/);
   assert.match(connection, /var socket = getWs\(\);\s*\n\s*if \(socket && socket\.readyState === 0\) return;/);
   assert.match(connection, /recordConnectionDiagnostic\("error", 0, null\);\s*\n\s*forceReplaceSocket\("error", 0, attemptEpoch\);/);
-  assert.match(connection, /var authFinished = lifecycle\.finishAuth\(authEpoch, authToken\);\s*\n\s*if \(authFinished && lifecycle\.canProceed\(authEpoch\)\) connect\(\);/);
+  assert.ok(connection.includes("return lifecycle.finishAuth(authEpoch, authToken) && lifecycle.canProceed(authEpoch);"));
 });
 
 test("the heartbeat uses the protocol the server already speaks", function () {

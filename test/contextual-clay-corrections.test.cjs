@@ -137,3 +137,27 @@ test('4: mouse/keyboard opens enter the ready composer; delayed loading does not
   await page.waitForURL('**/p/alpha/');
   t.diagnostic('Delayed readiness preserved project focus; both entry methods focus the composer; inner voice menu consumes Escape; rapid cycle closes.');
 });
+
+test('a proxy challenge in a Mate shows recovery in the parent and reloads the tab on demand', async function () {
+  var mateSocket;
+  await page.routeWebSocket('**/ws?*contextual=1*', function (socket) {
+    mateSocket = socket;
+    socket.connectToServer();
+  });
+  await open();
+  await page.route('**/info', function (route) {
+    return route.fulfill({ status: 200, contentType: 'text/html', body: 'Sign in' });
+  });
+  await mateSocket.close();
+  var recovery = surface.getByRole('button', { name: 'Sign in again' });
+  await recovery.waitFor();
+  await surface.locator('[data-clay-close]').click();
+  assert.equal(await recovery.isVisible(), false);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await trigger.click();
+  await recovery.waitFor();
+  assert.equal(await page.locator('#connect-sign-in').isVisible(), false);
+  await Promise.all([page.waitForEvent('framenavigated', { timeout: 5000, predicate: function (target) {
+    return target === page.mainFrame();
+  } }), recovery.click()]);
+});
