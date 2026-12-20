@@ -1214,6 +1214,21 @@ dialog.yolo-choice {
   letter-spacing: 0.03em;
 }
 
+#connect-sign-in {
+  margin-top: 12px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--bg);
+  font: 600 14px var(--font-ui);
+  cursor: pointer;
+}
+
+#connect-overlay:has(#connect-sign-in:not([hidden])) .connect-brand {
+  animation: none;
+}
+
 @keyframes connect-brand-breathe {
   0%, 100% { opacity: 0.76; transform: scale(0.992); }
   50% { opacity: 1; transform: scale(1); }

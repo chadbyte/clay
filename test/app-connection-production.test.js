@@ -39,13 +39,15 @@ function productionHarness() {
       getElementById: function () { return null; },
       addEventListener: function (name, callback) { listeners[name] = callback; }
     },
-    fetch: function () {
+    fetch: function (url, options) {
       var success = null;
       var failure = null;
       var pending = {
+        options: options,
         then: function (callback) { success = callback; return pending; },
         catch: function (callback) { failure = callback; return pending; },
         resolve: function (value) {
+          if (!value.headers) value.headers = { get: function () { return "application/json; charset=utf-8"; } };
           if (value && value.status === 200 && !value.json) value.json = function () { return { then: function (callback) { callback({ projects: [{ slug: "project-a", contentAccess: true }] }); } }; };
           if (success) success(value);
         },
@@ -425,4 +427,52 @@ test("reconnect clears revoked content and enters administrator metadata instead
   assert.equal(cleared, true);
   assert.equal(f.sockets.length, 0);
   assert.equal(f.context.state.activeSessionId, null);
+});
+
+test("proxy challenges pause retries until the user reloads the top-level tab", function () {
+  [
+    { type: "opaqueredirect", status: 0 }, { status: 401 }, { status: 403 },
+    { status: 200, headers: { get: function () { return "text/html; charset=utf-8"; } } }
+  ].forEach(function (response) {
+    var f = productionHarness();
+    var reloads = 0;
+    var button = { hidden: true, focus: function () {} };
+    var message = {};
+    var visible = false;
+    var overlay = { classList: { remove: function () { visible = true; } } };
+    f.context.document.getElementById = function (id) {
+      return { "connect-overlay": overlay, "connect-overlay-msg": message, "connect-sign-in": button }[id];
+    };
+    f.context.window.top = { location: { reload: function () { reloads++; } } };
+    f.context.initConnection();
+    f.context.scheduleReconnect("close");
+    f.tick(1000);
+    assert.equal(f.fetches[0].options.redirect, "manual");
+    f.fetches[0].resolve(response);
+    f.listeners.online();
+    f.context.store.set({ paneMode: true, paneSessionId: 7, paneNeedsSnapshot: true });
+    f.listeners.visibilitychange();
+    f.tick(30000);
+    assert.equal(f.fetches.length, 1);
+    assert.equal(f.sockets.length, 0);
+    assert.equal(visible, true);
+    assert.equal(button.hidden, false);
+    assert.match(message.textContent, /Sign in/);
+    assert.equal(reloads, 0);
+    button.onclick();
+    assert.equal(reloads, 1);
+  });
+});
+
+test("temporary proxy errors retry and late challenges cannot pause recovery", function () {
+  var f = productionHarness();
+  f.context.scheduleReconnect("close");
+  f.tick(1000);
+  f.fetches[0].resolve({ status: 503 });
+  f.tick(10000);
+  f.fetches[1].resolve({ status: 403 });
+  assert.ok(f.fetches.length >= 3);
+  assert.ok(!f.context.state.reconnectSignInRequired);
+  f.fetches.at(-1).reject();
+  assert.equal(f.sockets.length, 1);
 });

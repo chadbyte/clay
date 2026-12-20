@@ -30,6 +30,26 @@
 #contextual-clay .contextual-pending-progress { flex-shrink: 0; max-width: 85%; margin-left: auto; padding: 0 6px; color: var(--text-muted); }
 #contextual-clay .contextual-pending-progress > div { display: flex; flex-wrap: wrap; gap: 4px; }
 #contextual-clay[data-ask-pending="true"] iframe { visibility: hidden; }
+#contextual-clay [data-clay-sign-in]:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+#contextual-clay [data-clay-sign-in] button {
+  height: 34px;
+  padding: 0 14px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
 html.contextual-pane-boot #connect-overlay { display: none !important; }
 #contextual-clay [data-contextual-ask-status] p { margin: 0 0 4px; overflow-wrap: anywhere; }
 #contextual-clay .contextual-conversation-tools { display: flex; align-items: center; gap: 2px; }

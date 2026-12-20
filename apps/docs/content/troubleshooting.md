@@ -10,6 +10,8 @@ Start with the symptom below. If an action may already have completed, check its
 
 **Through a proxy or tunnel:** compare direct access with the proxy address. If the page loads but the connection fails, the operator should check **Server Settings → Network → Reverse proxy & tunnels**. A proxy that rewrites Host can require an allowed external origin. Account HTTPS proxy trust is a separate setting. If the UI is unreachable, use a working direct connection to inspect settings or ask the host operator for help.
 
+If you see **Sign in to reconnect**, select **Sign in again**. Even when the message appears in a Mate pop-up, this reloads the whole tab so you can sign in through your proxy or Clay Studio. If the same message returns, ask the operator to check your access and whether the proxy lets signed-in requests reach `/info`.
+
 See [Server administration](/docs/server-settings) for the distinction between network origins, trusted proxies, and the passkey address.
 
 ## Sign-in or project access fails

@@ -56,6 +56,7 @@ async function fetchThrough(worker, pathname, result) {
   var pending;
   worker.handlers.fetch({ request: request, respondWith: function (promise) { pending = promise; } });
   await pending;
+  return pending !== undefined;
 }
 
 test("service worker never caches personalized private/no-store shells", async function () {
@@ -71,4 +72,12 @@ test("service worker still caches public static assets and removes the old cache
   worker.handlers.activate({ waitUntil: function (promise) { return promise; } });
   await new Promise(function (resolve) { setImmediate(resolve); });
   assert.deepEqual(worker.deleted, ["clay-offline-v4"]);
+});
+
+test("reconnect requests bypass cache writes and offline fallback", async function () {
+  var worker = loadWorker();
+  assert.equal(await fetchThrough(worker, "/info", response("")), false);
+  worker.context.fetch = function () { return Promise.reject(new Error("offline")); };
+  assert.equal(await fetchThrough(worker, "/info?retry=1", null), false);
+  assert.equal(worker.puts.length, 0);
 });
