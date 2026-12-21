@@ -54,10 +54,13 @@ function fixture(options) {
       return Promise.resolve();
     },
   };
+  var splitStore = { groupForMember: function () { return opts.group || null; } };
+  var turnControl = require("../lib/session-pair-turn-control").attachPairTurnControl({ sm: sm, splitStore: splitStore });
   var attached = proposalModule.attachWorkerProposal({
     sm: sm,
     isMate: false,
-    splitStore: { groupForMember: function () { return opts.group || null; } },
+    splitStore: splitStore,
+    replacementPolicy: turnControl.replacementPolicy,
     getSdk: function () { return sdk; },
     sendTo: function (ws, message) { directEvents.push(message); },
     usersModule: { isMultiUser: function () { return false; } },
