@@ -1,3 +1,10 @@
+## [5.8.1-beta.2](https://github.com/chadbyte/clay/compare/v5.8.1-beta.1...v5.8.1-beta.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **auth:** open Claude sign-in in a resizable Clay terminal ([#710](https://github.com/chadbyte/clay/issues/710)) ([6000b1b](https://github.com/chadbyte/clay/commit/6000b1b9a13a8af71f4017a165a6ad8e91e3d86b))
+
 ## [5.8.1-beta.1](https://github.com/chadbyte/clay/compare/v5.8.0...v5.8.1-beta.1) (2026-12-20)
 
 
