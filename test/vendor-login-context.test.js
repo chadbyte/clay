@@ -47,3 +47,24 @@ test('disconnect clears pending login so a later explicit attempt can recover', 
   f.ws.readyState = 1; f.store.set({ connected: true });
   assert.equal(f.api.handleWorkerAuthRequired(f.event), true);
 });
+
+test('session and Worker recovery respect vendor defaults and explicit mode overrides', function () {
+  var f = fixture();
+  f.store.set({ vendorInfo: {
+    claude: { browserLoginSupported: true, defaultLoginMode: 'terminal' },
+    codex: { browserLoginSupported: true, defaultLoginMode: 'browser' }
+  } });
+  f.api.requestVendorLogin('claude', { sessionId: 1 });
+  f.api.requestVendorLogin('codex', { sessionId: 1 });
+  f.api.requestVendorLogin('codex', { mode: 'terminal' });
+  assert.deepEqual(f.sent.map(function (msg) { return msg.mode; }), ['terminal', 'browser', 'terminal']);
+
+  var worker = fixture();
+  worker.store.set({ vendorInfo: f.store.get('vendorInfo') });
+  worker.event.vendor = 'claude';
+  worker.event.loginCommand = 'claude auth login';
+  assert.equal(worker.api.handleWorkerAuthRequired(worker.event), true);
+  assert.equal(worker.sent[0].mode, 'terminal');
+  assert.equal(worker.sent[0].workerAuthRequestId, 'receipt');
+  assert.equal(worker.sent[0].sessionId, 2);
+});

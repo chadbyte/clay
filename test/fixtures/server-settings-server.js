@@ -10,10 +10,24 @@ require('../helpers/yoke-no-provider-processes.cjs');
 // Personal Integrations may inspect gh on mount; every settings fixture isolates it.
 var githubTransport = require('./github-personal-transport.cjs');
 var integrationTransports = process.argv.includes('--integration-editors') ? require('./personal-integration-transports.cjs') : null;
+var realLoginManager = process.argv.includes('--login-viewport');
+if (realLoginManager) {
+  // Keep production ownership, attachment and resize handling. Replace only the PTY.
+  require('../../lib/terminal').createTerminal = function () {
+    var output;
+    return {
+      onData: function (fn) { output = fn; },
+      onExit: function () {}, write: function () {}, kill: function () {},
+      resize: function (cols, rows) {
+        output('\r\n' + 'Remote sign-in '.repeat(5) + 'size ' + cols + 'x' + rows + '\r\n');
+      }
+    };
+  };
+}
 var fixtureYoke = require('../../lib/yoke');
 if (process.argv.includes('--providers')) {
   var fixtureTerminals = new Map(), fixtureNextTerminal = 1, fixtureLoginBrowserFailure = false;
-  require('../../lib/terminal-manager').createTerminalManager = function () { return {
+  if (!realLoginManager) require('../../lib/terminal-manager').createTerminalManager = function () { return {
     create:function(cols,rows,identity,ws,options){ var terminal={id:fixtureNextTerminal++,identity:'fixture-install-'+fixtureNextTerminal,opts:options};fixtureTerminals.set(terminal.id,terminal);return terminal; },
     closeAndWait:async function(id,control){control.revalidate();fixtureTerminals.delete(id);return true;},has:function(id){return fixtureTerminals.has(id);},list:function(){return [];},close:function(id){fixtureTerminals.delete(id);},
     attach:function(){},detach:function(){},detachAll:function(){},getScrollback:function(){return '';},write:function(){},resize:function(){},inspect:function(){return null;},destroyAll:function(){fixtureTerminals.clear();},closeAll:function(){fixtureTerminals.clear();}

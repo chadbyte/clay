@@ -12,7 +12,9 @@ Check the account name and shared or mapped OS account shown above the rows. Exp
 
 Under **Execution & permissions**, only an administrator can save Claude Code allow rules for a shared OS account. All administrators edit the same list, which Clay Studio uses at startup when global installation is enabled. The rules affect everyone using that account, including outside Clay Studio. With OS isolation, Clay Studio installs rules and notification hooks as the mapped OS user. It skips accounts without a valid mapping. If older rules are already present, review the shared account’s `~/.claude/settings.json` directly.
 
-For an installed provider, choose **Manage → Sign in**, or **Use terminal sign-in** where offered. The supported browser or terminal coordinator opens for the selected provider and your runtime identity, regardless of the conversation you are viewing. Terminal permission is required. **Cancel sign-in**, leaving the provider page, disconnecting or losing access ends that settings sign-in. Reopen the page and refresh status before trying again. Sign-in never sends or replays a task; deliberately retry the task when you are ready.
+For an installed provider, choose **Manage → Sign in**. You need terminal permission. Claude Code opens a terminal in Clay Studio, even when you connect from another device. The sign-in terminal adjusts to the available space when you resize the window or rotate your device. If the terminal displays a sign-in link, open it in your usual browser. If Claude gives you a code, paste it into the waiting terminal. Codex opens a private browser and offers **Use terminal sign-in** as an alternative.
+
+Sign-in uses your server account for the selected provider, regardless of the conversation you are viewing. **Cancel sign-in**, leaving the provider page, disconnecting or losing access ends that settings sign-in. Reopen the page and refresh status before trying again. Sign-in never sends or replays a task; deliberately retry the task when you are ready.
 
 For a missing Claude Code or Codex installation, **Install → Review installation** is available on macOS 13 or later and Linux, on x64 or ARM64, when your runtime account is non-root and you have terminal permission. Review the exact OS account, UID, HOME, command and effects, then choose **Install for this account**. A mapped account installs only into its own runtime environment. On a shared server, only the administrator can install into the shared HOME. The review expires after two minutes; leaving settings cancels it.
 
@@ -66,7 +68,7 @@ The current Kimi Code package is `@moonshot-ai/kimi-code`; it still provides the
 
 ## Sign in when a session needs it
 
-When a live session reports that it needs authentication, Clay Studio opens the provider's supported sign-in window. Providers with browser sign-in open a private browser; **Use terminal sign-in** switches to the provider's terminal flow. Other providers use their registered terminal sign-in entry point. If automatic sign-in is unavailable or your account lacks terminal permission, follow the manual setup steps above under the correct server OS account.
+When a live session reports that it needs authentication, Clay Studio opens the provider's supported sign-in window. Claude Code opens the terminal directly. Codex opens a private browser where you can choose **Use terminal sign-in**. If automatic sign-in is unavailable or your account lacks terminal permission, follow the manual setup steps above under the correct server OS account.
 
 This also applies to a current Split Worker while you are viewing its Driver, even when the Worker's conversation is closed or it uses another provider. The window belongs to the Worker's provider and account. Your selected conversation stays in place.
 

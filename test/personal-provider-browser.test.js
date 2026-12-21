@@ -1,14 +1,32 @@
 var ready = require('./helpers/settings-ready.cjs');
 var test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fork=require('node:child_process').fork,chromium=require('playwright').chromium;
-async function fixture(t,built,installation){
-  var child=fork(path.join(__dirname,'fixtures/server-settings-server.js'),['--providers'].concat(built?['--built-settings']:[]).concat(installation?['--install-providers']:[]),{stdio:['ignore','ignore','pipe','ipc']});
+async function fixture(t,built,installation,viewport){
+  var child=fork(path.join(__dirname,'fixtures/server-settings-server.js'),['--providers'].concat(viewport?['--login-viewport']:[]).concat(built?['--built-settings']:[]).concat(installation?['--install-providers']:[]),{stdio:['ignore','ignore','pipe','ipc']});
   t.after(function(){child.kill('SIGTERM');});
   var url=await new Promise(function(resolve,reject){child.once('error',reject);child.once('exit',function(code){reject(new Error('Fixture exited '+code));});child.on('message',function(msg){if(msg.port)resolve('http://127.0.0.1:'+msg.port);});});
   var browser=await chromium.launch({headless:true});t.after(function(){return browser.close();});var page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'});page.setDefaultTimeout(8000);
   var errors=[],requests=[];page.on('pageerror',function(error){errors.push(error.message);});page.on('websocket',function(ws){ws.on('framesent',function(event){try{requests.push(JSON.parse(event.payload));}catch(error){}});});
   t.after(function(){assert.deepEqual(errors,[]);});if (!built) await require('./fixtures/source-module-runtime.cjs').install(page);
+  var snapshots = [], sizes = [];
+  if (viewport) await page.routeWebSocket(/\/ws(?:\?|$)/, function (socket) {
+    var server = socket.connectToServer(), modal = false;
+    socket.onMessage(function (data) {
+      var msg = JSON.parse(String(data));
+      if (msg.type === 'term_attach' && msg.loginAttachKey) modal = true;
+      server.send(data);
+    });
+    server.onMessage(function (data) {
+      var msg = JSON.parse(String(data));
+      if (modal && msg.type === 'term_resized' && msg.initial) {
+        snapshots.push(function () { socket.send(data); });
+        return;
+      }
+      if (modal && msg.type === 'term_resized') sizes.push(msg);
+      socket.send(data);
+    });
+  });
   await page.goto(url+'/__fixture/admin');await ready(page, built);await page.locator('#server-settings-btn').click();await page.locator('#settings-scope-tabs [data-scope=server]').waitFor();await page.locator('#settings-page-nav [data-section=us-providers]').click();await page.locator('[data-coding-provider=codex]').waitFor();
-  return {page:page,url:url,requests:requests};
+  return {page:page,url:url,requests:requests, snapshots:snapshots, sizes:sizes};
 }
 [false,true].forEach(function(built){test('Personal providers '+(built?'packaged':'source')+' page uses registry, continuous navigation, safe sign-in, API recovery and narrow controls',{timeout:60000},async function(t){
   var f=await fixture(t,built),page=f.page;
@@ -100,3 +118,38 @@ async function fixture(t,built,installation){
   await page.request.get(f.url+'/__fixture/login-browser-failure');await row.getByRole('button',{name:'Sign in',exact:true}).click();await status.filter({hasText:'Cannot create terminal'}).waitFor();assert.equal(await status.getAttribute('data-state'),'error');assert.match(await row.locator('.us-voice-provider-copy small').innerText(),/Authentication unknown.*Not tested/);
   var missing=page.locator('[data-coding-provider=kiro]');await missing.locator('.us-voice-row-controls button').click();assert.equal(await missing.getByRole('link',{name:'Official setup instructions',exact:true}).getAttribute('href'),'https://kiro.dev/docs/cli/');
 });});
+
+test('Claude sign-in defaults to the terminal on desktop and mobile', {timeout: 45000}, async function (t) {
+  var f = await fixture(t, false, false, true), page = f.page;
+  var row = page.locator('[data-coding-provider=claude]');
+  await row.locator('.us-voice-row-controls button').click();
+  assert.equal(await row.getByRole('button', {name: 'Use terminal sign-in'}).count(), 0);
+  await row.getByRole('button', {name: 'Sign in', exact: true}).click();
+  await page.locator('.tui-modal-backdrop:not(.hidden)').waitFor();
+  assert.equal(await page.locator('.login-browser').count(), 0);
+  var start = f.requests.filter(function (msg) { return msg.type === 'vendor_login_start'; }).pop();
+  assert.equal(start.vendor, 'claude');
+  assert.equal(start.mode, 'terminal');
+  assert.ok(start.personalRequestId);
+  assert.equal(start.sessionId, null);
+  var body = page.locator('.tui-modal-body');
+  await body.locator('.xterm-rows').filter({hasText: 'size '}).waitFor();
+  var sizes = f.sizes, snapshots = f.snapshots;
+  var desktop = sizes.at(-1);
+  assert.ok(desktop && desktop.cols < 100, JSON.stringify(sizes));
+  await page.setViewportSize({width: 390, height: 844});
+  var deadline = Date.now() + 6000;
+  while (sizes.at(-1).cols >= desktop.cols && Date.now() < deadline) await page.waitForTimeout(30);
+  var mobile = sizes.at(-1);
+  assert.ok(mobile.cols > 0 && mobile.cols < 60 && mobile.cols < desktop.cols);
+  await body.locator('.xterm-rows').filter({hasText: 'size ' + mobile.cols + 'x' + mobile.rows}).waitFor();
+  assert.equal(snapshots.length, 1);
+  snapshots[0]();
+  await page.waitForTimeout(200);
+  var fits = await body.evaluate(function (el) {
+    var box = el.getBoundingClientRect(), screen = el.querySelector('.xterm-screen').getBoundingClientRect();
+    return screen.width > 0 && screen.right <= box.right + 1 && screen.bottom <= box.bottom + 1;
+  });
+  assert.equal(fits, true);
+  await page.locator('.tui-modal-close').click();
+});

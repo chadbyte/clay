@@ -122,6 +122,9 @@ test('published capability descriptions exclude backend implementations', functi
   assert.equal(metadata.claude.configuration.thinking.budget, true);
   assert.equal(metadata.codex.configuration.sandbox.state, 'codexSandbox');
   assert.equal(metadata.claude.browserLoginSupported, true);
+  assert.equal(metadata.claude.defaultLoginMode, 'terminal');
+  assert.equal(metadata.codex.defaultLoginMode, 'browser');
+  assert.equal(metadata.kiro.defaultLoginMode, 'terminal');
   assert.equal(metadata.kiro.browserLoginSupported, false);
   assert.equal(metadata.claude.recoveryFactory, undefined);
   assert.equal(metadata.claude.notificationHooks, undefined);

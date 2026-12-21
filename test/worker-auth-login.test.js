@@ -53,7 +53,7 @@ function fixture(t, vendor, refreshTransport) {
   var processor = processorFactory({ sm: sm, opts: {}, slug: 'fixture', onProcessingChanged: function () {}, onTurnDone: function () {} });
   function emit() { worker.isProcessing = true; processor.processSDKMessage(worker, { yokeType: 'auth_required' }); }
   function request() { var event = sent.filter(function (entry) { return entry.msg.type === 'worker_auth_required'; }).pop().msg;
-    return Object.assign({}, event, { type: 'vendor_login_start', auto: true, mode: registry.publicInfo()[worker.vendor].browserLoginSupported ? 'browser' : 'terminal' }); }
+    return Object.assign({}, event, { type: 'vendor_login_start', auto: true, mode: registry.publicInfo()[worker.vendor].defaultLoginMode }); }
   return { sm: sm, driver: driver, worker: worker, ws: ws, clients: clients, group: group, info: info, sent: sent,
     emit: emit, request: request, auth: auth, login: login, terminals: terminals, browsers: browsers, refreshes: refreshes,
     revoke: function () { permitted = false; } };
@@ -70,6 +70,8 @@ Object.keys(registry.VENDOR_REGISTRY).forEach(function (vendor) {
     f.login.handleVendorLoginMessage(f.ws, request);
     f.login.handleVendorLoginMessage(f.ws, request);
     assert.equal(f.terminals.length, 1);
+    if (vendor === 'claude') assert.equal(f.browsers.length, 0);
+    if (vendor === 'codex') assert.equal(f.browsers.length, 1);
     assert.equal(f.terminals[0].identity.home, '/fixture/alice');
     assert.equal(f.terminals[0].options.initialInput, require('../lib/yoke/login-protocol').command(vendor, request.mode === 'browser') + '\n');
     assert.equal(f.ws._clayActiveSession, f.driver.localId);
