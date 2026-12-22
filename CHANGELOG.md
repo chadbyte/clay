@@ -1,3 +1,10 @@
+# [5.9.0-beta.1](https://github.com/chadbyte/clay/compare/v5.8.1-beta.2...v5.9.0-beta.1) (2026-12-22)
+
+
+### Features
+
+* **questions:** apply YOLO recommendations after 15 seconds ([#712](https://github.com/chadbyte/clay/issues/712)) ([4988063](https://github.com/chadbyte/clay/commit/49880636cf280e4e06e0954ca278afbbe9bbb7ce))
+
 ## [5.8.1-beta.2](https://github.com/chadbyte/clay/compare/v5.8.1-beta.1...v5.8.1-beta.2) (2026-12-21)
 
 
