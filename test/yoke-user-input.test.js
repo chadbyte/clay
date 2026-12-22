@@ -281,3 +281,15 @@ test("Claude elicitation keeps decline, cancel and large forms within the SDK co
   var cancelled = await claudeUserInput.elicitation(function (input, respond) { respond.cancel("Dismissed"); }, request);
   assert.deepEqual(cancelled, { action: "cancel" });
 });
+
+test("Codex native answers distinguish the agent from a manual selection of the same option", async function () {
+  for (var automatic of [false, true]) {
+    var result = await userInput.dispatchUserInput(function (request, respond) {
+      var answer = { format: ["JSON"] };
+      if (automatic) respond.fromAgent(answer);
+      else respond(answer);
+    }, { questions: [{ id: "format", question: "Format?" }] });
+    assert.deepEqual(userInput.codexResponse(result).answers.format.answers,
+      [automatic ? "[YOLO agent choice, no human approval] JSON" : "JSON"]);
+  }
+});

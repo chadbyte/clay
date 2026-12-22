@@ -428,6 +428,12 @@
 .ask-user-other input:focus { border-color: var(--text-dimmer); }
 .ask-user-other input::placeholder { color: var(--text-muted); }
 
+.ask-user-agent-choice {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
 .ask-user-actions {
   display: flex;
   align-items: center;

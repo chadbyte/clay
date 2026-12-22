@@ -609,3 +609,15 @@ test("title query fixture sessions cannot overwrite the conversation fork histor
   assert.equal(copied.find(function (entry) { return entry.kind === "userMessage"; }).text, "Conversation boundary");
   assert.equal(copied.find(function (entry) { return entry.kind === "agentMessage"; }).text, "early Answer 1");
 });
+
+test("Muse automatic answers use attributed text instead of a human selection", async function (t) {
+  var f = await fixture(t, "user-input");
+  var handle = await f.adapter.createQuery({ onUserInputRequest: function (request, respond) {
+    respond.fromAgent({ choice: "Beta" });
+  } });
+  handle.pushMessage("run");
+  handle.endInput();
+  await collect(handle);
+  assert.deepEqual(sent(f, "userInput/answer")[0].params.answers,
+    [{ questionId: "choice", freeText: "[YOLO agent choice, no human approval] Beta" }]);
+});
