@@ -43,10 +43,19 @@ test('session citation pills and repeated native question deliveries retain exac
     messages.processMessage({ type: 'ask_user_pending', toolId: 'native-one', input: normalized });
     question.answered = card.classList.contains('answered');
     question.afterAnswer = root.querySelectorAll('.ask-user-container').length;
-    messages.processMessage({ type: 'ask_user_pending', toolId: 'native-two', input: normalized });
+    messages.processMessage({ type: 'ask_user_pending', toolId: 'native-two', input: normalized,
+      agentChoice: { choices: [['Wait']], deadline: Date.now() + 4500 } });
+    var restored = root.querySelector('[data-tool-id="native-two"].ask-user-container');
+    var selected = restored.querySelector('.selected .option-label').textContent;
+    var countdown = restored.querySelector('.ask-user-agent-choice').textContent;
+    messages.processMessage({ type: 'ask_user_answered', toolId: 'native-two', answers: { 0: 'Wait' }, answeredByAgent: true });
+    var attribution = restored.querySelector('.ask-user-agent-choice').textContent;
     question.distinctRequests = root.querySelectorAll('.ask-user-container').length;
-    return { pills: pills, question: question };
+    return { pills: pills, question: question, selected: selected, countdown: countdown, attribution: attribution };
   });
+  assert.equal(result.selected, 'Wait');
+  assert.match(result.countdown, /in [1-5]s/);
+  assert.equal(result.attribution, 'Agent’s choice · YOLO');
   assert.deepEqual(result.pills, { count: 2, label: 'SessionOct 18', ref: 'session:AAAAAAAAAAAAAAAAAAAAAAAA', entry: true, codeLiteral: true, shortLiteral: true });
   assert.deepEqual(result.question, { count: 1, fields: 1, sameNode: true, draft: 'Keep my draft', answered: true, afterAnswer: 1, distinctRequests: 2 });
 });

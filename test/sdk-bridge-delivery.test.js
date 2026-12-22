@@ -1588,3 +1588,98 @@ test('an ended stream releases outstanding-turn admission even when the presenta
   assert.ok(available > 0, 'the persisted queue is offered its next admission');
   bridge.stopIdleReaper();
 });
+
+test("YOLO questions use only the agent recommendation after 15 seconds and honour overrides", async function (t) {
+  var options, events = [], interview = false;
+  var session = { localId: 992, vendor: "codex", permissionMode: "bypassPermissions", history: events, pendingAskUser: {} };
+  var adapter = { vendor: "codex", createQuery: function (opts) { options = opts; return Promise.resolve(createPendingHandle()); } };
+  var ask = attachAskUser({ record: function (target, event) { events.push(event); } });
+  var bridge = acceptanceBridge(adapter, session, events, {
+    getSessionToolDefs: function () { return [{ name: "begin_scheduled_task_interview", inputSchema: {},
+      scheduleInterviewActive: function () { return interview; }, handler: function () {} }]; },
+    onUserInputRequest: function (target, request, respond) { ask.createHandler(target)(request, respond); },
+  });
+  await bridge.startQuery(session, "Choose a format", null, null);
+  assert.match(options.appendSystemPrompt, /recommendedAnswers/);
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.now() });
+  function question(choices) {
+    return options.callDynamicTool("ask_user_questions", { questions: [{ id: "format", question: "Which format?",
+      options: [{ label: "CSV" }, { label: "JSON" }], recommendedAnswers: choices }] });
+  }
+  function pending() { return Object.values(session.pendingAskUser)[0]; }
+  var missing = await question();
+  assert.match(missing.content[0].text, /recommendation/);
+  assert.equal(pending(), undefined);
+  assert.equal((await question(["unknown"])).isError, true);
+  var result = question(["JSON"]);
+  assert.deepEqual(events.at(-1).agentChoice, { choices: [["JSON"]], deadline: Date.now() + 15000 });
+  var originalChoice = events.at(-1).agentChoice;
+  t.mock.timers.tick(14999);
+  var snapshot = [];
+  require("../lib/pane-pending-interactions").send(session, function (event) { snapshot.push(event); });
+  assert.deepEqual(snapshot[0].agentChoice, originalChoice);
+  assert.equal(snapshot[0].agentChoice.deadline, Date.now() + 1);
+  assert.ok(pending());
+  t.mock.timers.tick(1);
+  assert.deepEqual(JSON.parse((await result).content[0].text), { status: "submitted", answeredByAgent: true, answers: { format: ["JSON"] } });
+  assert.equal(events.at(-1).answeredByAgent, true);
+  assert.equal(pending(), undefined);
+  var manual = question(["JSON"]);
+  pending().respond({ 0: "CSV" });
+  t.mock.timers.tick(15000);
+  assert.deepEqual(JSON.parse((await manual).content[0].text), { format: ["CSV"] });
+  var stopped = question(["JSON"]);
+  pending().respond.cancel("Stopped");
+  t.mock.timers.tick(15000);
+  assert.equal((await stopped).isError, true);
+  var changed = question(["JSON"]);
+  session.permissionMode = "default";
+  t.mock.timers.tick(15000);
+  assert.equal((await changed).isError, true);
+  for (var mode of ["default", "auto", "bypassPermissions"]) {
+    session.permissionMode = mode;
+    interview = mode === "bypassPermissions";
+    var regular = question(["JSON"]);
+    assert.equal(events.at(-1).agentChoice, undefined);
+    t.mock.timers.tick(16000);
+    pending().respond.cancel("Skipped");
+    await regular;
+  }
+  assert.equal(events.filter(function (e) { return e.answeredByAgent; }).length, 1);
+});
+
+test("YOLO native Claude uses the marked recommendation once, with no ghost card", async function (t) {
+  var options, history = [];
+  var session = { localId: 993, vendor: "claude", permissionMode: "bypassPermissions", history: history, blocks: {}, pendingAskUser: {} };
+  var adapter = { vendor: "claude", userInputCapability: { mode: "native", native: true },
+    createQuery: function (opts) { options = opts; return Promise.resolve(createPendingHandle()); } };
+  var ask = attachAskUser({ record: function (target, event) { history.push(event); } });
+  var bridge = acceptanceBridge(adapter, session, history, {
+    adapters: { claude: adapter },
+    onUserInputRequest: function (target, request, respond) { ask.createHandler(target)(request, respond); },
+  });
+  await bridge.startQuery(session, "Choose the default", null, null);
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  var input = { questions: [{ question: "Format?", options: [{ label: "CSV" }, { label: "JSON (Recommended)" }] }] };
+  bridge.processSDKMessage(session, { yokeType: "tool_start", blockId: "blk-native", toolId: "native", toolName: "AskUserQuestion" });
+  bridge.processSDKMessage(session, { yokeType: "tool_input_delta", blockId: "blk-native", partialJson: JSON.stringify(input) });
+  bridge.processSDKMessage(session, { yokeType: "block_stop", blockId: "blk-native" });
+  var claude = require("../lib/yoke/claude-user-input");
+  var result = claude.ask(options.onUserInputRequest, input, { toolUseID: "native" });
+  var cards = history.filter(function (item) { return item.type === "tool_executing" && item.name === "AskUserQuestion"; });
+  assert.equal(cards.length, 1);
+  assert.deepEqual(cards[0].agentChoice.choices, [["JSON (Recommended)"]]);
+  t.mock.timers.tick(15000);
+  assert.equal((await result).updatedInput.answers["Format?"], "[YOLO agent choice, no human approval] JSON (Recommended)");
+  assert.equal(history.at(-1).answeredByAgent, true);
+  var secret = claude.ask(options.onUserInputRequest, { questions: [{ question: "Private?", secret: true }] }, { toolUseID: "private" });
+  assert.equal(history.at(-1).agentChoice, undefined);
+  t.mock.timers.tick(15000);
+  session.pendingAskUser.private.respond.cancel("Stop");
+  assert.equal((await secret).behavior, "deny");
+  var ended = claude.ask(options.onUserInputRequest, input, { toolUseID: "ended" });
+  bridge.processSDKMessage(session, { yokeType: "result", cost: 1, duration: 10 });
+  t.mock.timers.tick(15000);
+  assert.equal((await ended).behavior, "deny");
+  assert.equal(history.filter(function (e) { return e.type === "ask_user_answered" && e.toolId === "ended"; }).length, 1);
+});

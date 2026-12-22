@@ -30,6 +30,7 @@ FakeElement.prototype.click = function () { if (this.listeners.click) this.liste
 FakeElement.prototype.querySelectorAll = function (selector) {
   var result = [];
   function matches(node) {
+    if (selector === ".ask-user-agent-choice") return node.classList.contains("ask-user-agent-choice");
     if (selector === ".ask-user-container") return node.classList.contains("ask-user-container");
     if (selector === ".ask-user-question") return node.classList.contains("ask-user-question");
     if (selector === ".ask-user-option") return node.classList.contains("ask-user-option");
@@ -127,6 +128,24 @@ test("AskUserQuestion rendering is idempotent per session request and submits on
     consent.querySelector('.ask-user-submit').click(); assert.equal(sent.length, beforeConsent);
     consent.querySelectorAll('.ask-user-option')[1].click(); consent.querySelector('.ask-user-submit').click();
     assert.equal(sent[sent.length - 1].toolId, 'mcp-consent'); assert.equal(sent[sent.length - 1].answers[0], 'Import disabled copy');
+
+    var multi = { questions: [{ question: "Formats?", multiSelect: true, options: [{ label: "CSV" }, { label: "JSON" }] }] };
+    for (var id of ["manual", "timed"]) {
+      var choice = id === "timed" ? { choices: [["JSON"]], deadline: Date.now() } : undefined;
+      tools.renderAskUserQuestion(id, multi, choice);
+      var card = context.messagesEl.children.at(-1);
+      var options = card.querySelectorAll(".ask-user-option");
+      assert.equal(options[1].classList.contains("selected"), !!choice);
+      options[0].click();
+      card.querySelector(".ask-user-submit").click();
+      assert.deepEqual(sent.at(-1).answers, { 0: choice ? ["JSON", "CSV"] : "CSV" });
+      if (choice) {
+        tools.markAskUserAnswered(id, { 0: ["JSON"] }, true);
+        assert.equal(card.querySelector(".ask-user-agent-choice").textContent, "Agent’s choice · YOLO");
+        assert.equal(options[0].classList.contains("selected"), false);
+        assert.equal(options[1].classList.contains("selected"), true);
+      }
+    }
   } finally {
     global.document = originalDocument;
     global.window = originalWindow;
