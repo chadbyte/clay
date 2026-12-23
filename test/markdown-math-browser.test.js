@@ -48,27 +48,28 @@ test('chat renders streamed and replayed maths with KaTeX and preserves literal 
   var errors = [];
   var katexAssetsByFrame = new WeakMap();
   var blockKatex = false;
-  var katexScript = 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js';
-  var katexStyle = 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css';
+  var katexScript = base + '/vendor/katex/katex.min.js';
+  var katexStyle = base + '/vendor/katex/katex.min.css';
   page.on('pageerror', function (error) { errors.push(error.message); });
   await page.route('**/*', function (route) {
     var request = route.request();
     var url = new URL(request.url());
     if (url.origin === base) {
       if (url.pathname === '/api/github-stars') return route.fulfill({ json: { stars: null } });
-      return route.continue();
-    }
-    // Let the app load its real static dependencies while fencing live APIs.
-    if (url.origin === 'https://cdn.jsdelivr.net' && request.method() === 'GET') {
-      if (/^\/npm\/katex@[^/]+\/.*\.(?:js|css)$/.test(url.pathname)) {
-        var frame = request.frame();
-        var assets = katexAssetsByFrame.get(frame) || [];
-        assets.push(url.href);
-        katexAssetsByFrame.set(frame, assets);
-        if (blockKatex && url.pathname.endsWith('.js')) return route.abort();
+      var katexPath = url.pathname.indexOf('/vendor/katex/');
+      if (katexPath >= 0) {
+        var assetPath = url.pathname.slice(katexPath);
+        if (assetPath === '/vendor/katex/katex.min.css' || assetPath === '/vendor/katex/katex.min.js') {
+          var frame = request.frame();
+          var assets = katexAssetsByFrame.get(frame) || [];
+          assets.push(base + assetPath);
+          katexAssetsByFrame.set(frame, assets);
+          if (blockKatex && assetPath.endsWith('.js')) return route.abort();
+        }
       }
       return route.continue();
     }
+    if (url.origin === 'https://cdn.jsdelivr.net' && request.method() === 'GET' && !url.pathname.includes('/katex@')) return route.continue();
     return route.abort();
   });
   await require('./fixtures/source-module-runtime.cjs').install(page);
@@ -133,7 +134,7 @@ test('chat renders streamed and replayed maths with KaTeX and preserves literal 
     var priceLine = prose.locator('p').filter({ hasText: 'Prices are' });
     assert.equal(await priceLine.textContent(), prices);
     assert.equal(await prose.locator('p code').textContent(), codeInline);
-    assert.equal((await prose.locator('pre code').textContent()).trim(), codeBlock);
+    assert.equal((await prose.locator('pre code').first().textContent()).trim(), codeBlock);
   }
   await assertRendered();
   assert.deepEqual(paneAssets(sessionFrame), [katexStyle, katexScript],
@@ -142,11 +143,21 @@ test('chat renders streamed and replayed maths with KaTeX and preserves literal 
   await openTranscript();
   await assertRendered();
 
+  await inline.evaluate(function (element) {
+    var formula = document.createElement('span');
+    formula.className = 'clay-math';
+    formula.textContent = '$\\ce{2H2 + O2 -> 2H2O}$';
+    element.appendChild(formula);
+    return import('/modules/markdown-math.js').then(function (math) { math.renderChatMath(element); });
+  });
+  await inline.locator('.katex .katex-html').nth(1).waitFor();
+  assert.equal(await pane.locator('script[src$="/contrib/mhchem.min.js"]').count(), 1);
+
   blockKatex = true;
   await page.reload();
   await openTranscript();
   await prose.getByText('Math turn complete.', { exact: true }).waitFor();
-  var fallbackScript = pane.locator('script[src="' + katexScript + '"]');
+  var fallbackScript = pane.locator('script[src$="/vendor/katex/katex.min.js"]');
   await fallbackScript.waitFor({ state: 'attached' });
   assert.equal(await fallbackScript.evaluate(function (element) {
     return typeof element.ownerDocument.defaultView.katex;
