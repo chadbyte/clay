@@ -21,6 +21,7 @@ test("a human Worker stop blocks orchestration until a new Driver message", func
   assert.match(f.control.blockedReason(f.driver), /human stopped/);
   assert.throws(function () { f.control.assertWorkerAction(f.driver); }, /blocked until the human sends a new message/);
 
+  assert.throws(function () { f.control.reserveCreation(f.driver, "replace", true); }, /human stopped/);
   assert.equal(f.control.beginHumanTurn(f.worker), false, "a Worker message cannot clear the barrier");
   assert.match(f.control.blockedReason(f.driver), /human stopped/);
   assert.equal(f.control.beginHumanTurn(f.driver), true);
@@ -70,6 +71,7 @@ test("legacy turn state normalizes a missing or invalid failed-attempt counter",
   var second = f.control.reserveCreation(f.driver, "replace");
   f.control.releaseCreation(second);
   assert.throws(function () { f.control.reserveCreation(f.driver, "replace"); }, /failure limit/);
+  assert.throws(function () { f.control.reserveCreation(f.driver, "replace", true); }, /failure limit/);
 });
 
 test("failed replacement retries have a separate bounded cap", function () {
