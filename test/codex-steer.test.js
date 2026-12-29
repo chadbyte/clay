@@ -74,6 +74,32 @@ function fixture(t, options) {
     complete: complete, open: open, ready: ready, completed: completed, events: events };
 }
 
+test("turn/start sends uploaded images inline on initial and queued turns", async function(t) {
+  var f = fixture(t);
+  var png = { mediaType: "image/png", data: "aGVsbG8=" };
+  var jpeg = { mediaType: "image/jpeg", data: "d29ybGQ=" };
+  assert.equal(f.handle.pushMessage("Compare", [png, jpeg]), true);
+  f.reply("thread/start", { thread: { id: "thread-a" } });
+  await tick();
+  assert.deepEqual(f.calls("turn/start")[0].params.input, [
+    { type: "image", url: "data:image/png;base64,aGVsbG8=" },
+    { type: "image", url: "data:image/jpeg;base64,d29ybGQ=" },
+    { type: "text", text: "Project setup\n\nCompare" },
+  ]);
+  await f.ready("turn-1");
+  assert.equal(f.handle.pushMessage("", [jpeg]), true);
+  f.complete("turn-1");
+  await tick();
+  assert.deepEqual(f.calls("turn/start")[1].params.input, [
+    { type: "image", url: "data:image/jpeg;base64,d29ybGQ=" },
+  ]);
+  await f.ready("turn-2");
+  f.complete("turn-2");
+  await tick();
+  f.handle.endInput();
+  await f.completed;
+});
+
 test("steers the exact active turn and preserves ordinary push, revision and completion", async function(t) {
   var f = fixture(t, { resumeSessionId: "thread-a" });
   assert.equal(f.handle.getSteerTarget(), null);
