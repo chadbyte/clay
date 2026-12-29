@@ -23,7 +23,7 @@
 .scheduled-tasks-new-menu { box-sizing: border-box; width: 27px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; margin-left: -1px; border: 1px solid var(--accent); border-radius: 0 7px 7px 0; background: var(--bg-alt); color: var(--accent); line-height: 0; cursor: pointer; }
 #scheduled-tasks-panel .scheduled-tasks-new > svg.lucide { display: block; width: 14px; min-width: 14px; max-width: 14px; height: 14px; min-height: 14px; max-height: 14px; flex: 0 0 14px; vertical-align: middle; }
 #scheduled-tasks-panel .scheduled-tasks-new-menu > svg.lucide { display: block; width: 13px; min-width: 13px; max-width: 13px; height: 13px; min-height: 13px; max-height: 13px; flex: 0 0 13px; vertical-align: middle; }
-.scheduled-tasks-create-menu { position: absolute; z-index: 4; top: calc(100% + 6px); right: 0; min-width: 150px; padding: 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); box-shadow: 0 8px 22px rgba(var(--shadow-rgb), .2); }
+.scheduled-tasks-create-menu { position: absolute; z-index: 4; top: calc(100% + 6px); inset-inline-start: 0; min-width: 150px; padding: 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); box-shadow: 0 8px 22px rgba(var(--shadow-rgb), .2); }
 .scheduled-tasks-create-menu.hidden { display: none; }
 .scheduled-tasks-create-menu button { width: 100%; padding: 8px 9px; border: 0; border-radius: 5px; background: transparent; color: var(--text); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
 .scheduled-tasks-create-menu button:hover, .scheduled-tasks-create-menu button:focus-visible { outline: 0; background: var(--bg-alt); }

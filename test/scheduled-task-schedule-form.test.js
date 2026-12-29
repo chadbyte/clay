@@ -409,3 +409,12 @@ test("schedule form keeps advanced execution secondary and date-time compact at 
   assert.ok(mobileRule && 390 <= Number(mobileRule[1]), "date and time stay compact in one row at a 390px viewport");
   assert.doesNotMatch(form, /Max runs per trigger/);
 });
+
+test("the Scheduled creation menu opens from the start of the New button group", function () {
+  var css = fs.readFileSync(path.join(__dirname, "../lib/public/css/scheduled-tasks.css"), "utf8");
+  var menu = css.match(/\.scheduled-tasks-create-menu\s*\{([^}]*)\}/);
+  assert.ok(menu);
+  // The menu is wider than its trigger group and the panel clips overflow.
+  assert.match(menu[1], /inset-inline-start:\s*0;/);
+  assert.doesNotMatch(menu[1], /(?:right|inset-inline-end):\s*0;/);
+});
