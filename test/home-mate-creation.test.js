@@ -45,7 +45,14 @@ test("Clay-led Mate creation presents its fixed opening question before starting
     switchSession: function (id, target) { var current = sessions.get(id); ordering.push({ type: "switched", id: id, target: target, title: current.title, mateCreationMode: current.mateCreationMode }); },
     saveSessionFile: function (session) { savedModes.push({ mode: session.mateCreationMode, phase: session.homeMateCreationPhase, historyLength: session.history.length }); return true; },
   };
-  var found = { mate: { id: "clay", builtinKey: "clay" }, ctx: { getSessionManager: function () { return manager; }, sdk: { pushMessage: function (session, text) { pushes.push({ session: session, text: text }); return true; }, startQuery: function (session, text) { starts.push({ session: session, text: text }); } } } };
+  var found = { mate: { id: "clay", builtinKey: "clay" }, ctx: {
+    getYouLinuxUser: function (ownerSession) { return ownerSession.ownerId === "u1" ? "mapped-owner" : null; },
+    getSessionManager: function () { return manager; },
+    sdk: {
+      pushMessage: function (session, text) { pushes.push({ session: session, text: text }); return true; },
+      startQuery: function (session, text, images, linuxUser) { starts.push({ linuxUser: linuxUser, session: session, text: text }); }
+    }
+  } };
   var histories = [];
   var persisted = [];
   var creation = attachHomeMateCreation({
@@ -82,6 +89,7 @@ test("Clay-led Mate creation presents its fixed opening question before starting
   creation.respondToQuestion(ws, "u1", { mateId: "clay", sessionId: "local:1", requestId: "create-1", toolId: opening.id, answers: { 0: "A research partner who challenges my assumptions" } });
   await settle();
   assert.equal(starts.length, 1);
+  assert.equal(starts[0].linuxUser, "mapped-owner");
   assert.match(starts[0].text, /A research partner who challenges my assumptions/);
   assert.equal(session.history.filter(function (event) { return event.type === "ask_user_answered"; }).length, 1);
   assert.match(prompt, /Clay facilitating the creation/);
@@ -124,7 +132,14 @@ test("an answered AI interview question resumes in the exact session when its pr
     ],
   };
   var manager = { sessions: new Map([[9, session]]), sendAndRecord: function (target, event) { target.history.push(event); } };
-  var found = { mate: { id: "clay", builtinKey: "clay" }, ctx: { getSessionManager: function () { return manager; }, sdk: { pushMessage: function (target, text) { pushes.push({ target: target, text: text }); return false; }, startQuery: function (target, text) { starts.push({ target: target, text: text }); } } } };
+  var found = { mate: { id: "clay", builtinKey: "clay" }, ctx: {
+    getYouLinuxUser: function (ownerSession) { return ownerSession.ownerId === "u1" ? "current-owner" : null; },
+    getSessionManager: function () { return manager; },
+    sdk: {
+      pushMessage: function (target, text) { pushes.push({ target: target, text: text }); return false; },
+      startQuery: function (target, text, images, linuxUser) { starts.push({ linuxUser: linuxUser, target: target, text: text }); }
+    }
+  } };
   var creation = attachHomeMateCreation({
     findMateProject: function () { return found; },
     resolveHomeSession: function () { return session; },
@@ -135,6 +150,7 @@ test("an answered AI interview question resumes in the exact session when its pr
   });
   creation.start({ readyState: 1 }, "u1", { requestId: "resume-1", sessionId: "durable-session" });
   assert.equal(starts.length, 1);
+  assert.equal(starts[0].linuxUser, "current-owner");
   assert.equal(pushes.length, 1);
   assert.equal(starts[0].target, session);
   assert.match(starts[0].text, /latest structured answer/);
