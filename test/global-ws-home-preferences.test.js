@@ -59,3 +59,14 @@ test("slugless WebSocket routes Mate and Home requests without an ordinary proje
     { userId: "new-user", type: "home_debates_list" },
   ]);
 });
+
+test("Home answers provider status requests without waiting for a project socket", function () {
+  var messages = [];
+  var ws = { readyState: 1, send: function (msg) { messages.push(JSON.parse(msg)); } };
+  var handler = attachGlobalWs({});
+  handler.handleMessage(ws, { type: "vendor_login_catalog_request", requestId: "status-1" });
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].type, "vendor_login_catalog");
+  assert.equal(messages[0].requestId, "status-1");
+  assert.match(messages[0].error, /project/i);
+});
