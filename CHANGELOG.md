@@ -1,3 +1,11 @@
+# [5.9.0-beta.2](https://github.com/chadbyte/clay/compare/v5.9.0-beta.1...v5.9.0-beta.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* Fix home directory expansion for mapped OS users in the project picker ([00bfb4e](https://github.com/chadbyte/clay/commit/00bfb4e1b3f01d5aefb05a85b6436c11b061d443))
+* **projects:** resolve mapped home paths in the project picker ([#714](https://github.com/chadbyte/clay/issues/714)) ([9a8ce6b](https://github.com/chadbyte/clay/commit/9a8ce6be6c46a12eb2a1555ecde9e7b1ec0477f2))
+
 # [5.9.0-beta.1](https://github.com/chadbyte/clay/compare/v5.8.1-beta.2...v5.9.0-beta.1) (2026-12-22)
 
 
