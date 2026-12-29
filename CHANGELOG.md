@@ -1,3 +1,11 @@
+# [5.9.0-beta.3](https://github.com/chadbyte/clay/compare/v5.9.0-beta.2...v5.9.0-beta.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* **home:** respond to provider status requests without a project ([#715](https://github.com/chadbyte/clay/issues/715)) ([23211b6](https://github.com/chadbyte/clay/commit/23211b6c694e74ccb7d572b770bcd5ecef138b49))
+* Respond to provider status requests on Home before the client times out ([6205494](https://github.com/chadbyte/clay/commit/62054948030671338f240b80b09abb7a09a99f3b))
+
 # [5.9.0-beta.2](https://github.com/chadbyte/clay/compare/v5.9.0-beta.1...v5.9.0-beta.2) (2026-12-29)
 
 
