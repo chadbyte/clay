@@ -1,3 +1,11 @@
+# [5.9.0-beta.4](https://github.com/chadbyte/clay/compare/v5.9.0-beta.3...v5.9.0-beta.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* **scheduled:** keep the Manual creation menu inside the panel ([7e4cfed](https://github.com/chadbyte/clay/commit/7e4cfed7676949d89f58f36600f8576fb80a6df0))
+* **scheduled:** keep the manual creation menu inside the panel ([#717](https://github.com/chadbyte/clay/issues/717)) ([19b1e0e](https://github.com/chadbyte/clay/commit/19b1e0e7ee6af1b3c69912df238f56bcb2244a18))
+
 # [5.9.0-beta.3](https://github.com/chadbyte/clay/compare/v5.9.0-beta.2...v5.9.0-beta.3) (2026-12-29)
 
 
