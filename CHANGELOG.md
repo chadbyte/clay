@@ -1,3 +1,11 @@
+# [5.9.0-beta.6](https://github.com/chadbyte/clay/compare/v5.9.0-beta.5...v5.9.0-beta.6) (2026-12-29)
+
+
+### Bug Fixes
+
+* **mates:** use the session owner's Linux account for creation ([#718](https://github.com/chadbyte/clay/issues/718)) ([941e17f](https://github.com/chadbyte/clay/commit/941e17fe7341bfa190c643d7697b7f5606588773))
+* **mates:** use the session owner's Linux account for Mate creation queries ([70fe19e](https://github.com/chadbyte/clay/commit/70fe19e3ec553a4bb5b6bbd2e799e95597bb4162))
+
 # [5.9.0-beta.5](https://github.com/chadbyte/clay/compare/v5.9.0-beta.4...v5.9.0-beta.5) (2026-12-29)
 
 
