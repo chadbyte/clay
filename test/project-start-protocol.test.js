@@ -85,3 +85,31 @@ test("add/create/clone replies carry the requestId through success, failure and 
   assert.equal(t.sent[6].error, "Directory not found");
   fs.rmSync(t.base, { recursive: true, force: true });
 });
+
+test("OS account picker browses and registers paths relative to the live mapped home", function (t) {
+  var user = { id: "u1", role: "admin", linuxUser: "mapped" };
+  var registered;
+  var fixture = setup(function (id, dir) {
+    return id === user.id && (dir === fixture.base || dir === path.join(fixture.base, "alpha"));
+  }, {
+    osUsers: true,
+    usersModule: { findUserById: function (id) { return id === user.id ? user : null; } },
+    onAddProject: function (dir) { registered = dir; return { ok: true }; },
+  });
+  t.after(function () { fs.rmSync(fixture.base, { recursive: true, force: true }); });
+  t.mock.method(require("../lib/os-users"), "resolveOsUserInfo", function (name) {
+    if (name !== "mapped") throw new Error("Missing account");
+    return { home: fixture.base };
+  });
+  function send(type, value) {
+    fixture.handler.handleMessage(fixture.ws, { type: type, path: value, requestId: "home" });
+    return fixture.sent.pop();
+  }
+  assert.equal(send("browse_dir", "~").dir, fixture.base);
+  assert.equal(send("add_project", "~/alpha").ok, true);
+  assert.equal(registered, path.join(fixture.base, "alpha"));
+  assert.equal(send("browse_dir", "~/..").error, "Directory access is not permitted");
+  user.linuxUser = "removed";
+  assert.equal(send("browse_dir", "~").error, "Directory access is not permitted");
+  assert.equal(send("add_project", "~/alpha").ok, false);
+});
