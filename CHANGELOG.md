@@ -1,3 +1,11 @@
+# [5.9.0-beta.5](https://github.com/chadbyte/clay/compare/v5.9.0-beta.4...v5.9.0-beta.5) (2026-12-29)
+
+
+### Bug Fixes
+
+* **codex:** forward uploaded images inline on initial and queued turns ([8be4f3d](https://github.com/chadbyte/clay/commit/8be4f3d0aaad97a539d468336987ed2182773207))
+* **codex:** forward uploaded images on initial and queued turns ([#716](https://github.com/chadbyte/clay/issues/716)) ([c7f7d5a](https://github.com/chadbyte/clay/commit/c7f7d5ad66f8c996266ed4aa26e0a6a915eac0f6))
+
 # [5.9.0-beta.4](https://github.com/chadbyte/clay/compare/v5.9.0-beta.3...v5.9.0-beta.4) (2026-12-29)
 
 
