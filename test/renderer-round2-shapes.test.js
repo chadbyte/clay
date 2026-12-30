@@ -35,6 +35,7 @@ test('registry rejects mixed geometry and invalid numeric shapes before dispatch
   invalid({kind:'reaction',reactants:[{}],products:[{formula:'B'}]});
   invalid({kind:'math',variable:'e',derivative:'e'});
   invalid({kind:'math',complex:[[1e13,0],[1,1]],operator:'+'});
+  invalid({kind:'math',complex:[[1e-13,0],[1,1]],operator:'+'});
   invalid({kind:'crystal',title:'Cell',cell:[1,1,1],atoms:[{xyz:[2,0,0]}]});
   invalid({kind:'planets',utc:'2024-01-01T00:00:00Z',bodies:['Earth']});
   invalid({kind:'candles',rows:[['A',1,1,1,1,-1]]});

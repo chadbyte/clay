@@ -165,3 +165,25 @@ test('nested chess and Go forks jump to the selected move and preserve the retur
     assert.ok((await status.innerText()).includes(' · '+sample[2]));
   }
 });
+
+test('each guitar and bass string produces its own pitch on the assigned beat', async function (t) {
+  var page = await start(t);
+  // Play each string alone at fret 1, then leave one silent beat.
+  for (var instrument of ['guitar','bass']) {
+    var notes = instrument === 'guitar' ? [65,60,56,51,46,41] : [44,39,34,29];
+    var frets = notes.map(function (_,i) {
+      return notes.map(function (_,j) { return i === j ? 1 : null; });
+    });
+    frets.push(Array(notes.length).fill(null));
+    await page.evaluate(async function (spec) {
+      var root = document.querySelector('main');
+      root.replaceChildren();
+      await (await import('/modules/specialised-index.js')).render(root,JSON.stringify(spec));
+    },{kind:'tab',instrument:instrument,frets:frets,bpm:60});
+    var rows = await page.locator('table[aria-label="Note timing"] tbody tr').evaluateAll(function (rows) {
+      return rows.map(function (row) { return Array.from(row.cells,function (c) { return Number(c.textContent); }); });
+    });
+    assert.deepEqual(rows,notes.map(function (pitch,i) { return [pitch,i,1,i,1]; }));
+    assert.ok((await page.locator('main').textContent()).includes('Total duration is ' + frets.length + ' s'));
+  }
+});

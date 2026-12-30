@@ -15,7 +15,7 @@
     "test:pane-performance": "node --test --test-force-exit test/pane-reuse-browser.test.js",
     "build:pane-assets": "npm run build:a2ui && npm run build:charts && node scripts/build-pane-assets.js",
     "prepack": "npm run build:pane-assets",
-    "build:a2ui": "node scripts/build-a2ui.js",
+    "build:a2ui": "node scripts/build-renderer-registry.js && node scripts/build-a2ui.js",
     "build:charts": "node scripts/build-charts.js"
   },
   "workspaces": [

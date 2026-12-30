@@ -187,3 +187,40 @@ test('changing a candle average and linked cell preserves the independent grid f
   assert.equal(await page.getByRole('cell',{name:'Keep'}).count(), 1);
   assert.equal(await page.getByRole('cell',{name:'Hide'}).count(), 0);
 });
+
+test('rapid inputs leave the plot, equation and grid on the same final value after reset', async function (t) {
+  var doc = linked([
+    {language:'clay-plot',spec:{title:'Curve',kind:'function',expression:'a*x^2+1',min:-2,max:2}},
+    {language:'clay-equation',spec:{expression:'a*2^2+1'}},
+    grid({parameter:'a'})
+  ]);
+  var page = await open(t,doc);
+  var slider = page.frameLocator('iframe').getByRole('slider').first();
+  async function check(value,expected) {
+    await page.getByRole('cell',{name:String(value),exact:true}).waitFor();
+    var samples = page.locator('table[aria-label^="Curve readings"] tbody tr');
+    await samples.last().waitFor({state:'attached'});
+    assert.deepEqual(await samples.evaluateAll(function (rows) {
+      return rows.map(function (row) {
+        return Array.from(row.cells, function (cell) { return cell.textContent; });
+      });
+    }), [-2,-1.5,-1,-0.5,0,0.5,1,1.5,2].map(function (x) {
+      return [String(x), String(value*x*x+1)];
+    }));
+    assert.equal(await page.locator('.answer-content output').textContent(),'a*2^2+1 = '+expected);
+    assert.match(await page.locator('.role-mark > *').first().getAttribute('aria-label'),
+      new RegExp('y: '+expected+'(?![.0-9])'));
+  }
+  await check(2,9);
+  await slider.evaluate(function (input) {
+    [5,1,3,2,4].forEach(function (v) {
+      input.value = String(v);
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+  });
+  await check(4,17);
+  await page.getByRole('searchbox').fill('absent');
+  assert.equal(await page.getByRole('cell',{name:'4',exact:true}).count(),0);
+  await page.locator('section[aria-label="Table"]').getByRole('button',{name:'Reset',exact:true}).click();
+  await check(4,17);
+});
