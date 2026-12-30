@@ -36,7 +36,7 @@ test('canonical discovery and client agree on every descriptor and isolated bind
   var result = await page.evaluate(async function () {
     var first = registry.answerCapabilities();
     first.find(function (e) { return e.id === "clay-grid"; }).schema.required.length = 0;
-    return [registry.answerCapabilities(), ['clay-grid','vega-lite']];
+    return [registry.answerCapabilities(), (await import('/modules/answer-bindings.js')).boundLanguages];
   });
   var catalog = await require('../lib/answer-renderer-reference').reference('catalog');
   assert.deepEqual(result[0], catalog.entries);
@@ -400,6 +400,13 @@ test('discovered field rules reject invalid nested data before renderer loading'
   var api = await import('../lib/public/modules/answer-registry/validate.js');
   var catalog = await require('../lib/answer-renderer-reference').reference('catalog');
   var examples = {
+    'clay-parallel': {title:'Pair',rows:[['Only one']]},
+    'clay-tree': {title:'Tree',kind:'syntax',nodes:[{}],edges:[]},
+    'clay-equation': {expression:42},
+    'clay-plot': {title:'Function',kind:'function',parameters:[]},
+    'clay-academic': {kind:'geometry',linkedPlot:{axis:'z'}},
+    'clay-engineering': {kind:'cad',parts:[null]},
+    'clay-specialised': {kind:'musicxml',xml:[]},
     'clay-grid': { title:'IDs', columns:['ID'], rows:[[{}]] },
     'clay-3d': { title:'3D', objects:[false] },
     'clay-timeline': { title:'Dates', events:[{ label:'Test' }] },

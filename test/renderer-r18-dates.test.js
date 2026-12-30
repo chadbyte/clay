@@ -18,7 +18,7 @@ test('timeline catalogue enforces calendar days, filter years and event order', 
   assert.throws(function () { dates('2025-01-02','2025-01-01'); });
 });
 
-test('timeline labels retain the first and last supported date', async function (t) {
+test('timeline filters retain the first and last supported date', async function (t) {
   var app = await require('./fixtures/a2ui-server.cjs').start(0);
   t.after(function () { app.server.close(); });
   var browser = await require('playwright').chromium.launch();
@@ -29,7 +29,7 @@ test('timeline labels retain the first and last supported date', async function 
     var render = (await import('/modules/answer-timeline.js')).render;
     var root = document.querySelector('main');
     render(root,JSON.stringify({title:'Dates',events:[{label:'A',start:'0001-01-01',end:'9999-12-31'}]}));
-    return root.querySelector('.answer-timeline small').textContent;
+    return Array.from(root.querySelectorAll('input[type=date]'),function (input) { return input.value; });
   });
-  assert.equal(values,'0001-01-01 – 9999-12-31');
+  assert.deepEqual(values,['0001-01-01','9999-12-31']);
 });
