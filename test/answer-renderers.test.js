@@ -302,6 +302,18 @@ test('source, clipboard, expansion, workbench and session changes preserve the a
     window.renderFence('clay-grid',s);
   },source);
   function click(name) { return page.getByRole('button',{name:name,exact:true}).click(); }
+  var more = page.getByRole('button', { name: 'More actions' });
+  await page.setViewportSize({width:360,height:680});
+  await more.press('Enter');
+  await page.getByRole('button', { name: 'Copy source' }).waitFor();
+  await page.waitForFunction(function () {
+    var menu = document.querySelector('.answer-sources');
+    var box = menu.getBoundingClientRect();
+    return menu.style.top && box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight;
+  });
+  await page.keyboard.press('Escape');
+  assert.ok(await more.evaluate(function (el) { return el === document.activeElement; }));
+  await more.click();
   await click('Copy source');
   assert.equal(await page.evaluate(function () { return window.copied; }),source);
   var download = page.waitForEvent('download');
@@ -315,6 +327,7 @@ test('source, clipboard, expansion, workbench and session changes preserve the a
   await click('Close');
   await page.locator('dialog').waitFor({state:'detached'});
   assert.equal(await search.inputValue(),'alpha');
+  await page.setViewportSize({width:1280,height:800});
   await click('Open in workbench');
   var panel = page.locator('#answer-view-panel');
   await panel.getByRole('searchbox').waitFor();

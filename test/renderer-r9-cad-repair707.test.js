@@ -87,6 +87,7 @@ test('linked CAD reset uses the latest source and removal releases the live prev
   await page.evaluate(function () {
     Object.defineProperty(navigator,'clipboard',{value:{writeText:async function (s) { window.copied = JSON.parse(s); }}});
   });
+  await first.getByRole('button',{name:'More actions'}).click();
   await first.getByText('Copy source').click();
   assert.deepEqual(await page.evaluate(function () { return window.copied.parts[0].size; }),[3,2,2]);
   await first.getByRole('button',{name:'Reset',exact:true}).click();
