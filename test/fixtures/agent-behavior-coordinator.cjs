@@ -99,6 +99,10 @@ async function main() {
   try {
     // 1. Default: nothing stored means today's surface, with no policy block.
     var baseline = app.getSessionAgentSurface(session);
+    var rendererPrompt = require(R + 'answer-renderer-prompt').prompt;
+    assert.ok(baseline.systemPrompt.includes(rendererPrompt));
+    var resumed = Object.assign({}, session, { cliSessionId: 'resumed' });
+    assert.ok(app.getSessionAgentSurface(resumed).systemPrompt.includes(rendererPrompt));
     MODE_IDS.forEach(function (id) {
       TOOLS[id].forEach(function (tool) {
         if (id === 'githubLinks' || id === 'sharedBrowser' || id === 'workerProposals' || id === 'continuation' || id === 'sessionHistory') { /* availability depends on session eligibility */ }

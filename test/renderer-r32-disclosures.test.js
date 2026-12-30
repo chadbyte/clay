@@ -75,3 +75,40 @@ test('chart disclosure stays local to one live parameter template', async functi
   }, chart('line'));
   assert.deepEqual(result, [0, true, false, false, true, false]);
 });
+
+async function preview(page, language, spec) {
+  await page.evaluate(async function (args) {
+    var api = await import('/modules/answer-view.js');
+    var catalog = await import('/modules/answer-registry/catalog.js');
+    var entry = catalog.languages.get(args.language);
+    document.querySelector('main').replaceChildren(await api.buildAnswerView(entry, JSON.stringify(args.spec), true));
+  }, {language, spec});
+}
+
+test('geometry updates retain curve disclosure through superseded point moves and reset on replay', async function (t) {
+  var page = await openPage(t);
+  var spec = {
+    kind: 'geometry', objects: [{ id: 'A', type: 'freePoint', x: 1, y: 0 }],
+    linkedPlot: { point: 'A', axis: 'x', parameter: 'a',
+      plot: { kind: 'function', title: 'Slope', min: 0, max: 1, expression: 'a*x' } }
+  };
+  await preview(page, 'clay-academic', spec);
+  await checkReading(page, 1, false);
+  var summary = page.getByText('Curve readings');
+  await summary.click();
+  var x = page.getByLabel('Point x');
+  await x.evaluate(function (input) {
+    ['2', '3'].forEach(function (value) {
+      input.value = value;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+  await checkReading(page, 3, true);
+  await summary.click();
+  await x.fill('4');
+  await x.press('Enter');
+  await checkReading(page, 4, false);
+  await summary.click();
+  await preview(page, 'clay-academic', spec);
+  await checkReading(page, 1, false);
+});

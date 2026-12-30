@@ -400,6 +400,13 @@ test('discovered field rules reject invalid nested data before renderer loading'
   var api = await import('../lib/public/modules/answer-registry/validate.js');
   var catalog = await require('../lib/answer-renderer-reference').reference('catalog');
   var examples = {
+    'clay-parallel': {title:'Pair',rows:[['Only one']]},
+    'clay-tree': {title:'Tree',kind:'syntax',nodes:[{}],edges:[]},
+    'clay-equation': {expression:42},
+    'clay-plot': {title:'Function',kind:'function',parameters:[]},
+    'clay-academic': {kind:'geometry',linkedPlot:{axis:'z'}},
+    'clay-engineering': {kind:'cad',parts:[null]},
+    'clay-specialised': {kind:'musicxml',xml:[]},
     'clay-grid': { title:'IDs', columns:['ID'], rows:[[{}]] },
     'clay-3d': { title:'3D', objects:[false] },
     'clay-timeline': { title:'Dates', events:[{ label:'Test' }] },

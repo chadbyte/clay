@@ -13,7 +13,7 @@ async function open(t) {
   return page;
 }
 
-testReadings(false);
+for (var linked of [false, true]) testReadings(linked);
 
 function testReadings(linked) {
   test((linked ? 'Linked' : 'Standalone') + ' charts keep both readings for equal axis titles', async function (t) {
