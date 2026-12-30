@@ -1,3 +1,11 @@
+# [5.9.0-beta.8](https://github.com/chadbyte/clay/compare/v5.9.0-beta.7...v5.9.0-beta.8) (2026-12-30)
+
+
+### Bug Fixes
+
+* **workers:** allow separately approved replacements per turn ([7d04aca](https://github.com/chadbyte/clay/commit/7d04aca3b57c3af8db726ce76216f30633d0a96f))
+* **workers:** allow separately approved replacements per turn ([#711](https://github.com/chadbyte/clay/issues/711)) ([7588de1](https://github.com/chadbyte/clay/commit/7588de1ab9e4ea5e20abba72928e075951a1eed1))
+
 # [5.9.0-beta.7](https://github.com/chadbyte/clay/compare/v5.9.0-beta.6...v5.9.0-beta.7) (2026-12-30)
 
 
