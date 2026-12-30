@@ -40,3 +40,27 @@ button { min-height: 32px; }
 :focus-visible { outline: 2px solid #8aa7ff; outline-offset: 2px; }
 @media (max-width: 480px) { a2ui-basic-row { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+:root {
+  --a2ui-choicepicker-gap: 6px;
+  --a2ui-choicepicker-chip-font-weight: 500;
+  --a2ui-choicepicker-chip-background: light-dark(#17171506, #ffffff09);
+  --a2ui-slider-label-font-size: 12px;
+  --a2ui-slider-label-font-weight: 500;
+  --a2ui-slider-track-color: transparent;
+}
+a2ui-surface .a2ui-chip { min-height: 28px; box-shadow: 0 1px 1px #00000008; }
+a2ui-surface .a2ui-chip:not(.a2ui-chip-selected):hover { background: light-dark(#17171511, #ffffff17); }
+a2ui-surface .a2ui-chip:active { box-shadow: inset 0 1px 2px #0002; }
+.a2ui-slider-value { color: var(--a2ui-text-caption-color); font-variant-numeric: tabular-nums; }
+a2ui-surface input.a2ui-slider { height: 22px; margin: 0; cursor: pointer; }
+@media (forced-colors: none) {
+  a2ui-surface input.a2ui-slider { appearance: none; }
+  .a2ui-slider::-webkit-slider-runnable-track { height: 4px; background: var(--a2ui-color-border); border-radius: 4px; }
+  .a2ui-slider::-webkit-slider-thumb {
+    appearance: none; width: 13px; height: 13px; margin-top: -4.5px; border: 1px solid #0001;
+    background: var(--a2ui-color-primary); border-radius: 50%; box-shadow: 0 1px 2px #0002;
+  }
+  .a2ui-slider::-moz-range-track { height: 4px; border-radius: 4px; background: var(--a2ui-color-border); }
+  .a2ui-slider::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; border: 0; background: var(--a2ui-color-primary); }
+}

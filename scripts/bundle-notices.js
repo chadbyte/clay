@@ -29,6 +29,13 @@ module.exports = function noticesFor(result, filename, header) {
       licence = 'AGPL-3.0-or-later, see bundled licence';
     }
     notices.push('\n=== ' + name + '@' + item.pkg.version + ' (' + licence + ') ===\n');
+    if (!files.length && name === 'astronomy-engine') {
+      var notice = fs.readFileSync(path.join(item.directory, 'esm/astronomy.js'), 'utf8').split('*/')[0];
+      if (notice.includes('MIT License') && notice.trim().endsWith('SOFTWARE.')) {
+        notices.push(notice.slice(notice.indexOf('MIT License')).trim());
+        return;
+      }
+    }
     if (!files.length && name === 'seedrandom') {
       var source = fs.readFileSync(path.join(item.directory, 'seedrandom.js'), 'utf8');
       var notice = source.slice(0, source.indexOf('*/'));

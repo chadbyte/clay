@@ -17,3 +17,5 @@ Use clay-tree with JSON kind syntax (one rooted tree in child order) or genealog
     {"title":"Phrase","kind":"syntax","nodes":[{"id":"s","label":"S"},{"id":"n","label":"NP"},{"id":"v","label":"VP"}],"edges":[["s","n"],["s","v"]]}
 
 Use clay-equation for a numerical result, for example `{"expression":"a*3^2+b","variables":{"a":2,"b":1}}`. Supply up to 32 finite variables. Expressions allow 256 characters and 128 tokens with decimal numbers, parentheses, + - * / ^, pi, e and sin, cos, tan, abs, sqrt, exp, log. Use explicit multiplication and radians. The graph variable x is reserved for sampling.
+
+Reserve pi and e for built-in constants in arithmetic expressions. Never supply them as variable or parameter names.

@@ -62,3 +62,16 @@ test('small and nearly straight angles do not masquerade as exact extremes', asy
   assert.equal(await page.getByLabel('Small measurement').textContent(),'0.00°');
   assert.equal(await page.getByLabel('Straight measurement').textContent(),'180.00°');
 });
+
+test('moving a construction point changes the linked curve at a known abscissa', async function (t) {
+  var page = await open(t,{kind:'geometry',objects:[{id:'A',type:'freePoint',x:3,y:7}],
+    linkedPlot:{point:'A',axis:'x',parameter:'a',plot:{kind:'function',title:'Slope',min:2,max:4,expression:'a*x+1'}}});
+  var first = page.locator('.role-mark > *').first();
+  await page.getByText('a = 3',{exact:true}).waitFor();
+  assert.match(await first.getAttribute('aria-label'),/x: 2; y: 7$/);
+  var input = page.getByLabel('Point x',{exact:true});
+  await input.fill('5');
+  await input.press('Enter');
+  await page.getByText('a = 5',{exact:true}).waitFor();
+  assert.match(await first.getAttribute('aria-label'),/x: 2; y: 11$/);
+});
