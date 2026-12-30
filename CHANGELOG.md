@@ -1,3 +1,10 @@
+# [5.9.0-beta.9](https://github.com/chadbyte/clay/compare/v5.9.0-beta.8...v5.9.0-beta.9) (2026-12-30)
+
+
+### Features
+
+* **goals:** replace composer Loop with reviewed goals ([#720](https://github.com/chadbyte/clay/issues/720)) ([81b1b6a](https://github.com/chadbyte/clay/commit/81b1b6aa231fd06184c796476a44d3b1c8c0e014))
+
 # [5.9.0-beta.8](https://github.com/chadbyte/clay/compare/v5.9.0-beta.7...v5.9.0-beta.8) (2026-12-30)
 
 
