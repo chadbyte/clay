@@ -173,3 +173,35 @@ test('3D mesh applies axis scale then radians rotation then translation', async 
   var expected = [[5,-2,7],[5,0,7],[2,-2,7]];
   transformed.forEach(function (p,i) { p.forEach(function (n,j) { assert.ok(Math.abs(n-expected[i][j])<1e-12); }); });
 });
+
+test('inline controls and plots stay readable on wide screens and fit narrow panes', async function (t) {
+  var page = await pageFor(t);
+  await page.setViewportSize({ width: 3000, height: 1200 });
+  await page.waitForFunction(function () { return !!window.render; });
+  await page.evaluate(function () {
+    document.body.style.maxWidth = 'none';
+    var doc = structuredClone(window.sample);
+    var surface = doc.messages[0].createSurface;
+    surface.dataModel = { a: 1 };
+    surface.components = [{ id: 'root', component: 'Slider', label: 'Scale', min: 1, max: 4, steps: 3, value: { '@path': '/a' } }];
+    doc.view = { language: 'clay-plot', path: '/a', parameter: 'a',
+      spec: { title: 'Parabola', kind: 'function', expression: 'a*x^2', parameters: { a: 1 }, min: -4, max: 4 } };
+    window.render(doc);
+  });
+  await page.locator('.answer-content svg').first().waitFor({ timeout: 7000 });
+  async function checkLayout() {
+    var main = await page.locator('main').boundingBox();
+    for (var selector of ['.a2ui-card', '.a2ui-frame', '.answer-view', '.answer-content svg']) {
+      var box = await page.locator(selector).first().boundingBox();
+      assert.equal(box.x, main.x, selector);
+      assert.equal(box.width, Math.min(main.width, 760), selector);
+    }
+  }
+  await checkLayout();
+  await page.getByRole('button', { name: 'Expand', exact: true }).click();
+  assert.ok((await page.locator('dialog .answer-content').boundingBox()).width > 760);
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.locator('dialog').waitFor({ state: 'detached' });
+  await page.setViewportSize({ width: 360, height: 800 });
+  await checkLayout();
+});

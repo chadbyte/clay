@@ -40,7 +40,9 @@ async function step(page, n) {
 }
 
 async function copy(page, view) {
+  await view.getByRole('button',{name:'More actions'}).click();
   await view.getByText('Copy source',{exact:true}).click();
+  await page.keyboard.press('Escape');
   return page.evaluate(function () { return window.copied; });
 }
 
