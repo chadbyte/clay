@@ -29,7 +29,7 @@ function productionHandler() {
   // Execute the unmodified production HTTP routing and security-header functions
   // without constructing a server or importing project/provider lifecycles.
   var source = fs.readFileSync(path.join(__dirname, '../lib/server.js'), 'utf8');
-  var security = source.slice(source.indexOf('  var securityHeaders ='), source.indexOf('  // --- HTTP handler ---'));
+  var security = source.slice(source.indexOf('  var securityHeaders ='), source.indexOf('  var worktreeHttp ='));
   var handler = source.slice(source.indexOf('  var appHandler = function'), source.indexOf('  // --- Server setup ---'));
   var helpers = source.slice(source.indexOf('function extractSlug('), source.indexOf('function injectRootProjectSlug('));
   var noRoute = { handleRequest: function () { return false; } };
@@ -39,7 +39,7 @@ function productionHandler() {
     getMultiUserFromReq: function (req) { return req.headers.cookie === 'owner' ? { id: 'owner' } : null; },
     canUserAccessSlug: function (id, slug) { return id === 'owner' && slug === 'allowed'; }, administrativeMetadata: function () { return null; },
     projects: new Map(), sendAppShell: function (req, res) { res.writeHead(200, { 'Content-Type': 'text/html', 'Cache-Control': 'no-cache' }); res.end('personalized shell'); } };
-  ['linear', 'speech', 'githubStars', 'networkSettings', 'storageSettings', 'settings', 'admin', 'palette', 'skills'].forEach(function (key) { context[key] = noRoute; });
+  ['linear', 'speech', 'githubStars', 'worktreeHttp', 'ownershipRoutes', 'networkSettings', 'storageSettings', 'settings', 'admin', 'palette', 'skills'].forEach(function (key) { context[key] = noRoute; });
   var project = { handleHTTP: function (req, res, url) {
     if (url.indexOf('/api/') !== 0) return false;
     res.writeHead(200, { 'Content-Type': 'application/json' }); res.end('{"personal":true}'); return true;
