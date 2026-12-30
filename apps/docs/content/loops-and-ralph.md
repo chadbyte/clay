@@ -1,24 +1,26 @@
-# Loop and Ralph
+# Goals and Ralph
 
-Use a loop when a task needs repeated attempts and has a clear finish line. For example, an agent might reproduce an export bug, repair it, run a check, and continue if the check still fails. Decide what counts as finished and how long it may continue before starting.
+Use **Goal** in a project chat when you can describe the result and want the Driver to keep working across turns. For example, ask it to fix an export bug and check that an empty file exports correctly and the existing export tests still pass.
 
-| Workflow | How you prepare it |
-| --- | --- |
-| **Guided Loop** | Answer an interview in the current project session and review its objective, checks, and limits |
-| **Ralph** | Prepare prompt and judge files that describe repeated coding work and how to evaluate it |
-| **Scheduled Task** | Choose when a project Driver/Worker pair should run; use this for timed or recurring work |
+## Set a goal
 
-## Start a guided Loop
+1. Choose **Goal** beside the composer in a project Driver chat. Clay copies the unsent text into **Objective**. Your message and attachments stay in the composer.
+2. Describe what should change and any boundaries. Enter up to ten distinct **Completion checks**, one per line. Give each check an observable result.
+3. Set the maximum number of automatic **Continuations** and elapsed **Minutes**. The defaults are 10 continuations and 60 minutes. The first turn is separate from the continuation count.
+4. Choose **Review goal** to save the draft without asking a model. Check the objective, checks and limits. Choose **Edit** to revise the brief or **Discard** to remove it.
+5. Choose **Start goal** when the chat is idle. Goal uses the chat's current [permissions](/docs/permissions). Check them before starting, particularly if Skip Permissions is already on.
 
-1. Open an ordinary project GUI session and wait for current work to finish.
-2. Choose **Start Loop interview** beside the composer.
-3. Answer the Driver's questions about the outcome and completion checks.
-4. Review **Loop brief ready for review**, including continuation and time limits.
-5. Choose **Edit**, **Cancel**, or **Start**.
+For help, choose **Draft with Driver** before review. Look for **Goal draft** in the chat. While **Drafting goal** appears beside the composer, answer in chat. The review card keeps the limits you entered. Choose **Edit** to change them. If the Driver finishes without a brief, choose **Write goal** to continue from your original objective, checks and limits or **Discard** to leave drafting. After you choose **Start goal**, **Goal started** marks the approved objective in the chat.
 
-Edit lets you change **Objective** and **Completion checks**; enter separate checks on separate lines and Save. For an export bug, name the failing input and the existing test command. This gives the agent a way to decide when the repair is complete.
+Goal replaces the composer Loop interview. If you see an old brief labelled **Start Loop**, that action enables Skip Permissions. Choose **Edit** and then **Review goal** to convert it first.
 
-**Start enables Skip Permissions for this run. Your previous setting is restored when it ends.** Review the allowed work and limits before starting; this run will not keep asking for routine tool approvals.
+## Follow progress
+
+Expand the status beside the composer to see the objective, limits and the Driver's evidence for each check. A completed Goal means the Driver reported every check as met. Clay checks the report for missing entries. It does not independently run the tests or verify the claims.
+
+- **Pause** prevents another automatic turn. Current work may still finish and the clock keeps running. You can use the chat while the Goal is paused. When the chat is idle, choose **Resume** for a fresh assessment.
+- If the Driver repeatedly reports unchanged evidence or omits assessments, review the work before resuming. After a restart, check for unfinished work before continuing a paused Goal.
+- **Stop** ends the run. Inspect any commands already in progress and changes already made. Start a new Goal if more work is needed.
 
 ## Prepare Ralph
 

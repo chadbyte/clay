@@ -41,7 +41,7 @@ Follow a term's link for examples and instructions.
 
 A **[draft](/docs/drafts-and-queue)** is unsent text. A **queued** message is waiting for delivery. Delivery or acknowledgement means it reached the receiving system; completion means the requested work finished.
 
-A **[delayed message](/docs/delayed-messages)** sends once after a delay. A **[Mate schedule](/docs/mate-schedules)** sends a private recurring prompt. A **[Scheduled Task](/docs/scheduled-tasks)** runs a project Driver/Worker pair. **[Loop/Ralph](/docs/loops-and-ralph)** supports repeated attempts toward a defined outcome.
+A **[delayed message](/docs/delayed-messages)** sends once after a delay. A **[Mate schedule](/docs/mate-schedules)** sends a private recurring prompt. A **[Scheduled Task](/docs/scheduled-tasks)** runs a project Driver/Worker pair. **[Goals and Ralph](/docs/loops-and-ralph)** support repeated attempts toward a defined outcome.
 
 **[Skip](/docs/automation-overlap)** omits an overlapping start; **coalescing** combines overlapping starts into one queued follow-up. **Pause** changes future scheduling. **[Stop](/docs/stop-recovery)** interrupts execution without undoing actions already completed.
 

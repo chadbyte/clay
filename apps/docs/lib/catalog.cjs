@@ -61,7 +61,7 @@ var groups = [
   { id: "automation", title: "Automation", pages: [
     ["mate-schedules", "Recurring Mate messages", "Create recurring private messages through a Mate scheduling interview."],
     ["scheduled-tasks", "Project Scheduled Tasks", "Schedule Driver and Split Worker work with recurrence and run history."],
-    ["loops-and-ralph", "Loop and Ralph", "Use the built-in Loop interview and Ralph workflow where available."],
+    ["loops-and-ralph", "Goals and Ralph", "Set a Goal, review completion checks and limits, or prepare a Ralph workflow."],
     ["automation-overlap", "Pause, skip, and overlap", "Understand skipped starts, combined runs, and safe resumption."]
   ]},
   { id: "integrations", title: "Integrations", pages: [

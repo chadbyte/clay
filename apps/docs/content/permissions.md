@@ -34,7 +34,7 @@ Read the action, target, and scope in a permission card, then choose its approva
 
 In a project chat with **YOLO** on, the agent can suggest an answer to a routine question. The card shows its choice for 15 seconds. To override it, change the selection or type your answer and choose **Submit** before the countdown ends. Editing alone does not stop the timer. If you do nothing, Clay Studio identifies the suggested answer as the agent’s choice both in the chat and in the result sent back to the agent. Reopening the chat does not restart the countdown.
 
-If the agent leaves out a recommendation, Clay Studio asks the agent to supply one. Scheduled task and Loop interviews still wait for your answers. Required approval cards keep their own review steps.
+If the agent leaves out a recommendation, Clay Studio asks the agent to supply one. Scheduled task interviews and Goal drafting questions still wait for your answers. Required approval cards keep their own review steps.
 
 Structured questions collect information such as a target or preference. Answering one does not approve unrelated tool effects. Use an action's review card to approve it.
 

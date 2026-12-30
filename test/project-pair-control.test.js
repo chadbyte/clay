@@ -134,3 +134,22 @@ test("runtime catalog lists only executable combinations and explains unavailabl
   assert.equal(catalog.vendors[1].unavailableReason, "catalog timeout");
   assert.equal(catalog.approval.mode, "user_required");
 });
+
+test("paused Goal expiry cancels its Worker without interrupting later chat or its queue", function () {
+  var f = fixture();
+  f.driver.autonomousRun = { id: "goal", goal: true, state: "running" };
+  f.worker._pairDelegation = f.control.begin(f.worker, f.driver, "Goal work", "goal-work");
+  f.driver.autonomousRun.state = "paused";
+  var later = f.control.begin(f.worker, f.driver, "New chat", "new-chat");
+  later.status = "queued";
+  f.worker._pairFollowups = [later];
+  var aborted = false;
+  f.worker.abortController = { abort: function () { aborted = true; } };
+  var roles = { driver: f.driver, worker: f.worker };
+  var turn = { markHumanStop: function () { assert.fail("Stopped unrelated chat"); } };
+  var permissions = { cancelForSession: function (target) { assert.equal(target, f.worker); } };
+  assert.equal(stopAutonomousWork(f.driver, roles, turn, f.control, permissions, { workersOnly: true }), true);
+  assert.equal(aborted, true);
+  assert.equal(later.status, "queued");
+  assert.equal(later.autonomousRunId, null);
+});

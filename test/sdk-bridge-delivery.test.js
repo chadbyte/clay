@@ -1683,3 +1683,32 @@ test("YOLO native Claude uses the marked recommendation once, with no ghost card
   assert.equal((await ended).behavior, "deny");
   assert.equal(history.filter(function (e) { return e.type === "ask_user_answered" && e.toolId === "ended"; }).length, 1);
 });
+
+test("Goal tools recover only for authorised resumed conversations while needed", async function () {
+  var options;
+  var authorised = true;
+  var toolName = "propose_loop";
+  var session = { localId: 995, vendor: "codex", codexUserInputToolCatalogVersion: 1, pendingAskUser: {}, pendingPermissions: {}, pendingElicitations: {} };
+  var adapter = { vendor: "codex", createQuery: function (value) { options = value; return Promise.resolve(createEndingHandle([])); } };
+  var bridge = acceptanceBridge(adapter, session, [], {
+    slug: "project", clayPort: 3888, canUseSessionTools: function () { return authorised; },
+    getSessionToolDefs: function () { return toolName ? [{ name: toolName, inputSchema: {}, handler: function () { return Promise.resolve({ content: [] }); } }] : []; },
+  });
+  await bridge.startQuery(session, "Draft", null, null);
+  assert.equal(options.sessionMcpServer, undefined);
+  assert.ok(options.dynamicTools.some(function (tool) { return tool.name === toolName; }));
+  session.cliSessionId = "existing-goal-thread";
+  for (var name of ["propose_loop", "report_until_complete_outcome"]) {
+    toolName = name;
+    await bridge.startQuery(session, "Continue", null, null);
+    assert.equal(options.sessionMcpServer.name, "clay-session-tools");
+    assert.ok(options.sessionMcpServer.args.includes("--session-only"));
+  }
+  authorised = false;
+  await bridge.startQuery(session, "Revoked", null, null);
+  assert.equal(options.sessionMcpServer, undefined);
+  authorised = true;
+  toolName = null;
+  await bridge.startQuery(session, "Ordinary", null, null);
+  assert.equal(options.sessionMcpServer, undefined);
+});
