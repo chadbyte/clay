@@ -1,3 +1,76 @@
+# [5.9.0-beta.7](https://github.com/chadbyte/clay/compare/v5.9.0-beta.6...v5.9.0-beta.7) (2026-12-30)
+
+
+### Bug Fixes
+
+* **academic:** improve calculation and citation fidelity ([747d92d](https://github.com/chadbyte/clay/commit/747d92d53a486c4e7e003653235d3ec1cf58b0cf))
+* **academic:** preserve molecular selections and link geometry to plots ([a0529d2](https://github.com/chadbyte/clay/commit/a0529d296f02f22ecc0e5364bb287590007db861))
+* **citations:** preserve identifiers and verify BibTeX exports ([b1b2d4e](https://github.com/chadbyte/clay/commit/b1b2d4e14f47ad4c71a9cdb672e39f12fd28c32c))
+* **engineering:** handle multipart regions and reject FITS scaling overflow ([05ff9a2](https://github.com/chadbyte/clay/commit/05ff9a270a59598e61f6a639e1c14f3ef6c6e53f))
+* **engineering:** preserve spatial measurements and image data ([7c4ba5a](https://github.com/chadbyte/clay/commit/7c4ba5a8214c878ddc80c422bf1bc8cdf85717bc))
+* **plots:** preserve numeric boundaries and linked controls ([f2d3403](https://github.com/chadbyte/clay/commit/f2d3403a48e280df6744a9c0b50b694776e7bbce))
+* **plots:** refuse unresolved discontinuities and undersampled curves ([2eee995](https://github.com/chadbyte/clay/commit/2eee99507f902ce834f0591551406724fde36338))
+* **renderers:** honour sketch preferences in generated guidance ([c82b54a](https://github.com/chadbyte/clay/commit/c82b54a782ad2f637030d8b3bf4a66eca3463002))
+* **renderers:** integrate validated previews and linked interactions ([4413a69](https://github.com/chadbyte/clay/commit/4413a697e4130ce59fb7df2c393f090d955b5994))
+* **renderers:** preserve decimal ordering and finite map colours ([6e7d62d](https://github.com/chadbyte/clay/commit/6e7d62db498b9d3e588907fe3aa57e2ed8dcc820))
+* **renderers:** reject ineffective formula and chart bindings ([d298d85](https://github.com/chadbyte/clay/commit/d298d85c4275cdd388ea0d69c33c977bcda6b4d5))
+* **renderers:** release stale previews and restore answers in order ([c859dba](https://github.com/chadbyte/clay/commit/c859dba124f533573f20325b9aeb975a4d2e4a9d))
+* **renderers:** release stale previews and restore answers in order ([c9f260b](https://github.com/chadbyte/clay/commit/c9f260bde3f938bc394be14fca7d8ef1c9e7e90f))
+* **renderers:** retain field rules across descriptor discovery ([ddb64ae](https://github.com/chadbyte/clay/commit/ddb64ae8fc3c3d9a1251748bb1a07a8053e608e0))
+* **renderers:** stabilise linked targets and disambiguate selections ([4e67a8a](https://github.com/chadbyte/clay/commit/4e67a8a621e0fa12bb4a5fb4ae23d37a93a99239))
+* **renderers:** synchronise previews and preserve inline metadata ([e8f1aa1](https://github.com/chadbyte/clay/commit/e8f1aa1aa097f8953275b838b5fb6315a83c2c0e))
+* **renderers:** synchronise previews and preserve inline metadata ([a334865](https://github.com/chadbyte/clay/commit/a3348655f94317589bbcce8ace268fa3284409df))
+* **renderers:** validate constants, complex bounds and empty diffs ([2583ba0](https://github.com/chadbyte/clay/commit/2583ba03a8443202fce6ba3f109d7450ce56c716))
+* **renderers:** validate constants, complex bounds and empty diffs ([6ca26ee](https://github.com/chadbyte/clay/commit/6ca26ee1092fb7ddad80253a93d6d832daba624d))
+* **renderers:** validate shared inputs and preserve quoted examples ([a1bcf58](https://github.com/chadbyte/clay/commit/a1bcf585710c06671638555eb4fb37d52bce0d0a))
+* **specialised:** expose board positions and preserve score timing ([4e961fa](https://github.com/chadbyte/clay/commit/4e961fa876dc144aadd547935fe8698110174b4d))
+* **specialised:** preserve replay timing and accessible readings ([fe383c4](https://github.com/chadbyte/clay/commit/fe383c497eac6818ce6cd134b111ef73f2171d8c))
+
+
+### Features
+
+* **renderers:** add academic and scientific previews ([#704](https://github.com/chadbyte/clay/issues/704)) ([7caca0b](https://github.com/chadbyte/clay/commit/7caca0b3a34bb4b29ba844df1ec80e729714c4e1))
+* **renderers:** add bounded maths and interactive geometry ([a1d4404](https://github.com/chadbyte/clay/commit/a1d440449ba70934ece120a77c41bd00e92e46df))
+* **renderers:** add bounded maths and interactive geometry ([ad39224](https://github.com/chadbyte/clay/commit/ad39224e776bc583ae30e1962fabdb99a3e3caa4))
+* **renderers:** add chess analysis and branching Go and chess replay ([36f139c](https://github.com/chadbyte/clay/commit/36f139cfe662ed4c06152e7460a74f37c6cccce7))
+* **renderers:** add chess analysis and branching Go and chess replay ([0d6e4c3](https://github.com/chadbyte/clay/commit/0d6e4c3cb3b751d0ef5b40b491258d266f9a4895))
+* **renderers:** add citations and parallel text with TEI notes ([f57deea](https://github.com/chadbyte/clay/commit/f57deeaac2f9c0161c9c8c2c01a7b09b7c11a115))
+* **renderers:** add citations and parallel text with TEI notes ([cea167c](https://github.com/chadbyte/clay/commit/cea167cd9236515420725b41566fb6a73dcb982a))
+* **renderers:** add engineering and spatial science views ([95f1fbf](https://github.com/chadbyte/clay/commit/95f1fbf7406b71d367c267cd44c940982784e6af))
+* **renderers:** add engineering and spatial science views ([12055b9](https://github.com/chadbyte/clay/commit/12055b9b1c4e77e213df29bb5e381832a7555f4b))
+* **renderers:** add engineering and spatial science views ([#705](https://github.com/chadbyte/clay/issues/705)) ([d673d82](https://github.com/chadbyte/clay/commit/d673d821433bb68a105f03f911874fc1e63c7cd6))
+* **renderers:** add score playback and audio analysis ([c008276](https://github.com/chadbyte/clay/commit/c0082767776e6b08fba65d0c157e5ad75d955971))
+* **renderers:** add score playback and audio analysis ([ea72f82](https://github.com/chadbyte/clay/commit/ea72f82bb2bce7a7fdd3f0f24cdd4c1059cfce80))
+* **renderers:** add specialised previews and playback ([#706](https://github.com/chadbyte/clay/issues/706)) ([5a4ec14](https://github.com/chadbyte/clay/commit/5a4ec142ca09b5b01fe97dac0058306f10d91e06))
+* **renderers:** add the shared preview foundation ([5597e79](https://github.com/chadbyte/clay/commit/5597e79fd62b8ca38c4293a39fa8c260062eb510))
+* **renderers:** add the shared preview foundation ([56d844a](https://github.com/chadbyte/clay/commit/56d844af8c91b619b49c9662e3e06267df8c387f))
+* **renderers:** connect academic previews to discovery and A2UI ([a117545](https://github.com/chadbyte/clay/commit/a117545c04ca37241bace43c2f97a59a1d271d90))
+* **renderers:** connect academic previews to discovery and A2UI ([5c88bce](https://github.com/chadbyte/clay/commit/5c88bce9b0bb5374b46ada23958f1451e5b37a35))
+* **renderers:** connect additional preview selections and worker jobs ([6cf8593](https://github.com/chadbyte/clay/commit/6cf8593117578d09fde3255d3b50f111eec233e5))
+* **renderers:** generate agent guidance and reference topics ([f55fdc4](https://github.com/chadbyte/clay/commit/f55fdc451d300e266575e1167d4c14f08df4e6f0))
+* **renderers:** generate agent guidance and reference topics ([93fc6c6](https://github.com/chadbyte/clay/commit/93fc6c6a989eca09ede47cc3d0382b4a98909569))
+* **renderers:** integrate interactive answer previews ([#702](https://github.com/chadbyte/clay/issues/702)) ([fe2c2d0](https://github.com/chadbyte/clay/commit/fe2c2d0d28233af94d695e0f0967772bef39d930))
+* **renderers:** integrate linked preview selections ([#707](https://github.com/chadbyte/clay/issues/707)) ([5bc6079](https://github.com/chadbyte/clay/commit/5bc6079e7d44438d0a4a60f2dee216f5a0d14b6f))
+* **renderers:** integrate specialised views, diffs and price charts ([7824fb2](https://github.com/chadbyte/clay/commit/7824fb2777342d88414fea0aabc482912a5610f5))
+* **renderers:** integrate specialised views, diffs and price charts ([ba4cb5e](https://github.com/chadbyte/clay/commit/ba4cb5e37c86bcdcc75934104573d42d4df2e219))
+* **renderers:** keep completed previews live while replies stream ([7e10ddb](https://github.com/chadbyte/clay/commit/7e10ddb5584f361c2547bf77a26e7a658b509ab9))
+* **renderers:** link chart, map and grid selections to A2UI choices ([b1640d0](https://github.com/chadbyte/clay/commit/b1640d0219f4907ee32803329cc6483f7b590605))
+* **renderers:** link chart, map and grid selections to A2UI choices ([897aa81](https://github.com/chadbyte/clay/commit/897aa8134a7ba0601341135dcff12bc1760f1fbe))
+* **renderers:** link controls to interactive previews ([#703](https://github.com/chadbyte/clay/issues/703)) ([ec7b953](https://github.com/chadbyte/clay/commit/ec7b953a13537b82faec1381d5675de1fab14f9b))
+* **renderers:** link local controls to plots and interactive views ([6b45323](https://github.com/chadbyte/clay/commit/6b45323f3cf65e58fe1fa4b0fd1972d0c1699386))
+* **renderers:** link local controls to plots and interactive views ([59b2645](https://github.com/chadbyte/clay/commit/59b26456cc947e5dfe4cdd937455f7f1a41c0dcc))
+* **renderers:** load diagram and maths assets locally on demand ([31c7641](https://github.com/chadbyte/clay/commit/31c7641ade73d92a68ffabdf7ee8ce9c44497a62))
+* **renderers:** render reactions, alignments and molecular structures ([e642f70](https://github.com/chadbyte/clay/commit/e642f70e8e083a07e62feedbc606b75926e69e7f))
+* **renderers:** render reactions, alignments and molecular structures ([7dc25ab](https://github.com/chadbyte/clay/commit/7dc25ab70404672aba29c2457e00edd5cdf62471))
+* **renderers:** stream completed previews and refine controls ([#719](https://github.com/chadbyte/clay/issues/719)) ([50663d6](https://github.com/chadbyte/clay/commit/50663d64c193f43a9a20f04f875b792aee1826c3))
+* **renderers:** validate nested fields from the discovery catalogue ([5cbf430](https://github.com/chadbyte/clay/commit/5cbf430c84c749441aa89d637836b353245bdd14))
+
+
+### Performance Improvements
+
+* **renderers:** bundle descriptors and harden selection feedback ([e3a7615](https://github.com/chadbyte/clay/commit/e3a761514bf9de52084e150461becb952e5d7082))
+* **renderers:** bundle descriptors and harden selection feedback ([7d4901a](https://github.com/chadbyte/clay/commit/7d4901a1ee65a831fe0f3530a013a896050029c0))
+
 # [5.9.0-beta.6](https://github.com/chadbyte/clay/compare/v5.9.0-beta.5...v5.9.0-beta.6) (2026-12-29)
 
 
