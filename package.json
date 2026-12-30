@@ -15,7 +15,7 @@
     "test:pane-performance": "node --test --test-force-exit test/pane-reuse-browser.test.js",
     "build:pane-assets": "npm run build:a2ui && npm run build:charts && node scripts/build-pane-assets.js",
     "prepack": "npm run build:pane-assets",
-    "build:a2ui": "node scripts/build-a2ui.js",
+    "build:a2ui": "node scripts/build-renderer-registry.js && node scripts/build-a2ui.js",
     "build:charts": "node scripts/build-charts.js"
   },
   "workspaces": [
@@ -106,6 +106,7 @@
     "@semantic-release/git": "^10.0.1",
     "abcjs": "6.7.3",
     "astronomy-engine": "2.1.19",
+    "chess.js": "1.4.0",
     "d3-contour": "4.0.2",
     "d3-sankey": "0.12.3",
     "esbuild": "0.28.2",

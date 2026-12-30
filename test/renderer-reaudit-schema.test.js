@@ -33,7 +33,6 @@ test('all declared variants expose their required inputs and enforce their own l
   assert.throws(function () { plot({kind:'heatmap',title:'Bad',values:[['A',2,3]]}); });
   assert.throws(function () { plot({kind:'vector',title:'Bad',values:Array(401).fill([0,1,2,3])}); });
   for (var pair of [['clay-academic','structure'],['clay-engineering','fits'],['clay-specialised','musicxml']]) {
-    if (!catalog.entries.some(function (item) { return item.id === pair[0]; })) continue;
     var check = await validator(pair[0]);
     assert.throws(function () { check({kind:pair[1]}); });
   }
