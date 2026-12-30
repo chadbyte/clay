@@ -56,4 +56,4 @@ Use **Open blocked run** to answer required input in the actual execution contex
 
 Pause affects future starts; inspect the active run separately. Delete removes the schedule record, so read its confirmation. Run now still obeys eligibility and overlap controls.
 
-See [Automation overlap](/docs/automation-overlap), [Drivers and Workers](/docs/drivers-workers), and [Loop and Ralph](/docs/loops-and-ralph).
+See [Automation overlap](/docs/automation-overlap), [Drivers and Workers](/docs/drivers-workers), and [Goals and Ralph](/docs/loops-and-ralph).
