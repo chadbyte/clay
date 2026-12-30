@@ -95,9 +95,13 @@ function makeWorld(options) {
     },
   };
 
+  var feature = require("../lib/multi-worker-feature").fromServerConfig({ multiWorkerRuntimeEnabled: !!opts.sessionsDir });
+  var realStore = opts.sessionsDir && require("../lib/session-split-groups").createSplitGroupStore({
+    sessions: sessions, sessionsDir: opts.sessionsDir, usersModule: null, multiWorkerFeature: feature,
+  });
   var attached = pairModule.attachSessionPair({
-    sm: sm,
-    splitStore: {
+    sm: sm, multiWorkerFeature: feature,
+    splitStore: realStore || {
       groupForMember: function (id) {
         for (var i = 0; i < groups.length; i++) {
           if (groups[i].members.indexOf(id) !== -1) return groups[i];
@@ -136,12 +140,12 @@ function makeWorld(options) {
   });
 
   world = {
-    attached: attached, driver: driver, sm: sm, sessions: sessions,
+    attached: attached, driver: driver, sm: sm, sessions: sessions, realStore: realStore,
     groups: groups, created: created, sdk: sdk, sessionEvents: sessionEvents,
     tools: function (session) { return attached.getToolDefs(session || driver); },
     tool: function (name, session) { return toolNamed(attached.getToolDefs(session || driver), name); },
     worker: function () {
-      var g = groups[0];
+      var g = realStore ? realStore.groupForMember(1) : groups[0];
       return g && g.pair ? sessions.get(g.pair.workerId) : null;
     },
     // Finish whatever the Worker was handed, the way the real bridge does on
@@ -228,7 +232,7 @@ async function makePair(world, message) {
       recommendedEffort: "medium",
       recommendationRationale: "Codex Sol at medium effort is a balanced fit for implementation and reporting.",
     }));
-    var accepted = await world.attached.respondToWorkerProposal({ _clayActiveSession: 1 }, {
+    var accepted = await world.attached.respondToWorkerProposal({ _clayActiveSession: 1, _clayUser: { id: world.driver.ownerId } }, {
       proposalId: posted.proposalId,
       accepted: true,
       vendor: "codex",
@@ -264,7 +268,7 @@ async function replaceThroughProposal(world, args) {
   }
   var response;
   try {
-    response = await world.attached.respondToWorkerProposal({ _clayActiveSession: 1 }, {
+    response = await world.attached.respondToWorkerProposal({ _clayActiveSession: 1, _clayUser: { id: world.driver.ownerId } }, {
       proposalId: proposal.proposalId,
       accepted: true,
       vendor: args && args.workerVendor || proposal.recommendedVendor,
@@ -602,22 +606,56 @@ test("dissolving a factory-created pair preserves Worker classification", async 
   assert.equal(world.attached.getSystemPrompt(worker), "");
 });
 
-test("replacement is limited to one successful generation per human turn", async function (t) {
+test("each reviewed replacement can proceed once in the same Driver turn", async function (t) {
   var world = makeWorld();
   t.after(world.dispose);
   await makePair(world);
-
   var first = parse(await replaceThroughProposal(world, {}));
+  var second = parse(await replaceThroughProposal(world, {}));
   assert.equal(first.status, "replaced");
-  var blocked = await replaceThroughProposal(world, {});
-  assert.equal(blocked.isError, true);
-  assert.match(blocked.content[0].text, /replacement limit/);
-  assert.equal(world.created.length, 2, "the blocked retry creates no session");
-
-  world.attached.beginHumanTurn(world.driver);
-  var nextTurn = parse(await replaceThroughProposal(world, {}));
-  assert.equal(nextTurn.status, "replaced");
+  assert.equal(second.status, "replaced");
+  assert.notEqual(first.workerSessionId, second.workerSessionId);
+  var cards = world.driver.history.filter(function (item) { return item.action === "replace"; });
+  assert.equal(cards.length, 2);
+  await assert.rejects(world.attached.respondToWorkerProposal({ _clayActiveSession: 1 }, {
+    proposalId: cards[1].proposalId, accepted: true,
+  }), /already been resolved/);
   assert.equal(world.created.length, 3);
+});
+
+test("a second replacement still requires the owner and the proposed Worker generation", async function (t) {
+  var world = makeWorld({ multiUser: true, ownerId: "owner" });
+  t.after(world.dispose);
+  await makePair(world);
+  assert.equal(parse(await replaceThroughProposal(world, {})).status, "replaced");
+  var posted = parse(await world.tool("replace_partner").handler({
+    message: "Continue the work", recommendationRationale: "Use a fresh context for review.",
+  }));
+  var reply = { proposalId: posted.proposalId, accepted: true };
+  await assert.rejects(world.attached.respondToWorkerProposal({
+    _clayActiveSession: 1, _clayUser: { id: "another" },
+  }, reply), /access denied/);
+  world.worker()._pairGeneration += 1;
+  await assert.rejects(world.attached.respondToWorkerProposal({
+    _clayActiveSession: 1, _clayUser: { id: "owner" },
+  }, reply), /pair changed/);
+  assert.equal(world.created.length, 2);
+});
+
+test("separate approvals can replace two addressed Workers in one turn", async function (t) {
+  var dir = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "pair-review-"));
+  t.after(function () { fs.rmSync(dir, { recursive: true, force: true }); });
+  var world = makeWorld({ sessionsDir: dir });
+  t.after(world.dispose);
+  await makePair(world);
+  var first = world.created[0];
+  var second = world.attached.addWorkerForDriver(world.driver, {
+    workerVendor: "codex", workerModel: "gpt-5.6-sol", workerEffort: "medium",
+  }).worker;
+  var a = parse(await replaceThroughProposal(world, { workerId: first.localId }));
+  var b = parse(await replaceThroughProposal(world, { workerId: second.localId }));
+  assert.deepEqual(world.realStore.groupForMember(1).pair.workerIds, [a.workerSessionId, b.workerSessionId]);
+  assert.equal(world.created.length, 4);
 });
 
 test("replacement refuses an active Worker unless interrupt is explicit", async function (t) {
@@ -1137,8 +1175,50 @@ test("full access auto-accepts an exact replacement recommendation through the s
   assert.equal(result.status, "auto_accepted");
   assert.equal(card.autoAccepted, true);
   assert.equal(card.decisionMode, "driver_recommendation");
+  var next = parse(await world.tool("replace_partner").handler({
+    message: "Continue with another Worker",
+    workerVendor: "codex", workerModel: "gpt-5.6-sol", workerEffort: "medium",
+    recommendationRationale: "A fresh context fits the independent implementation task.",
+    humanReviewed: true,
+  }));
+  assert.equal(next.status, "posted");
+  var pending = world.driver.history.find(function (item) { return item.proposalId === next.proposalId; });
+  assert.equal(pending.status, "pending");
+  assert.ok(!pending.error);
+  assert.ok(!world.sessionEvents.some(function (event) {
+    return event.message.proposalId === next.proposalId &&
+      (event.message.status === "starting" || event.message.autoAccepted);
+  }));
+  assert.equal(world.created.length, 2);
+  assert.equal(parse(await replaceThroughProposal(world, {})).status, "replaced");
+  assert.equal(world.created.length, 3);
   assert.equal(world.sessions.has(oldWorker.localId), true, "the old Worker history remains available");
   assert.notEqual(world.worker().localId, oldWorker.localId);
+});
+
+test("retry clears a failed replacement from the live update and stored running card", async function (t) {
+  var world = makeWorld();
+  t.after(world.dispose);
+  await makePair(world);
+  world.failNextCreate = true;
+  assert.equal((await replaceThroughProposal(world, {})).isError, true);
+  var card = world.driver.history.find(function (item) { return item.action === "replace"; });
+  assert.match(card.error, /could not create/);
+  world.sessionEvents.length = 0;
+  var starts = [];
+  world.sdk.startQuery = function (session) {
+    starts.push(session.localId);
+    session.isProcessing = true;
+    return Promise.resolve();
+  };
+  var result = parse(await replaceThroughProposal(world, {}));
+  assert.deepEqual(starts, [result.workerSessionId]);
+  var starting = world.sessionEvents.find(function (event) {
+    return event.message.proposalId === card.proposalId && event.message.status === "starting";
+  });
+  assert.equal(starting.message.error, null);
+  assert.equal(card.status, "running");
+  assert.equal(card.error, null);
 });
 
 test("full-access auto-accept still obeys the human Stop replacement barrier", async function (t) {
@@ -1164,6 +1244,9 @@ test("full-access auto-accept still obeys the human Stop replacement barrier", a
   assert.equal(result.status, "posted", "the failed automatic decision leaves user control pending");
   assert.equal(card.status, "pending");
   assert.match(card.error, /human stopped/);
+  assert.ok(!world.sessionEvents.some(function (event) {
+    return event.message.proposalId === card.proposalId && event.message.status === "starting";
+  }));
   assert.equal(world.groups[0], oldGroup);
   assert.equal(world.worker(), oldWorker);
 });
@@ -1494,7 +1577,7 @@ test("a failed replacement creation rolls the old pair back", async function (t)
   assert.match(lifecycleSource, /Its interrupted turn cannot be resumed/);
   assert.match(lifecycleSource, /ctx\.preflightWorkerForDriver\(caller, \{/,
     "and preflight precedes every destructive step");
-  var replaceBody = lifecycleSource.slice(lifecycleSource.indexOf("function replacePartner(args, caller)"));
+  var replaceBody = lifecycleSource.slice(lifecycleSource.indexOf("function replacePartner(args, caller, humanReviewed)"));
   replaceBody = replaceBody.slice(0, replaceBody.indexOf("function applyEvaluation"));
   assert.ok(replaceBody.indexOf("preflightWorkerForDriver") < replaceBody.indexOf("abortController"),
     "preflight precedes the interrupt");

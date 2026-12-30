@@ -46,6 +46,10 @@ If the window reports that its context changed, return to the current Driver and
 
 A replacement proposal offers **Replace Split Worker** or **Keep current Worker**. Read the proposed runtime and handoff before choosing. Replacement starts another Worker. Review any pending instructions for the old Worker and include current progress in the handoff.
 
+If you need another replacement before sending the Driver a new message, review each new proposal and choose **Replace Split Worker**. This also applies when you replace a different Worker. After the first replacement, even full access leaves the next proposal for you to review.
+
+If you stopped work or reached the replacement failure limit, send the Driver a new message before trying again.
+
 Ask the new Worker to inspect the current working tree and prior observed results. Files can outlive the process that changed them.
 
 ## Remove
